@@ -26,11 +26,9 @@ void graphics (int *filedes){
     struct posizione valore_letto, vespa, contadino, temp_vesp, temp_cont, trap1, trap2, trap3;
     int  vite, indexTraps;
 
+
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);
     WINDOW *gameBox=subwin(infoWin, MAXY-2, MAXX, 2, 0);  
-    
-
-
 
     int y1=23, x1=25, x2=31, y2=25;
     mvhline(y1, x1, 0, x2-x1);
@@ -42,10 +40,7 @@ void graphics (int *filedes){
     mvaddch(y1, x2, ACS_URCORNER);
     mvaddch(y2, x2, ACS_LRCORNER);
     
-    
-        
-   
-    
+  
     
     
     vite = 3;     
@@ -62,10 +57,8 @@ void graphics (int *filedes){
         close(filedes[1]);                                          /* chiusura del descrittore di scrittura */
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /* leggo dalla pipe */
 
-        mvwprintw(gameBox, MAXY-6, 0, "______________________________________________________");
-                              
-        mvwprintw(infoWin, 1, 1,"VITE: %d", vite);                   /* stampa su schermo l'oggetto nelle rispettive coordinate ricevute da pipe*/
-        
+        stampaAreaGioco(gameBox);
+        stampaInfo(infoWin, vite);
 
         if(valore_letto.c=='^')                                
           temp_vesp=valore_letto;   
@@ -144,6 +137,15 @@ void graphics (int *filedes){
 
 
 
+void stampaAreaGioco(WINDOW* finestra){        
+    for (int y = 1; y < MAXY-4; y++)
+      mvwprintw(finestra, y, 1, playGround[y-1]);        
+}
+
+void stampaInfo(WINDOW* finestra, int vite){
+    mvwprintw(finestra, 1, 1,"VITE: %d", vite);                   /* stampa su schermo l'oggetto nelle rispettive coordinate ricevute da pipe*/
+
+}
 
 
 

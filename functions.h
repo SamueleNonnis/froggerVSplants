@@ -29,6 +29,8 @@ struct posizione {
 };
 
 
+char playGround[MAXY-4][MAXX-2];
+
 /* --- FUNZIONI ---*/
 void muoviSopra(struct posizione *posizioneOggetto);
 void muoviSotto(struct posizione *posizioneOggetto);
@@ -37,6 +39,9 @@ void muoviSinistra(struct posizione *posizioneOggetto);
 void spostaOggetto(struct posizione *posizioneOggetto);
 
 bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto);
+
+void stampaAreaGioco(WINDOW* finestra);
+void stampaInfo(WINDOW* finestra, int vite);
 
 
 /**
