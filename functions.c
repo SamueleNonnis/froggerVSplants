@@ -1,5 +1,10 @@
 #include"functions.h"
 
+/** rileva la pressione dei tasti cursore,
+ *  calcola le nuove coordinate del contadino e le comunica al processo padre
+ *  per la visualizzazione.
+ * @param filedes file descriptor della pipe
+ */
 void rana(int *filedes){
 
     struct posizione pos_contadino;   
@@ -18,7 +23,11 @@ void rana(int *filedes){
 }
 
 
-
+/** si occupa di generare e mostrare le 3 trappole, nonché di visualizzare le altre entità
+ *  di gioco (vespa e contadino), rilevando, identificando e gestendo
+ *  opportunamente le eventuali collisioni tra i diversi oggetti;
+ * @param filedes file descriptor della pipe
+ */
 void graphics (int *filedes){
 
     /* 'vespa, 'contadino', 'trappola' utilizzati distinguere i tre oggetti;*/
@@ -30,7 +39,7 @@ void graphics (int *filedes){
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);
     WINDOW *gameBox=subwin(infoWin, MAXY-2, MAXX, 2, 0);  
 
-    int y1=23, x1=25, x2=31, y2=25;
+    /*int y1=23, x1=25, x2=31, y2=25;
     mvhline(y1, x1, 0, x2-x1);
     mvhline(y2, x1, 0, x2-x1);
     mvvline(y1, x1, 0, y2-y1);
@@ -38,8 +47,7 @@ void graphics (int *filedes){
     mvaddch(y1, x1, ACS_ULCORNER);
     mvaddch(y2, x1, ACS_LLCORNER);
     mvaddch(y1, x2, ACS_URCORNER);
-    mvaddch(y2, x2, ACS_LRCORNER);
-    
+    mvaddch(y2, x2, ACS_LRCORNER);*/  
   
     
     
