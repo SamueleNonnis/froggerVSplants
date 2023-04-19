@@ -121,3 +121,79 @@ void generaTrappole(struct posizione *trappola1, struct posizione *trappola2, st
   trappola3->y=rand()%(maxy-3);
 }
 void generaTrappole(struct posizione *trappola1, struct posizione *trappola2, struct posizione *trappola3);
+
+
+
+
+
+
+
+
+
+//       CODICE DENTRO FUNZIONE GRAPHICS
+
+if(valore_letto.c=='^')                                
+          temp_vesp=valore_letto;   
+        if(valore_letto.c=='#')                                
+          temp_cont=valore_letto;  
+
+        if(isSovrapposto(&temp_vesp, &temp_cont)){
+          vite--;
+          flash();
+        }
+        else if(isSovrapposto(&temp_vesp, &trap1) || isSovrapposto(&temp_vesp, &trap2) || isSovrapposto(&temp_vesp, &trap3)){
+          vite++;
+          flash();
+        }
+        else{
+          if(valore_letto.c=='^'){
+            mvwaddch(gameBox, vespa.y, vespa.x,' ');                  /* cancella il vecchio carattere nelle "vecchie" coordinate dell'oggetto vespa*/
+            vespa=valore_letto;                                       /* aggiorna la variabile contenente i dati dell'oggetto vespa*/
+            mvwaddch(gameBox, vespa.y,vespa.x,vespa.c);               /* stampa su schermo l'oggetto nelle rispettive coordinate ricevute da pipe*/
+            wrefresh(gameBox);
+          }
+          if(valore_letto.c=='#'){                                
+            mvwaddch(gameBox, contadino.y,contadino.x,' ');           /* cancella il vecchio carattere nelle "vecchie" coordinate dell'oggetto contadino*/
+            contadino=valore_letto;                                   /* aggiorna la variabile contenente i dati dell'oggetto contadino*/
+            mvwaddch(gameBox, contadino.y,contadino.x,contadino.c);   /* stampa su schermo l'oggetto nelle rispettive coordinate ricevute da pipe*/
+            wrefresh(gameBox);
+          }
+          /*
+          if(indexTraps == 30){
+            mvwaddch(gameBox, trap1.y,trap1.x,' ');
+            mvwaddch(gameBox, trap2.y,trap2.x,' ');
+            mvwaddch(gameBox, trap3.y,trap3.x,' ');
+            generaTrappole(&trap1, &trap2, &trap3);
+            mvwaddch(gameBox, trap1.y,trap1.x,'X');
+            mvwaddch(gameBox, trap2.y,trap2.x,'X');
+            mvwaddch(gameBox, trap3.y,trap3.x,'X');
+            wrefresh(gameBox);
+
+            indexTraps=0;
+          }
+          else {
+            indexTraps++;
+          }*/
+        }
+
+                
+        /*if(vite == 0){
+          clear();
+          mvwprintw(gameBox, MAXY/2, MAXX/2,"GAME OVER");  
+          box(gameBox, 0, 0);
+          wrefresh(infoWin);   
+          wrefresh(gameBox);
+          wrefresh(stdscr); 
+          sleep(4);
+          break;
+        }
+        else if(vite == 6){
+          clear();
+          mvwprintw(gameBox, MAXY/2, MAXX/2,"VICTORY");  
+          box(gameBox, 0, 0);
+          wrefresh(infoWin);  
+          wrefresh(gameBox);
+          wrefresh(stdscr);       
+          sleep(4);
+          break;
+        }*/

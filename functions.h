@@ -39,9 +39,17 @@ struct posizione {
     int x;	/* coordinata x */
     int y;	/* coordinata y */
 };
+
 char playGround[MAXY-4][MAXX-2];
-char ranaSalto[3][4];
+char ranaSaltoSx[3][4];
+char ranaSaltoDx[3][4];
 char ranaFerma[3][4];
+char automobileDx[3][6];
+char automobileSx[3][6];
+char camionDx[3][10];
+char camionSx[3][10];
+char primoAlbero[3][9];
+char secondoAlbero[3][12];
 
 
 
@@ -58,5 +66,5 @@ void rana(int *filedes);
 void graphics(int *filedes);
 
 
-
+void stampaSprite(WINDOW* finestra, int id);
 
