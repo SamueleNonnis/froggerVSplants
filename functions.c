@@ -10,7 +10,7 @@ void rana(int *filedes){
     struct posizione pos_contadino;   
     pos_contadino.c='#';                                            /* inizializzo la struttura dati guardia e le sue coordinate*/
     pos_contadino.x=MAXX/2;
-    pos_contadino.y=MAXY-4;
+    pos_contadino.y=26;
     
     close(filedes[0]);                                              /* chiusura del descrittore di lettura */
     write(filedes[1],&pos_contadino,sizeof(pos_contadino));         /* scrivo sulla pipe le coordinate iniziali*/
@@ -38,18 +38,6 @@ void graphics (int *filedes){
 
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);
     WINDOW *gameBox=subwin(infoWin, MAXY-2, MAXX, 2, 0);  
-
-    /*int y1=23, x1=25, x2=31, y2=25;
-    mvhline(y1, x1, 0, x2-x1);
-    mvhline(y2, x1, 0, x2-x1);
-    mvvline(y1, x1, 0, y2-y1);
-    mvvline(y1, x2, 0, y2-y1);
-    mvaddch(y1, x1, ACS_ULCORNER);
-    mvaddch(y2, x1, ACS_LLCORNER);
-    mvaddch(y1, x2, ACS_URCORNER);
-    mvaddch(y2, x2, ACS_LRCORNER);*/  
-  
-    
     
     vite = 3;     
     indexTraps=0;
@@ -61,16 +49,13 @@ void graphics (int *filedes){
     wrefresh(gameBox);*/
         
     
-    while(1) {   
+    while(1) { 
         close(filedes[1]);                                          /* chiusura del descrittore di scrittura */
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /* leggo dalla pipe */
 
-        stampaAreaGioco(gameBox);
-        stampaInfo(infoWin, vite);
-        stampaSprite(gameBox, 0);
-
-        
-
+        //stampaInfo(infoWin, vite);
+        stampaAreaGioco(gameBox);  
+        stampaSprite(gameBox, "ranaFerma", valore_letto.y, valore_letto.x);
 
         box(gameBox, 0, 0); 
         box(infoWin, 0, 0);
@@ -83,8 +68,14 @@ void graphics (int *filedes){
 
 
 void stampaAreaGioco(WINDOW* finestra){        
-    for (int y = 1; y < MAXY-4; y++)
-      mvwprintw(finestra, y, 1, playGround[y-1]);        
+  int y=1, i=0, x=1;  
+
+  do{
+    mvwprintw(finestra,y, x, playGround[i]);
+    mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");
+    y++;
+    i++;
+  } while (i<Y_PLAYGROUND);     
 }
 
 void stampaInfo(WINDOW* finestra, int vite){
@@ -92,61 +83,94 @@ void stampaInfo(WINDOW* finestra, int vite){
 
 }
 
-void stampaSprite(WINDOW* finestra, int id){
+void stampaSprite(WINDOW* finestra, char id[], int y, int x){
+  int i=0;
+  char rigaPlayground[X_PLAYGROUND];
 
-    for (int y = 9, i=0; y < 12, i<3; y++, i++)
-      mvwprintw(finestra, y, 20, camionDx[i]);
+  if(id == "ranaFerma"){
 
-  /*switch (id)
-  {
-  case 0:{
-
-    break;
+    do{
+      mvwprintw(finestra,y, x, ranaFerma[i]);
+      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_RANA-1),X_PLAYGROUND-(x+LUNGHEZZA_RANA-1));
+      mvwprintw(finestra,y, x+LUNGHEZZA_RANA, rigaPlayground);
+      //strncpy(rigaPlayground,playGround[y-1], x);
+      //mvwprintw(finestra,y, 0, rigaPlayground);
+      y++;
+      i++;
+    } while (i<ALTEZZA_OGGETTO);
   }
-  case 1:{
-
-    for (int y = 0, j=12; y < 3, j<15; y++, j++)
-      mvwprintw(finestra, j, 20, ranaSaltoSx[y]);
-    break;
+  else if (id == "ranaSaltoDx"){
+    do{
+      mvwprintw(finestra,y, x, ranaSaltoDx[i]);
+      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_RANA-1),X_PLAYGROUND-(x+LUNGHEZZA_RANA-1));
+      mvwprintw(finestra,y, x+LUNGHEZZA_RANA, rigaPlayground);
+      y++;
+      i++;
+    } while (i<ALTEZZA_OGGETTO);
   }
-  case 2:{
-    for (int y = 0, j=12; y < 3, j<15; y++, j++)
-      mvwprintw(finestra, j, 20, ranaSaltoDx[y]);
-    break;
+  if(id == "ranaSaltoSx"){
+    do{
+      mvwprintw(finestra,y, x, ranaSaltoSx[i]);
+      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_RANA-1),X_PLAYGROUND-(x+LUNGHEZZA_RANA-1));
+      mvwprintw(finestra,y, x+LUNGHEZZA_RANA, rigaPlayground);
+      y++;
+      i++;
+    } while (i<ALTEZZA_OGGETTO);
   }
-  case 3:{
-    for (int y = 0, j=12; y < 3, j<15; y++, j++)
-      mvwprintw(finestra, j, 20, camionSx[y]);
-    break;
+  else if (id == "automobileDx"){
+    do{
+      mvwprintw(finestra,y, x, automobileDx[i]);
+      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_AUTO-1),X_PLAYGROUND-(x+LUNGHEZZA_AUTO-1));
+      mvwprintw(finestra,y, x+LUNGHEZZA_AUTO, rigaPlayground);
+      y++;
+      i++;
+    } while (i<ALTEZZA_OGGETTO);
   }
-  case 4:{
-    for (int y = 0, j=12; y < 3, j<15; y++, j++)
-      mvwprintw(finestra, j, 20, camionDx[y]);
-    break;
+  else if (id == "automobileSx"){
+    do{
+      mvwprintw(finestra,y, x, automobileSx[i]);
+      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_AUTO-1),X_PLAYGROUND-(x+LUNGHEZZA_AUTO-1));
+      mvwprintw(finestra,y, x+LUNGHEZZA_AUTO, rigaPlayground);
+      y++;
+      i++;
+    } while (i<ALTEZZA_OGGETTO);
   }
-  case 5:{
-    for (int y = 0, j=12; y < 3, j<15; y++, j++)
-      mvwprintw(finestra, j, 20, automobileSx[y]);
-    break;
+  else if (id == "camionDx"){
+    do{
+      mvwprintw(finestra,y, x, camionDx[i]);
+      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_CAMION-1),X_PLAYGROUND-(x+LUNGHEZZA_CAMION-1));
+      mvwprintw(finestra,y, x+LUNGHEZZA_CAMION, rigaPlayground);
+      y++;
+      i++;
+    } while (i<ALTEZZA_OGGETTO);
   }
-  case 6:{
-    for (int y = 0, j=12; y < 3, j<15; y++, j++)
-      mvwprintw(finestra, j, 20, automobileDx[y]);
-    break;
+  else if (id == "camionSx"){
+    do{
+      mvwprintw(finestra,y, x, camionSx[i]);
+      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_CAMION-1),X_PLAYGROUND-(x+LUNGHEZZA_CAMION-1));
+      mvwprintw(finestra,y, x+LUNGHEZZA_CAMION, rigaPlayground);
+      y++;
+      i++;
+    } while (i<ALTEZZA_OGGETTO);
   }
-  case 7:{
-    for (int y = 0, j=12; y < 3, j<15; y++, j++)
-      mvwprintw(finestra, j, 20, primoAlbero[y]);
-    break;
+  else if (id == "primoAlbero"){
+    do{
+      mvwprintw(finestra,y, x, primoAlbero[i]);
+      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_ALBERO_C-1),X_PLAYGROUND-(x+LUNGHEZZA_ALBERO_C-1));
+      mvwprintw(finestra,y, x+LUNGHEZZA_ALBERO_C, rigaPlayground);
+      y++;
+      i++;
+    } while (i<ALTEZZA_OGGETTO);
   }
-  case 8:{
-    for (int y = 0, j=12; y < 3, j<15; y++, j++)
-      mvwprintw(finestra, j, 20, secondoAlbero[y]);
-    break;
+  else if (id == "secondoAlbero"){
+    do{
+      mvwprintw(finestra,y, x, secondoAlbero[i]);
+      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_ALBERO_L-1),X_PLAYGROUND-(x+LUNGHEZZA_ALBERO_L-1));
+      mvwprintw(finestra,y, x+LUNGHEZZA_ALBERO_L, rigaPlayground);
+      y++;
+      i++;
+    } while (i<ALTEZZA_OGGETTO);
   }
-  default:
-    break;
-  }*/
 }
 
 
@@ -208,11 +232,11 @@ void spostaOggetto(struct posizione *posizioneOggetto){
 void muoviSopra(struct posizione *posizioneOggetto){
   //verifica se l'oggetto si trova al di fuori del bordo INFERIORE della finestra
   if(posizioneOggetto->y>MAXY-3)    
-    posizioneOggetto->y=MAXY-4;   //in caso di overflow, ricolloca l'oggetto all'interno della finestra
+    posizioneOggetto->y=Y_PLAYGROUND;   //in caso di overflow, ricolloca l'oggetto all'interno della finestra
 
   //previene eventuali overflow del bordo SUPERIORE
   else if(posizioneOggetto->y>0 && posizioneOggetto->y-1!=0)                                   
-    posizioneOggetto->y-=1;   //sposta l'oggetto verso l'alto (decrementa coordinata y)
+    posizioneOggetto->y-=PASSOY;   //sposta l'oggetto verso l'alto (decrementa coordinata y)
 }
 
 
@@ -233,7 +257,7 @@ void muoviSotto(struct posizione *posizioneOggetto){
 
   //previene eventuali overflow del bordo INFERIORE
   else if(posizioneOggetto->y<MAXY-3 && posizioneOggetto->y+1!=MAXY-3)
-    posizioneOggetto->y+=1;   //sposta l'oggetto verso il basso (incrementa coordinata y)
+    posizioneOggetto->y+=PASSOY;   //sposta l'oggetto verso il basso (incrementa coordinata y)
 }
 
 
@@ -254,7 +278,7 @@ void muoviDestra(struct posizione *posizioneOggetto){
 
   //previene eventuali overflow del bordo DESTRO
   else if(posizioneOggetto->x<MAXX-1 && posizioneOggetto->x+1!=MAXX-1)
-    posizioneOggetto->x+=1;   //sposta l'oggetto verso destra (incrementa coordinata x)
+    posizioneOggetto->x+=PASSOX;   //sposta l'oggetto verso destra (incrementa coordinata x)
 }
 
 
@@ -271,11 +295,11 @@ void muoviDestra(struct posizione *posizioneOggetto){
 void muoviSinistra(struct posizione *posizioneOggetto){
   //verifica se l'oggetto si trova al di fuori del bordo DESTRO della finestra
   if(posizioneOggetto->x>MAXX-1)
-    posizioneOggetto->x=MAXX-2;   //in caso di overflow, ricolloca l'oggetto all'interno della finestra
+    posizioneOggetto->x=X_PLAYGROUND;   //in caso di overflow, ricolloca l'oggetto all'interno della finestra
 
   //previene eventuali overflow del bordo SINISTRO
   else if(posizioneOggetto->x>0 && posizioneOggetto->x-1!=0)
-    posizioneOggetto->x-=1;       //sposta l'oggetto verso sinistra (decrementa coordinata x)
+    posizioneOggetto->x-=PASSOX;       //sposta l'oggetto verso sinistra (decrementa coordinata x)
 }
 
 

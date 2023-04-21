@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <string.h>
 
 
 
@@ -21,15 +22,23 @@
 
 
 /*--- MOVIMENTO ---*/
-#define PASSO 4 /* Entita spostamento del ladro */
+#define PASSOY 3 /* Entita spostamento del ladro */
+#define PASSOX 2/* Entita spostamento del ladro */
 
 
 
 
 /*--- SCHERMO ---*/
-#define MAXY 30 /* Numero di righe dello schermo */
-#define MAXX 55 /* Numero di colonne dello schermo */
-
+#define MAXY 32 /* Numero di righe dello schermo */
+#define MAXX 54 /* Numero di colonne dello schermo */
+#define ALTEZZA_OGGETTO 3
+#define LUNGHEZZA_RANA 4
+#define LUNGHEZZA_AUTO 6
+#define LUNGHEZZA_CAMION 10
+#define LUNGHEZZA_ALBERO_L 12
+#define LUNGHEZZA_ALBERO_C 9
+#define Y_PLAYGROUND 28
+#define X_PLAYGROUND 52
 
 
 
@@ -40,16 +49,16 @@ struct posizione {
     int y;	/* coordinata y */
 };
 
-char playGround[MAXY-4][MAXX-2];
-char ranaSaltoSx[3][4];
-char ranaSaltoDx[3][4];
-char ranaFerma[3][4];
-char automobileDx[3][6];
-char automobileSx[3][6];
-char camionDx[3][10];
-char camionSx[3][10];
-char primoAlbero[3][9];
-char secondoAlbero[3][12];
+char playGround[Y_PLAYGROUND][X_PLAYGROUND];
+char ranaSaltoSx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
+char ranaSaltoDx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
+char ranaFerma[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
+char automobileDx[ALTEZZA_OGGETTO][LUNGHEZZA_AUTO];
+char automobileSx[ALTEZZA_OGGETTO][LUNGHEZZA_AUTO];
+char camionDx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION];
+char camionSx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION];
+char primoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_C];
+char secondoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_L];
 
 
 
@@ -66,5 +75,5 @@ void rana(int *filedes);
 void graphics(int *filedes);
 
 
-void stampaSprite(WINDOW* finestra, int id);
+void stampaSprite(WINDOW* finestra, char id[], int y, int x);
 
