@@ -7,18 +7,18 @@
  */
 void rana(int *filedes){
 
-    struct posizione pos_contadino;   
-    pos_contadino.c='#';                                            /* inizializzo la struttura dati guardia e le sue coordinate*/
-    pos_contadino.x=MAXX/2;
-    pos_contadino.y=26;
+    struct posizione pos_rana;   
+    //pos_rana.idOggetto=;                                            /* inizializzo la struttura dati guardia e le sue coordinate*/
+    pos_rana.x=MAXX/2;
+    pos_rana.y=26;
     
     close(filedes[0]);                                              /* chiusura del descrittore di lettura */
-    write(filedes[1],&pos_contadino,sizeof(pos_contadino));         /* scrivo sulla pipe le coordinate iniziali*/
+    write(filedes[1],&pos_rana,sizeof(pos_rana));         /* scrivo sulla pipe le coordinate iniziali*/
     
     while(1) {
-	      spostaOggetto(&pos_contadino);                              /* invoco la funzione che modifica le coordinate*/
+	      spostaOggetto(&pos_rana);                              /* invoco la funzione che modifica le coordinate*/
         close(filedes[0]);                                          /* chiusura del descrittore di lettura */
-        write(filedes[1],&pos_contadino,sizeof(pos_contadino));     /* scrivo sulla pipe le coordinate aggiornate */
+        write(filedes[1],&pos_rana,sizeof(pos_rana));     /* scrivo sulla pipe le coordinate aggiornate */
     }
 }
 
@@ -81,9 +81,24 @@ void spostaOggetto(struct posizione *posizioneOggetto){
  */
 void muoviSopra(struct posizione *posizioneOggetto){
 
+  //gestisce i bordi delle tane
+  if(posizioneOggetto->y-PASSOY<5 && ((posizioneOggetto->x>=1 && posizioneOggetto->x<=4)||(posizioneOggetto->x+3>=1 && posizioneOggetto->x+3<=4)))
+    posizioneOggetto->y+=PASSOY;
+  if(posizioneOggetto->y-PASSOY<5 && ((posizioneOggetto->x>=10 && posizioneOggetto->x<=14)||(posizioneOggetto->x+3>=10 && posizioneOggetto->x+3<=14)))
+    posizioneOggetto->y+=PASSOY;
+  if(posizioneOggetto->y-PASSOY<5 && ((posizioneOggetto->x>=20 && posizioneOggetto->x<=24)||(posizioneOggetto->x+3>=20 && posizioneOggetto->x+3<=24)))
+    posizioneOggetto->y+=PASSOY;
+  if(posizioneOggetto->y-PASSOY<5 && ((posizioneOggetto->x>=30 && posizioneOggetto->x<=34)||(posizioneOggetto->x+3>=30 && posizioneOggetto->x+3<=34)))
+    posizioneOggetto->y+=PASSOY; 
+  if(posizioneOggetto->y-PASSOY<5 && ((posizioneOggetto->x>=40 && posizioneOggetto->x<=44)||(posizioneOggetto->x+3>=40 && posizioneOggetto->x+3<=44)))
+    posizioneOggetto->y+=PASSOY;
+  if(posizioneOggetto->y-PASSOY<5 && ((posizioneOggetto->x>=50 && posizioneOggetto->x<=52)||(posizioneOggetto->x+3>=50 && posizioneOggetto->x+3<=52)))
+    posizioneOggetto->y+=PASSOY; 
+   
   //verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
   if(posizioneOggetto->y-ALTEZZA_OGGETTO-PASSOY<0)
     posizioneOggetto->y=2;    //in caso di overflow, ricolloca l'oggetto all'interno della finestra
+
 
   //previene eventuali overflow del bordo SUPERIORE
   else if(posizioneOggetto->y>0 && posizioneOggetto->y-1!=0)                                   
@@ -125,6 +140,18 @@ void muoviSotto(struct posizione *posizioneOggetto){
  */
 void muoviDestra(struct posizione *posizioneOggetto){
 
+  //gestisce i bordi delle tane
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==5 && posizioneOggetto->x+PASSOX>=7))
+    posizioneOggetto->x-=PASSOX;
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==15 && posizioneOggetto->x+PASSOX>=17))
+    posizioneOggetto->x-=PASSOX;
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==25 && posizioneOggetto->x+PASSOX>=27))
+    posizioneOggetto->x-=PASSOX;
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==35 && posizioneOggetto->x+PASSOX>=37))
+    posizioneOggetto->x-=PASSOX;
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==45 && posizioneOggetto->x+PASSOX>=47))
+    posizioneOggetto->x-=PASSOX;
+
   //verifica se l'oggetto si trova al di fuori del bordo DESTRO della finestra
   if(posizioneOggetto->x+LUNGHEZZA_RANA+PASSOX>X_PLAYGROUND)
     posizioneOggetto->x=X_PLAYGROUND-LUNGHEZZA_RANA+1;   //in caso di overflow, ricolloca l'oggetto all'interno della finestra
@@ -145,7 +172,18 @@ void muoviDestra(struct posizione *posizioneOggetto){
  * @param maxy NUMERO DI RIGHE DELLO STDSCR O FINESTRA IN CUI SI MUOVE L'OGGETTO
  */
 void muoviSinistra(struct posizione *posizioneOggetto){
-
+  //gestisce i bordi delle tane
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==5 && posizioneOggetto->x-PASSOX<4))
+    posizioneOggetto->x+=PASSOX;
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==15 && posizioneOggetto->x-PASSOX<14))
+    posizioneOggetto->x+=PASSOX;
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==25 && posizioneOggetto->x-PASSOX<24))
+    posizioneOggetto->x+=PASSOX;
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==35 && posizioneOggetto->x-PASSOX<34))
+    posizioneOggetto->x+=PASSOX;
+  if(posizioneOggetto->y==2 && (posizioneOggetto->x==45 && posizioneOggetto->x-PASSOX<44))
+    posizioneOggetto->x+=PASSOX;
+  
   //verifica se l'oggetto si trova al di fuori del bordo SINISTRO della finestra
   if(posizioneOggetto->x<0)
     posizioneOggetto->x=1;    //in caso di overflow, ricolloca l'oggetto all'interno della finestra

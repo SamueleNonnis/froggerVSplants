@@ -39,12 +39,12 @@
 #define LUNGHEZZA_ALBERO_C 9
 #define Y_PLAYGROUND 28
 #define X_PLAYGROUND 52
-
+#define ID_OGGETTO 15
 
 
 /*--- STRUTTURE DATI ---*/
 struct posizione {
-    char c;	/* IDENTIFICATIVO DEL SOGGETTO che invia il dato*/
+    char idOggetto[ID_OGGETTO];	/* IDENTIFICATIVO DEL SOGGETTO che invia il dato*/
     int x;	/* coordinata x */
     int y;	/* coordinata y */
 };
