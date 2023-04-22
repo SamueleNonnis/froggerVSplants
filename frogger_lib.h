@@ -29,7 +29,7 @@
 
 
 /*--- SCHERMO ---*/
-#define MAXY 32 /* Numero di righe dello schermo */
+#define MAXY 34 /* Numero di righe dello schermo */
 #define MAXX 54 /* Numero di colonne dello schermo */
 #define ALTEZZA_OGGETTO 3
 #define LUNGHEZZA_RANA 4
@@ -59,21 +59,29 @@ char camionDx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION];
 char camionSx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION];
 char primoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_C];
 char secondoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_L];
+char vita[2];
 
 
 
-/* --- FUNZIONI ---*/
+/* ----------------- FUNZIONI -----------------*/
+
+/* --- ENTITA' ---*/
+void rana(int *filedes);
+
+/* --- MOVIMENTI ---*/
 void muoviSopra(struct posizione *posizioneOggetto);
 void muoviSotto(struct posizione *posizioneOggetto);
 void muoviDestra(struct posizione *posizioneOggetto);
 void muoviSinistra(struct posizione *posizioneOggetto);
 void spostaOggetto(struct posizione *posizioneOggetto);
+
+/* --- COLLISIONI ---*/
 bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto);
+
+
+/* --- GRAFICA ---*/
+void graphics(int *filedes);
+void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x);
 void stampaAreaGioco(WINDOW* finestra);
 void stampaInfo(WINDOW* finestra, int vite);
-void rana(int *filedes);
-void graphics(int *filedes);
-
-
-void stampaSprite(WINDOW* finestra, char id[], int y, int x);
 
