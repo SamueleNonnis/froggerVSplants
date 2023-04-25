@@ -1,39 +1,6 @@
 #include "frogger_lib.h"
 
 
-
-
-/** si occupa di generare e mostrare le 3 trappole, nonché di visualizzare le altre entità
- *  di gioco (vespa e contadino), rilevando, identificando e gestendo
- *  opportunamente le eventuali collisioni tra i diversi oggetti;
- * @param filedes file descriptor della pipe
- */
-void graphics (int *filedes){
-
-    /* 'rana' utilizzati distinguere gli oggetti;*/
-    /* 'valore_letto' utilizzato per immagazzinare il contenuto della pipe*/
-    struct posizione valore_letto, rana, temp_rana;
-    struct gameInfo playerInfo;
-
-    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);
-    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);  
-    
-    initPlayerInfo(&playerInfo);
-        
-    while(1) { 
-        close(filedes[1]);                                          /* chiusura del descrittore di scrittura */
-        read(filedes[0],&valore_letto,sizeof(valore_letto));        /* leggo dalla pipe */
-  
-                                 
-        stampaInfo(infoWin, playerInfo);
-        stampaAreaGioco(gameBox);  
-        stampaSprite(gameBox, valore_letto.idOggetto, valore_letto.y, valore_letto.x); 
-
-    }
-}
-
-
-
 void stampaAreaGioco(WINDOW* finestra){        
   int y=1, i=0, x=1;  
 

@@ -88,7 +88,7 @@ bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *po
 
 
 /* --- GRAFICA ---*/
-void graphics(int *filedes);
+void frogger(int *filedes);
 void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x);
 void stampaAreaGioco(WINDOW* finestra);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);

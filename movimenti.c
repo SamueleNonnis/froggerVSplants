@@ -1,48 +1,4 @@
-#include"frogger_lib.h"
-
-/** rileva la pressione dei tasti cursore,
- *  calcola le nuove coordinate del contadino e le comunica al processo padre
- *  per la visualizzazione.
- * @param filedes file descriptor della pipe
- */
-void rana(int *filedes){
-
-    struct posizione pos_rana;   
-    pos_rana.idOggetto="ranaFerma";  
-                                              /* inizializzo la struttura dati guardia e le sue coordinate*/
-    pos_rana.x=MAXX/2;
-    pos_rana.y=26;
-    
-    close(filedes[0]);                                              /* chiusura del descrittore di lettura */
-    write(filedes[1],&pos_rana,sizeof(pos_rana));         /* scrivo sulla pipe le coordinate iniziali*/
-    
-    while(1) {
-	      spostaOggetto(&pos_rana);                              /* invoco la funzione che modifica le coordinate*/
-        close(filedes[0]);                                          /* chiusura del descrittore di lettura */
-        write(filedes[1],&pos_rana,sizeof(pos_rana));     /* scrivo sulla pipe le coordinate aggiornate */
-    }
-}
-
-void initPlayerInfo(struct gameInfo *playerInfo){
-  playerInfo->vite=4;
-  playerInfo->tempoResiduo=60;
-  playerInfo->punteggio=0;
-  playerInfo->manche=0;
-}
-
-
-/*FUNZIONE CHE RESTITUISCE UN VALORE BOOLEANO PARI A:
-* TRUE = I DUE OGGETTI SI TROVANO NELLO STESSO PUNTO DELLO SCHERMO;
-* FALSE = I DUE OGGETTI SI TROVANO IN POSIZIONI DIFFERENTI;*/
-bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto){
-
-  if (posizionePrimoOggetto->x == posizioneSecondoOggetto->x && posizionePrimoOggetto->y == posizioneSecondoOggetto->y){
-    return true;
-  }
-
-  return false;
-}
-
+#include "frogger_lib.h"
 
 
 

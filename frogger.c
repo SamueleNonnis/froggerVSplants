@@ -20,7 +20,7 @@ int main(){
     pid_rana=fork();
     //PADRE
     if(pid_rana > 0)
-        graphics(filedes);
+        frogger(filedes);
 
     //FIGLIO RANA
     else if(pid_rana == 0)
