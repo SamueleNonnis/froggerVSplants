@@ -8,55 +8,54 @@
 #include <string.h>
 
 
-
-
 /*--- TASTI ---*/
-#define SU 65 /* Freccia su */
-#define GIU 66 /* Freccia giu */
-#define SINISTRA 68 /* Freccia sinistra */
-#define DESTRA 67 /* Freccia destra */
-#define SPAZIO 25 /* Barra spaziatrice */
-#define QUIT 113 /* Tato 'Q' -> "quit" */
-
-
+#define SU 65           /* FRECCIA SU*/
+#define GIU 66          /* FRECCIA GIU*/
+#define SINISTRA 68     /* FRECCIA SINISTRA*/
+#define DESTRA 67       /* FRECCIA DESTRA*/
+#define SPAZIO 25       /* BARRA SPAZIATRICE*/
+#define QUIT 113        /* TASTO 'Q' - QUIT*/
 
 
 /*--- MOVIMENTO ---*/
-#define PASSOY 3 /* Entita spostamento del ladro */
-#define PASSOX 2/* Entita spostamento del ladro */
-
-
+#define PASSOY 3        /* VALORE SPOSTAMENTO VERTICALE*/
+#define PASSOX 2        /* VALORE SPOSTAMENTO ORIZZONTALE */
 
 
 /*--- SCHERMO ---*/
-#define MAXY 34 /* Numero di righe dello schermo */
-#define MAXX 54 /* Numero di colonne dello schermo */
-#define ALTEZZA_OGGETTO 3
-#define LUNGHEZZA_RANA 4
-#define LUNGHEZZA_AUTO 6
-#define LUNGHEZZA_CAMION 10
-#define LUNGHEZZA_ALBERO_L 12
-#define LUNGHEZZA_ALBERO_C 9
-#define LUNGHEZZA_VITA 2
-#define Y_PLAYGROUND 28
-#define X_PLAYGROUND 52
-#define ID_OGGETTO 13
+#define MAXY 34                 /* RIGHE SCHERMO INIZIALE - STDSCR*/
+#define MAXX 54                 /* COLONNE SCHERMO INIZIALE - STDSCR */
+#define ALTEZZA_OGGETTO 3       /* ALTEZZA DEGLI OGGETTI SPRITE*/
+#define LUNGHEZZA_RANA 4        /* LUNGHEZZA IN CARATTERI SPRITE RANA*/
+#define LUNGHEZZA_AUTO 6        /* LUNGHEZZA IN CARATTERI SPRITE AUTO*/
+#define LUNGHEZZA_CAMION 10     /* LUNGHEZZA IN CARATTERI SPRITE CAMION*/
+#define LUNGHEZZA_ALBERO_L 12   /* LUNGHEZZA IN CARATTERI SPRITE ALBERO SECONDO*/
+#define LUNGHEZZA_ALBERO_C 9    /* LUNGHEZZA IN CARATTERI SPRITE ALBERO PRIMO*/
+#define LUNGHEZZA_VITA 2        /* LUNGHEZZA IN CARATTERI SPRITE VITA*/
+#define Y_PLAYGROUND 28         /* DIMENSIONE VERTICALE AREA DI GIOCO*/
+#define X_PLAYGROUND 52         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
+#define ID_OGGETTO 13           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
 
 /*--- STRUTTURE DATI ---*/
+/*UTILIZZATA PER RAPPRESENTARE ENTITA' NELL'AREA DI GIOCO*/ 
 struct posizione {
-    char *idOggetto;	/* IDENTIFICATIVO DEL SOGGETTO che invia il dato*/
-    int x;	/* coordinata x */
-    int y;	/* coordinata y */
+    char *idOggetto;	    /* IDENTIFICATIVO DELL'ENTITA'*/
+    int x;	                /* COORDINATA X */
+    int y;	                /* COORDINATA Y */
 };
 
+
+/*UTILIZZATA PER RACCHIUDERE INFORMAZIONI DI GIOCO ASSIEME*/ 
 struct gameInfo {
-    int vite;
-    float tempoResiduo;
-    int punteggio;
-    int manche;
+    int vite;               /* VALORE VITE RIMASTE*/
+    float tempoResiduo;     /* VALORE TEMPO RESIDUO*/
+    int punteggio;          /* VALORE DEL PUNTEGGIO ACCUMULATO*/
+    int manche;             /* VALORE DELLA MANCHE ATTUALE*/
 };
 
+
+/*--- SPRITE ---*/
 char playGround[Y_PLAYGROUND][X_PLAYGROUND];
 char ranaSaltoSx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
 char ranaSaltoDx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
@@ -70,11 +69,11 @@ char secondoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_L];
 char vita[LUNGHEZZA_VITA];
 
 
-
-/* ----------------- FUNZIONI -----------------*/
-
+/* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
 void rana(int *filedes);
+void frogger(int *filedes);
+
 
 /* --- MOVIMENTI ---*/
 void muoviSopra(struct posizione *posizioneOggetto);
@@ -83,16 +82,13 @@ void muoviDestra(struct posizione *posizioneOggetto);
 void muoviSinistra(struct posizione *posizioneOggetto);
 void spostaOggetto(struct posizione *posizioneOggetto);
 
-/* --- COLLISIONI ---*/
-bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto);
-
 
 /* --- GRAFICA ---*/
-void frogger(int *filedes);
-void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x);
+void stampaSprite(WINDOW* finestra, struct posizione entita);
 void stampaAreaGioco(WINDOW* finestra);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
 
 
 /* --- LOGICA --- */
 void initPlayerInfo(struct gameInfo *playerInfo);
+bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto);

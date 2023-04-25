@@ -1,51 +1,54 @@
 #include"frogger_lib.h"
 
-/** rileva la pressione dei tasti cursore,
- *  calcola le nuove coordinate del contadino e le comunica al processo padre
- *  per la visualizzazione.
- * @param filedes file descriptor della pipe
+
+/**
+ * @brief RILEVA LA PRESSIONE DEI TASTI, CALCOLA NUOVE COORDINATE DELLA RANA
+ *        E LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * 
+ * @param filedes FILE DESCRIPTOR PIPE
  */
 void rana(int *filedes){
 
-    struct posizione pos_rana;   
+    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE RANA*/
+    struct posizione pos_rana;
     pos_rana.idOggetto="ranaFerma";  
-                                              /* inizializzo la struttura dati guardia e le sue coordinate*/
     pos_rana.x=MAXX/2;
     pos_rana.y=26;
     
-    close(filedes[0]);                                              /* chiusura del descrittore di lettura */
-    write(filedes[1],&pos_rana,sizeof(pos_rana));         /* scrivo sulla pipe le coordinate iniziali*/
+    close(filedes[0]);                                    /*CHIUSURA DESCRITTORE DI LETTURA */
+    write(filedes[1],&pos_rana,sizeof(pos_rana));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
     
     while(1) {
-	      spostaOggetto(&pos_rana);                              /* invoco la funzione che modifica le coordinate*/
-        close(filedes[0]);                                          /* chiusura del descrittore di lettura */
-        write(filedes[1],&pos_rana,sizeof(pos_rana));     /* scrivo sulla pipe le coordinate aggiornate */
+	    spostaOggetto(&pos_rana);                         /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
+        close(filedes[0]);                                /*CHIUSURA DESCRITTORE DI LETTURA */
+        write(filedes[1],&pos_rana,sizeof(pos_rana));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
     }
 }
 
 
-/** si occupa di generare e mostrare le 3 trappole, nonché di visualizzare le altre entità
- *  di gioco (vespa e contadino), rilevando, identificando e gestendo
- *  opportunamente le eventuali collisioni tra i diversi oggetti;
- * @param filedes file descriptor della pipe
+/**
+ * @brief GESTISCE LA VISUALIZZAZIONE DELLE ENTITA', RILEVA COLLISIONI, GESTISCE IL PUNTEGGIO,
+ *        TEMPISTICHE E ALTRI ASPETTI GENERALI DEL GIOCO
+ * 
+ * @param filedes FILE DESCRIPTOR PIPE
  */
 void frogger (int *filedes){
 
-    struct posizione valore_letto;
-    struct gameInfo playerInfo;
+    struct posizione valore_letto;                                  /*STRUTTURA DATI PER LETTURA DATI PIPE*/
+    struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI DELLA PARTITA*/
+    initPlayerInfo(&playerInfo);                                    /*INIZIALIZZAZIONE INFORMAZIONI DELLA PARTITA*/
 
-    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);
-    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);  
+    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
+    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
     
-    initPlayerInfo(&playerInfo);
         
     while(1) { 
-        close(filedes[1]);                                          /* chiusura del descrittore di scrittura */
-        read(filedes[0],&valore_letto,sizeof(valore_letto));        /* leggo dalla pipe */
+        close(filedes[1]);                                          /*CHIUSURA DESCRITTORE DI SCRITTURA*/
+        read(filedes[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
   
                                  
-        stampaInfo(infoWin, playerInfo);
-        stampaAreaGioco(gameBox);  
-        stampaSprite(gameBox, valore_letto.idOggetto, valore_letto.y, valore_letto.x); 
+        stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
+        stampaAreaGioco(gameBox);                                   /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
+        stampaSprite(gameBox, valore_letto);                        /*STAMPA SPRITE SELEZIONATA (IN VALORE LETTO) SULL'AREA DI GIOCO*/
     }
 }

@@ -1,50 +1,63 @@
 #include "frogger_lib.h"
 
 
+/**
+ * @brief STAMPA LA SPRITE RELATIVA ALL'AREA DI GIOCO SULLA FINESTRA RICEVUTA COME PARAMETRO
+ * 
+ * @param finestra FINESTRA SULLA QUALE STAMPARE LA SPRITE
+ */
 void stampaAreaGioco(WINDOW* finestra){        
-  int y=1, i=0, x=1;  
+  int y=1, x=1;                                     /*COORDINATE PER STAMPA SU FINESTA*/    
 
   do{
-    mvwprintw(finestra,y, x, playGround[i]);
-    mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");
-    y++;
-    i++;
-  } while (i<Y_PLAYGROUND);     
+    mvwprintw(finestra,y, x, playGround[y-1]);      /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
+    mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
+    y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
+  } while (y<=Y_PLAYGROUND);                        /*ITERAZIONE FINO AD ESAURIMENTO COORDINATE DELLA FINESTRA*/
 }
 
+
+/**
+ * @brief STAMPA INFORMAZIONI DI GIOCO SULLA FINESTRA RICEVUTA COME PARAMETRO
+ * 
+ * @param finestra FINESTRA SULLA QUALE STAMPARE LE INFORMAZIONI DI GIOCO
+ * @param playerInfo STRUTTURA DATI CONTENENTE LE INFORMAZIONI DI GIOCO
+ */
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
 
-    mvwprintw(finestra, 1, 2,"%2.1f", playerInfo.tempoResiduo);
-    mvwprintw(finestra, 1, 6,"|");    
+    /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, POI UN CARATTERE SEPARATORE*/
+    mvwprintw(finestra, 1, 2,"%2.1f", playerInfo.tempoResiduo);                            
+    mvwprintw(finestra, 1, 6,"|");
+
+    /*STAMPA PROGRESS BAR RELATIVA AL TEMPO RESIDUO, POI UN CARATTERE SEPARATORE*/
     for (int index = 0, x=7; index < playerInfo.tempoResiduo/2; index++, x++)
       mvwprintw(finestra, 1, x, "#");
+    mvwprintw(finestra, 1, X_PLAYGROUND-12,"|"); 
 
-    mvwprintw(finestra, 1, X_PLAYGROUND-12,"|");                   
+    /*STAMPA SPRITE VITE PER UN NUMERO PARI ALLE VITE RIMASTE*/
     for (int index = 0, x=X_PLAYGROUND-11; index < playerInfo.vite; index++, x+=LUNGHEZZA_VITA+1)
       mvwprintw(finestra, 1, x, vita);
 
-    
-
-    box(finestra, 0, 0);
-    wrefresh(finestra);
+    box(finestra, 0, 0);      /*AGGIORNA I BORDI DELLA FINESTRA*/
+    wrefresh(finestra);       /*AGGIORNA LA FINESTRA*/
 }
 
 
 /**
  * @brief PROCEDURA CHE DATE COORDINATE, FINESTRA E NOME DELLA SPRITE, STAMPA LA SPRITE SULLA FINESTRA.
  * 
- * @param finestra finestra sulla quale stampare la sprite
- * @param idSprite stringa per identificare la sprite da stampare
- * @param y        coordinata y per stampare la sprite
- * @param x        coordinata x per stampare la sprite
+ * @param finestra FINESTRA SULLA QUALE STAMPARE LA SPRITE
+ * @param entita STRUTTURA DATI CHE RAPPRESENTA L'ENTITA' A CUI LA SPRITE SI RIFERISCE
  */
-void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
+void stampaSprite(WINDOW* finestra, struct posizione entita){
 
-  int i=0;                                //indice per scandire le RIGHE della sprite                               
-  char rigaPlayground[X_PLAYGROUND];      //stringa che contiene UNA RIGA della sprite "playGround"
+  int y = entita.y;                       /*COORDINATA Y POSIZIONE ENTITA*/
+  int x = entita.x;                       /*COORDINATA X POSIZIONE ENTITA*/
+  int i=0;                                /*INDICE PER SCANSIONE RIGHE SPRITE*/                              
+  char rigaPlayground[X_PLAYGROUND];      /*STRINGA CHE CONTIENE UNA RIGA DELLA SPRITE PLAYGROUND*/
 
   //VIENE COMMENTATO SOLO IL PRIMO CASO, SONO PRESENTI 9 SPRITE CIASCUNA IDENTIFICATA DA UNA STRINGA DIFFERENTE
-  if(strcmp(idSprite, "ranaFerma") == 0){
+  if(strcmp(entita.idOggetto, "ranaFerma") == 0){
     do{
       //viene selezionata UNA RIGA della sprite "playGround"
       //la riga selezionata e' la stessa riga sulla quale si sta stampando una riga della sprite
@@ -70,7 +83,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
 
     } while (i<ALTEZZA_OGGETTO); //il procedimento si itera per tutte le righe della sprite
   }
-  else if (strcmp(idSprite, "ranaSaltoDx") == 0){
+  else if (strcmp(entita.idOggetto, "ranaSaltoDx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -82,7 +95,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  if(strcmp(idSprite, "ranaSaltoSx") == 0){
+  if(strcmp(entita.idOggetto, "ranaSaltoSx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -94,7 +107,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (strcmp(idSprite, "automobileDx") == 0){
+  else if (strcmp(entita.idOggetto, "automobileDx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -106,7 +119,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (strcmp(idSprite, "automobileSx") == 0){
+  else if (strcmp(entita.idOggetto, "automobileSx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -118,7 +131,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (strcmp(idSprite, "camionDx") == 0){
+  else if (strcmp(entita.idOggetto, "camionDx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -130,7 +143,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (strcmp(idSprite, "camionSx") == 0){
+  else if (strcmp(entita.idOggetto, "camionSx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -142,7 +155,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (strcmp(idSprite, "primoAlbero") == 0){
+  else if (strcmp(entita.idOggetto, "primoAlbero") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -154,7 +167,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (strcmp(idSprite, "secondoAlbero") == 0){
+  else if (strcmp(entita.idOggetto, "secondoAlbero") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -167,10 +180,12 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
     } while (i<ALTEZZA_OGGETTO);
   }
 
-  box(finestra, 0, 0);
-  wrefresh(finestra);
+  box(finestra, 0, 0);      /*AGGIORNA I BORDI DELLA FINESTRA*/
+  wrefresh(finestra);       /*AGGIORNA LA FINESTRA*/
 }
 
+
+/*---------------INIZIALIZZAZIONE DELLE SPRITE---------------*/
 
 char primoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_C]= {        " ,___,__ ",
                                                                 "()__>___)",

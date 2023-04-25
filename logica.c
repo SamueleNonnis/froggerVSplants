@@ -1,6 +1,12 @@
  #include "frogger_lib.h"
  
 
+/**
+ * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI GIOCO
+ *        CON LE INFORMAZIONI DI GIOCO INIZIALI
+ * 
+ * @param playerInfo STRUTTURA DATI PER LE INFORMAZIONI DI GIOCO
+ */
  void initPlayerInfo(struct gameInfo *playerInfo){
   playerInfo->vite=4;
   playerInfo->tempoResiduo=60;

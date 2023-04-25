@@ -2,13 +2,13 @@
 
 int main(){
 
-    int filedes[2];         /* descrittore pipe*/
-    int pid_rana;           /* pid processo rana*/   
+    int filedes[2];         /*DESCRITTORE PIPE*/
+    int pid_rana;           /*PID PROCESSO RANA*/   
 
-    initscr();              /* inizializzazione dello schermo */
-    noecho();               /* i caratteri corrispondenti ai tasti premuti non saranno visualizzati sullo schermo del terminale */
-    //srand((int)time(0));    /* inizializziamo il generatore di numeri random */
-    curs_set(0);            /* nasconde il cursore */
+    initscr();              /*INIZIALIZZAZIONE SCHERMO*/
+    noecho();               /*INIBISCE VISUALIZZAZIONE SU SCHERMO DEI TASTI PREMUTI*/
+    //srand((int)time(0));    /*INIZIALIZZA GENERATORE NUMERI RANDOM*/
+    curs_set(0);            /*INIBISCE VISUALIZZAZIONE DEL CURSORE*/
     refresh();
 
     //ERRORE PIPE
