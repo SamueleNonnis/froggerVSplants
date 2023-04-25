@@ -8,7 +8,8 @@
 void rana(int *filedes){
 
     struct posizione pos_rana;   
-    //pos_rana.idOggetto=;                                            /* inizializzo la struttura dati guardia e le sue coordinate*/
+    pos_rana.idOggetto="ranaFerma";  
+                                              /* inizializzo la struttura dati guardia e le sue coordinate*/
     pos_rana.x=MAXX/2;
     pos_rana.y=26;
     

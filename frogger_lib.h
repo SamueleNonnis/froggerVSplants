@@ -37,14 +37,15 @@
 #define LUNGHEZZA_CAMION 10
 #define LUNGHEZZA_ALBERO_L 12
 #define LUNGHEZZA_ALBERO_C 9
+#define LUNGHEZZA_VITA 2
 #define Y_PLAYGROUND 28
 #define X_PLAYGROUND 52
-#define ID_OGGETTO 15
+#define ID_OGGETTO 13
 
 
 /*--- STRUTTURE DATI ---*/
 struct posizione {
-    char idOggetto[ID_OGGETTO];	/* IDENTIFICATIVO DEL SOGGETTO che invia il dato*/
+    char *idOggetto;	/* IDENTIFICATIVO DEL SOGGETTO che invia il dato*/
     int x;	/* coordinata x */
     int y;	/* coordinata y */
 };
@@ -59,7 +60,7 @@ char camionDx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION];
 char camionSx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION];
 char primoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_C];
 char secondoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_L];
-char vita[2];
+char vita[LUNGHEZZA_VITA];
 
 
 
@@ -83,5 +84,5 @@ bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *po
 void graphics(int *filedes);
 void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x);
 void stampaAreaGioco(WINDOW* finestra);
-void stampaInfo(WINDOW* finestra, int vite);
+void stampaInfo(WINDOW* finestra, int vite, int tempo);
 

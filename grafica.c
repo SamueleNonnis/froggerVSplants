@@ -10,38 +10,24 @@
  */
 void graphics (int *filedes){
 
-    /* 'vespa, 'contadino', 'trappola' utilizzati distinguere i tre oggetti;*/
+    /* 'rana' utilizzati distinguere gli oggetti;*/
     /* 'valore_letto' utilizzato per immagazzinare il contenuto della pipe*/
-    struct posizione valore_letto, vespa, contadino, temp_vesp, temp_cont, trap1, trap2, trap3;
-    int  vite, indexTraps;
-
+    struct posizione valore_letto, rana, temp_rana;
+    int  vite, tempo;
 
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);  
     
-    vite = 3;     
-    indexTraps=0;
-
-    /*generaTrappole(&trap1, &trap2, &trap3);
-    mvwaddch(gameBox, trap1.y,trap1.x,'X');
-    mvwaddch(gameBox, trap2.y,trap2.x,'X');
-    mvwaddch(gameBox, trap3.y,trap3.x,'X');
-    wrefresh(gameBox);*/
+    vite = 3;
+    tempo=30;
         
-    
     while(1) { 
         close(filedes[1]);                                          /* chiusura del descrittore di scrittura */
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /* leggo dalla pipe */
-
-        stampaInfo(infoWin, vite);
+  
+        stampaInfo(infoWin, vite, tempo);
         stampaAreaGioco(gameBox);  
-        stampaSprite(gameBox, "ranaFerma", valore_letto.y, valore_letto.x);
-
-        box(gameBox, 0, 0); 
-        box(infoWin, 0, 0);
-        wrefresh(infoWin);
-        wrefresh(gameBox);
-        wrefresh(stdscr);                                               
+        stampaSprite(gameBox, valore_letto.idOggetto, valore_letto.y, valore_letto.x);                                  
     }
 }
 
@@ -58,10 +44,17 @@ void stampaAreaGioco(WINDOW* finestra){
   } while (i<Y_PLAYGROUND);     
 }
 
-void stampaInfo(WINDOW* finestra, int vite){
-    mvwprintw(finestra, 1, 2,"VITE:");                   /* stampa su schermo l'oggetto nelle rispettive coordinate ricevute da pipe*/
-    mvwprintw(finestra, 1, 8,vita);                       /* stampa su schermo l'oggetto nelle rispettive coordinate ricevute da pipe*/
-        mvwprintw(finestra, 1, 11,vita);                       /* stampa su schermo l'oggetto nelle rispettive coordinate ricevute da pipe*/
+void stampaInfo(WINDOW* finestra, int vite, int tempo){
+
+    //mvwprintw(finestra, 1, 2,"VITE:");                   
+    for (int index = 0, x=2; index < vite; index++, x+=LUNGHEZZA_VITA+1)
+      mvwprintw(finestra, 1, x, vita);
+
+    for (int index = 0, x=X_PLAYGROUND-tempo; index < tempo; index++, x++)
+      mvwprintw(finestra, 1, x, "=");
+
+    box(finestra, 0, 0);
+    wrefresh(finestra);
 }
 
 
@@ -78,9 +71,8 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
   int i=0;                                //indice per scandire le RIGHE della sprite                               
   char rigaPlayground[X_PLAYGROUND];      //stringa che contiene UNA RIGA della sprite "playGround"
 
-
   //VIENE COMMENTATO SOLO IL PRIMO CASO, SONO PRESENTI 9 SPRITE CIASCUNA IDENTIFICATA DA UNA STRINGA DIFFERENTE
-  if(idSprite == "ranaFerma"){
+  if(strcmp(idSprite, "ranaFerma") == 0){
     do{
       //viene selezionata UNA RIGA della sprite "playGround"
       //la riga selezionata e' la stessa riga sulla quale si sta stampando una riga della sprite
@@ -106,7 +98,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
 
     } while (i<ALTEZZA_OGGETTO); //il procedimento si itera per tutte le righe della sprite
   }
-  else if (idSprite == "ranaSaltoDx"){
+  else if (strcmp(idSprite, "ranaSaltoDx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -118,7 +110,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  if(idSprite == "ranaSaltoSx"){
+  if(strcmp(idSprite, "ranaSaltoSx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -130,7 +122,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (idSprite == "automobileDx"){
+  else if (strcmp(idSprite, "automobileDx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -142,7 +134,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (idSprite == "automobileSx"){
+  else if (strcmp(idSprite, "automobileSx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -154,7 +146,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (idSprite == "camionDx"){
+  else if (strcmp(idSprite, "camionDx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -166,7 +158,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (idSprite == "camionSx"){
+  else if (strcmp(idSprite, "camionSx") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -178,7 +170,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (idSprite == "primoAlbero"){
+  else if (strcmp(idSprite, "primoAlbero") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -190,7 +182,7 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
-  else if (idSprite == "secondoAlbero"){
+  else if (strcmp(idSprite, "secondoAlbero") == 0){
     do{
       strncpy(rigaPlayground,playGround[y-1], x);
       mvwprintw(finestra,y, 1, rigaPlayground);
@@ -202,6 +194,9 @@ void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x){
       i++;
     } while (i<ALTEZZA_OGGETTO);
   }
+
+  box(finestra, 0, 0);
+  wrefresh(finestra);
 }
 
 
@@ -250,7 +245,7 @@ char ranaSaltoDx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA]= {        " /O)",
                                                             "//  "
                                                    };
 
-char vita[2]= "<3";                                                 
+char vita[LUNGHEZZA_VITA]= "<3";                                                 
 
 char playGround[Y_PLAYGROUND][X_PLAYGROUND]={   "    -----     -----     -----     -----     -----   ",//0
                                                 "   |     |   |     |   |     |   |     |   |     |  ",//1
