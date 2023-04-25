@@ -50,6 +50,13 @@ struct posizione {
     int y;	/* coordinata y */
 };
 
+struct gameInfo {
+    int vite;
+    float tempoResiduo;
+    int punteggio;
+    int manche;
+};
+
 char playGround[Y_PLAYGROUND][X_PLAYGROUND];
 char ranaSaltoSx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
 char ranaSaltoDx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
@@ -84,5 +91,8 @@ bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *po
 void graphics(int *filedes);
 void stampaSprite(WINDOW* finestra, char idSprite[], int y, int x);
 void stampaAreaGioco(WINDOW* finestra);
-void stampaInfo(WINDOW* finestra, int vite, int tempo);
+void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
 
+
+/* --- LOGICA --- */
+void initPlayerInfo(struct gameInfo *playerInfo);

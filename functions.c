@@ -23,7 +23,12 @@ void rana(int *filedes){
     }
 }
 
-
+void initPlayerInfo(struct gameInfo *playerInfo){
+  playerInfo->vite=4;
+  playerInfo->tempoResiduo=60;
+  playerInfo->punteggio=0;
+  playerInfo->manche=0;
+}
 
 
 /*FUNZIONE CHE RESTITUISCE UN VALORE BOOLEANO PARI A:

@@ -13,21 +13,22 @@ void graphics (int *filedes){
     /* 'rana' utilizzati distinguere gli oggetti;*/
     /* 'valore_letto' utilizzato per immagazzinare il contenuto della pipe*/
     struct posizione valore_letto, rana, temp_rana;
-    int  vite, tempo;
+    struct gameInfo playerInfo;
 
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);  
     
-    vite = 3;
-    tempo=30;
+    initPlayerInfo(&playerInfo);
         
     while(1) { 
         close(filedes[1]);                                          /* chiusura del descrittore di scrittura */
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /* leggo dalla pipe */
   
-        stampaInfo(infoWin, vite, tempo);
+                                 
+        stampaInfo(infoWin, playerInfo);
         stampaAreaGioco(gameBox);  
-        stampaSprite(gameBox, valore_letto.idOggetto, valore_letto.y, valore_letto.x);                                  
+        stampaSprite(gameBox, valore_letto.idOggetto, valore_letto.y, valore_letto.x); 
+
     }
 }
 
@@ -44,14 +45,18 @@ void stampaAreaGioco(WINDOW* finestra){
   } while (i<Y_PLAYGROUND);     
 }
 
-void stampaInfo(WINDOW* finestra, int vite, int tempo){
+void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
 
-    //mvwprintw(finestra, 1, 2,"VITE:");                   
-    for (int index = 0, x=2; index < vite; index++, x+=LUNGHEZZA_VITA+1)
+    mvwprintw(finestra, 1, 2,"%2.1f", playerInfo.tempoResiduo);
+    mvwprintw(finestra, 1, 6,"|");    
+    for (int index = 0, x=7; index < playerInfo.tempoResiduo/2; index++, x++)
+      mvwprintw(finestra, 1, x, "#");
+
+    mvwprintw(finestra, 1, X_PLAYGROUND-12,"|");                   
+    for (int index = 0, x=X_PLAYGROUND-11; index < playerInfo.vite; index++, x+=LUNGHEZZA_VITA+1)
       mvwprintw(finestra, 1, x, vita);
 
-    for (int index = 0, x=X_PLAYGROUND-tempo; index < tempo; index++, x++)
-      mvwprintw(finestra, 1, x, "=");
+    
 
     box(finestra, 0, 0);
     wrefresh(finestra);
