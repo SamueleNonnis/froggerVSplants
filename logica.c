@@ -11,9 +11,10 @@
   playerInfo->vite=4;
   playerInfo->tempoResiduo=60;
   playerInfo->punteggio=0;
-  playerInfo->manche=0;
+  playerInfo->manche=1;
+  playerInfo->bonusPoints=0;
+  playerInfo->puntiPenalita=0;
 }
-
 
 
 /*FUNZIONE CHE RESTITUISCE UN VALORE BOOLEANO PARI A:
@@ -26,4 +27,39 @@ bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *po
   }
 
   return false;
+}
+
+
+/**
+ * @brief RILEVA SE L'ENTITA RANA HA EFFETTUATO L'INGRESSO IN UNA DELLE 5 TANE
+ * 
+ * @param rana STRUTTURA DATI CHE RAPPRESENTA ENTITA RANA
+ * @return int [0] SE NON RILEVA INGRESSI NELLE TANE - [1-5] SE RILEVA INGRESSO IN UNA DELLE 5 TANE
+ */
+int rilevaIngressoTana(struct posizione rana){
+
+  /*RILEVA SE LA RANA SI TROVA NELLA COORDINATA VERTICALE DELLE TANE*/
+  if (rana.y == COORDINATA_TANE_Y){
+
+    switch (rana.x)         /*RILEVA SE LA RANA SI TROVA IN UNA DELLE COORDINATE ORIZZONTALI DELLE 5 TANE*/
+    {
+    case PRIMA_TANA_X:
+      return 1;
+      break;
+    case SECONDA_TANA_X:
+      return 2;
+      break;
+    case TERZA_TANA_X:
+      return 3;
+      break;
+    case QUARTA_TANA_X:
+      return 4;
+      break;
+    case QUINTA_TANA_X:
+      return 5;
+      break;
+    }
+  }
+
+  return 0;                 /*NESSUN INGRESSO NELLE TANE RILEVATO*/
 }

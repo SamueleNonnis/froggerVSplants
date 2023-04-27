@@ -12,12 +12,13 @@ void rana(int *filedes){
     /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE RANA*/
     struct posizione pos_rana;
     pos_rana.idOggetto="ranaFerma";  
-    pos_rana.x=MAXX/2;
-    pos_rana.y=26;
+    pos_rana.x=START_X_RANA;
+    pos_rana.y=START_Y_RANA;
     
     close(filedes[0]);                                    /*CHIUSURA DESCRITTORE DI LETTURA */
     write(filedes[1],&pos_rana,sizeof(pos_rana));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
-    
+        
+
     while(1) {
 	    spostaOggetto(&pos_rana);                         /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
         close(filedes[0]);                                /*CHIUSURA DESCRITTORE DI LETTURA */
@@ -41,14 +42,19 @@ void frogger (int *filedes){
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
     
-        
+
     while(1) { 
         close(filedes[1]);                                          /*CHIUSURA DESCRITTORE DI SCRITTURA*/
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
-  
                                  
         stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
         stampaAreaGioco(gameBox);                                   /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
-        stampaSprite(gameBox, valore_letto);                        /*STAMPA SPRITE SELEZIONATA (IN VALORE LETTO) SULL'AREA DI GIOCO*/
+
+
+        if(rilevaIngressoTana(valore_letto) == 1){
+            playerInfo.bonusPoints+=340;
+        }                                                      
+        animazioneRana(&valore_letto);                              /*CAMBIA "valore_letto.idOggetto" SE CORRISPONDE A RANA CHE EFFETTUA MOVIMENTI ORIZZONTALI*/
+        stampaSprite(gameBox, valore_letto);                        /*STAMPA SPRITE SELEZIONATA ("valore_letto.idOggetto") SULL'AREA DI GIOCO*/
     }
 }

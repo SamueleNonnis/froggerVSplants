@@ -1,6 +1,35 @@
 #include "frogger_lib.h"
 
 
+/* INIZIALIZZAZIONE VARIABILI TEMPORANEE UTILIZZATE NELLA FUNZIONE "animazioneRana()"*/
+int tempX=START_X_RANA, tempY=START_Y_RANA;
+
+
+/**
+ * @brief MODIFICA L'ID DELL'OGGETTO NEL CASO CORRISPONDA ALL'ENTITA RANA, PRIMA CHE ESSO
+ *        VENGA PRESO COME PARAMETRO DALLA FUNZIONE "stampaSprite()".
+ *        LA MODIFICA DI TALE ID SI VERIFICA NEL CASO SI RILEVINO SPOSTAMENTI LATERALI AFFINCHE'
+ *        SI UTILIZZINO DUE SPRITE DIFFERENTI PER IL MOVIMENTO A DESRRA/SINISTRA DELLA RANA
+ *        (DISCERNIMENTO DELLA SPRITE DA UTILIZZARE EFFETTUATO DA "stampaSprite()" ATTRAVERSO IL PARAMENTRO "idOggetto")
+ * 
+ * @param rana STRUTTURA DATI CHE RAPPRESENTA L'ENTITA RANA
+ */
+void animazioneRana(struct posizione *rana){
+
+  /* SI VERIFICA CHE LA STRUTTURA DATI RAPPRESENTI EFFETTIVAMENTE L'ENTITA RANA*/
+  if(strcmp(rana->idOggetto, "ranaFerma")==0){
+    if(rana->x > tempX)
+      rana->idOggetto="ranaSaltoDx";      /*SPOSTAMENTO A DESTRA, SI PONE UN ID CHE CORRISPONDE ALLA SPRITE CON RANA RIVOLTA A DESTRA*/
+
+    else if(rana->x < tempX)
+      rana->idOggetto="ranaSaltoSx";      /*SPOSTAMENTO A SINISTRA, SI PONE UN ID CHE CORRISPONDE ALLA SPRITE CON RANA RIVOLTA A SINISTRA*/
+  }
+
+  tempX=rana->x;                          /*AGGIORNAMENTO DELLE VARIABILI TEMPORANE PER CONFRONTARE SPOSTAMENTI FUTURI*/
+  tempY=rana->y;    
+}
+
+
 /**
  * @brief STAMPA LA SPRITE RELATIVA ALL'AREA DI GIOCO SULLA FINESTRA RICEVUTA COME PARAMETRO
  * 
@@ -25,18 +54,26 @@ void stampaAreaGioco(WINDOW* finestra){
  */
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
 
-    /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, POI UN CARATTERE SEPARATORE*/
-    mvwprintw(finestra, 1, 2,"%2.1f", playerInfo.tempoResiduo);                            
-    mvwprintw(finestra, 1, 6,"|");
 
-    /*STAMPA PROGRESS BAR RELATIVA AL TEMPO RESIDUO, POI UN CARATTERE SEPARATORE*/
-    for (int index = 0, x=7; index < playerInfo.tempoResiduo/2; index++, x++)
+    /*STAMPA PROGRESS BAR RELATIVA AL TEMPO RESIDUO*/
+    mvwprintw(finestra, 1, 1, "[");
+    for (int index = 0, x=2; index < playerInfo.tempoResiduo/2; index++, x++)
       mvwprintw(finestra, 1, x, "#");
-    mvwprintw(finestra, 1, X_PLAYGROUND-12,"|"); 
+    mvwprintw(finestra, 1, 32, "]------");
+
+    /*STAMPA UNA COLONNA DI CARATTERI SEPARATORI*/
+    for (int y = 1; y < 4; y++)
+      mvwprintw(finestra, y, X_PLAYGROUND-13,"|");
 
     /*STAMPA SPRITE VITE PER UN NUMERO PARI ALLE VITE RIMASTE*/
     for (int index = 0, x=X_PLAYGROUND-11; index < playerInfo.vite; index++, x+=LUNGHEZZA_VITA+1)
       mvwprintw(finestra, 1, x, vita);
+    
+    /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, MANCHE, E PUNTI*/
+    mvwprintw(finestra, 2, 1,"[TIME: %2.1fs]-------------------------", playerInfo.tempoResiduo);          
+    mvwprintw(finestra, 3, 1,"-------------[%d^ MANCHE]---[POINTS: ]-", playerInfo.manche);
+    mvwprintw(finestra, 3, X_PLAYGROUND-11,"+%d", playerInfo.bonusPoints);
+    mvwprintw(finestra, 3, X_PLAYGROUND-5,"%d", playerInfo.punteggio);
 
     box(finestra, 0, 0);      /*AGGIORNA I BORDI DELLA FINESTRA*/
     wrefresh(finestra);       /*AGGIORNA LA FINESTRA*/

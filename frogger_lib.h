@@ -36,6 +36,18 @@
 #define X_PLAYGROUND 52         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
 #define ID_OGGETTO 13           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
+/*--- POSIZIONE ENTITA' ---*/
+#define COORDINATA_TANE_Y 2     /*COORDINATA VERTICALE DI TUTTE LE TANE*/
+#define PRIMA_TANA_X 5          /*COORDINATE PRIMA TANA*/
+#define SECONDA_TANA_X 15       /*COORDINATE SECONDA TANA*/
+#define TERZA_TANA_X 25         /*COORDINATE TERZA TANA*/
+#define QUARTA_TANA_X 35        /*COORDINATE QUARTA TANA*/
+#define QUINTA_TANA_X 45        /*COORDINATE QUINTA TANA*/
+
+#define START_X_RANA MAXX/2     /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
+#define START_Y_RANA 26         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
+
+
 
 /*--- STRUTTURE DATI ---*/
 /*UTILIZZATA PER RAPPRESENTARE ENTITA' NELL'AREA DI GIOCO*/ 
@@ -52,6 +64,8 @@ struct gameInfo {
     float tempoResiduo;     /* VALORE TEMPO RESIDUO*/
     int punteggio;          /* VALORE DEL PUNTEGGIO ACCUMULATO*/
     int manche;             /* VALORE DELLA MANCHE ATTUALE*/
+    int bonusPoints;        /* VALORE DEI PUNTI GUADAGNATI*/
+    int puntiPenalita;      /* VALORE DEI PUNTI SOTTRATTI PER PENALITA'*/
 };
 
 
@@ -87,8 +101,10 @@ void spostaOggetto(struct posizione *posizioneOggetto);
 void stampaSprite(WINDOW* finestra, struct posizione entita);
 void stampaAreaGioco(WINDOW* finestra);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
+void animazioneRana(struct posizione *rana);
 
 
 /* --- LOGICA --- */
 void initPlayerInfo(struct gameInfo *playerInfo);
 bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto);
+int rilevaIngressoTana(struct posizione rana);
