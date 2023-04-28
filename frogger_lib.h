@@ -36,6 +36,9 @@
 #define X_PLAYGROUND 52         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
 #define ID_OGGETTO 13           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
+/*--- LOGICA ---*/
+#define NUMERO_ENTITA 3         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/         
+
 /*--- POSIZIONE ENTITA' ---*/
 #define COORDINATA_TANE_Y 2     /*COORDINATA VERTICALE DI TUTTE LE TANE*/
 #define PRIMA_TANA_X 5          /*COORDINATE PRIMA TANA*/
@@ -47,7 +50,11 @@
 #define START_X_RANA MAXX/2     /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
 #define START_Y_RANA 26         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
 
+#define START_X_AUTOMOBILE 1    /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA AUTOMOBILE*/
+#define START_Y_AUTOMOBILE 23
 
+#define START_X_SECONDOALBERO 1 /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA SECONDO ALBERO*/
+#define START_Y_SECONDOALBERO 11
 
 /*--- STRUTTURE DATI ---*/
 /*UTILIZZATA PER RAPPRESENTARE ENTITA' NELL'AREA DI GIOCO*/ 
@@ -71,21 +78,14 @@ struct gameInfo {
 
 /*--- SPRITE ---*/
 char playGround[Y_PLAYGROUND][X_PLAYGROUND];
-char ranaSaltoSx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
-char ranaSaltoDx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
-char ranaFerma[ALTEZZA_OGGETTO][LUNGHEZZA_RANA];
-char automobileDx[ALTEZZA_OGGETTO][LUNGHEZZA_AUTO];
-char automobileSx[ALTEZZA_OGGETTO][LUNGHEZZA_AUTO];
-char camionDx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION];
-char camionSx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION];
-char primoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_C];
-char secondoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_L];
 char vita[LUNGHEZZA_VITA];
 
 
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
 void rana(int *filedes);
+void automobili(int *filedes);
+void alberi(int *filedes);
 void frogger(int *filedes);
 
 
@@ -98,6 +98,7 @@ void spostaOggetto(struct posizione *posizioneOggetto);
 
 
 /* --- GRAFICA ---*/
+void stampaEntita(WINDOW* finestra, struct posizione posizioni_entita[NUMERO_ENTITA]);
 void stampaSprite(WINDOW* finestra, struct posizione entita);
 void stampaAreaGioco(WINDOW* finestra);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
@@ -108,3 +109,4 @@ void animazioneRana(struct posizione *rana);
 void initPlayerInfo(struct gameInfo *playerInfo);
 bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto);
 int rilevaIngressoTana(struct posizione rana);
+void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]);

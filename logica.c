@@ -2,6 +2,33 @@
  
 
 /**
+ * @brief PROCEDURA CHE AGGIORNA IL VETTORE "posizioni_entita" CON LE NUOVE POSIZIONI COMUNICATE
+ *        DAI PROCESSI ALLA PIPE, CON LA STRUTTURA "valore_letto"
+ * 
+ * @param valore_letto DATI APPENA LETTI DALLA PIPE
+ * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
+ */
+void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]){
+
+  if(strcmp(valore_letto.idOggetto, "ranaFerma")==0){           /*ENTITA RANA*/
+    posizioni_entita[0].idOggetto="ranaFerma";
+    posizioni_entita[0].x=valore_letto.x;
+    posizioni_entita[0].y=valore_letto.y;
+  }
+  else if(strcmp(valore_letto.idOggetto, "automobileDx")==0){   /*ENTITA AUTOMOBILE*/
+    posizioni_entita[1].idOggetto="automobileDx";   
+    posizioni_entita[1].x=valore_letto.x;
+    posizioni_entita[1].y=valore_letto.y;
+  }
+  else if(strcmp(valore_letto.idOggetto, "secondoAlbero")==0){   /*ENTITA ALBERO*/
+    posizioni_entita[1].idOggetto="secondoAlbero";   
+    posizioni_entita[1].x=valore_letto.x;
+    posizioni_entita[1].y=valore_letto.y;
+  }
+}
+
+
+/**
  * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI GIOCO
  *        CON LE INFORMAZIONI DI GIOCO INIZIALI
  * 
@@ -63,3 +90,4 @@ int rilevaIngressoTana(struct posizione rana){
 
   return 0;                 /*NESSUN INGRESSO NELLE TANE RILEVATO*/
 }
+

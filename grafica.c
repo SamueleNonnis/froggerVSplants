@@ -6,6 +6,22 @@ int tempX=START_X_RANA, tempY=START_Y_RANA;
 
 
 /**
+ * @brief UTILIZZA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA
+ *        PER STAMPARE LE DIVERSE SPRITE CORRISPONDENTI SULLA FINESTRA
+ * 
+ * @param finesta FINESTRA SULLA QUALE STAMPARE LA SPRITE
+ * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA
+ */
+void stampaEntita(WINDOW* finestra, struct posizione posizioni_entita[NUMERO_ENTITA]){
+  
+  animazioneRana(&posizioni_entita[0]);                       /*CAMBIA "posizioni_entita[0].idOggetto" SE CORRISPONDE A RANA CHE EFFETTUA MOVIMENTI ORIZZONTALI*/
+
+  for (int index = 0; index < NUMERO_ENTITA; index++)
+    stampaSprite(finestra, posizioni_entita[index]);          /*STAMPA SPRITE SELEZIONATA ("posizioni_entita[index].idOggetto") SULL'AREA DI GIOCO*/
+}
+
+
+/**
  * @brief MODIFICA L'ID DELL'OGGETTO NEL CASO CORRISPONDA ALL'ENTITA RANA, PRIMA CHE ESSO
  *        VENGA PRESO COME PARAMETRO DALLA FUNZIONE "stampaSprite()".
  *        LA MODIFICA DI TALE ID SI VERIFICA NEL CASO SI RILEVINO SPOSTAMENTI LATERALI AFFINCHE'
@@ -95,126 +111,86 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
 
   //VIENE COMMENTATO SOLO IL PRIMO CASO, SONO PRESENTI 9 SPRITE CIASCUNA IDENTIFICATA DA UNA STRINGA DIFFERENTE
   if(strcmp(entita.idOggetto, "ranaFerma") == 0){
-    do{
-      //viene selezionata UNA RIGA della sprite "playGround"
-      //la riga selezionata e' la stessa riga sulla quale si sta stampando una riga della sprite
-      //"strncpy" seleziona una sottostringa di tale riga (playGround[y-1])
-      //la sottostringa contiene gli elementi posti A SINISTRA della sprite stampata
-      strncpy(rigaPlayground,playGround[y-1], x);
-      //la sottostringa viene stampata A SINISTRA della sprite, per ricreare l'area di gioco nella stessa riga
-      mvwprintw(finestra,y, 1, rigaPlayground);
+    char *riga1="\\oo/", 
+         *riga2="()()", 
+         *riga3="^  ^";
 
-      //la stringa viene ripulita
-      memset(rigaPlayground, 0, sizeof(rigaPlayground));
-
-      //stampa riga della sprite corrispondente all'indice i, nella posizione y dell'area di gioco
-      mvwprintw(finestra,y, x, ranaFerma[i]);
-
-      //in questo caso invece, la sottostringa contiene gli elementi posti A DESTRA della sprite stampata
-      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_RANA-1),X_PLAYGROUND-(x+LUNGHEZZA_RANA-1));
-      //la sottostringa viene stampata A DESTRA della sprite, per ricreare l'area di gioco nella stessa riga
-      mvwprintw(finestra,y, x+LUNGHEZZA_RANA, rigaPlayground);
-
-      y++;    //si incrementa indice relativo alla sprite "playGround" 
-      i++;    //si incrementa indice relativo alla sprite selezionata
-
-    } while (i<ALTEZZA_OGGETTO); //il procedimento si itera per tutte le righe della sprite
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "ranaSaltoDx") == 0){
-    do{
-      strncpy(rigaPlayground,playGround[y-1], x);
-      mvwprintw(finestra,y, 1, rigaPlayground);
-      memset(rigaPlayground, 0, sizeof(rigaPlayground));
-      mvwprintw(finestra,y, x, ranaSaltoDx[i]);
-      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_RANA-1),X_PLAYGROUND-(x+LUNGHEZZA_RANA-1));
-      mvwprintw(finestra,y, x+LUNGHEZZA_RANA, rigaPlayground);
-      y++;
-      i++;
-    } while (i<ALTEZZA_OGGETTO);
+    char *riga1=" /O)", 
+         *riga2="( )\\", 
+         *riga3="//  ";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
   }
-  if(strcmp(entita.idOggetto, "ranaSaltoSx") == 0){
-    do{
-      strncpy(rigaPlayground,playGround[y-1], x);
-      mvwprintw(finestra,y, 1, rigaPlayground);
-      memset(rigaPlayground, 0, sizeof(rigaPlayground));
-      mvwprintw(finestra,y, x, ranaSaltoSx[i]);
-      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_RANA-1),X_PLAYGROUND-(x+LUNGHEZZA_RANA-1));
-      mvwprintw(finestra,y, x+LUNGHEZZA_RANA, rigaPlayground);
-      y++;
-      i++;
-    } while (i<ALTEZZA_OGGETTO);
+  else if(strcmp(entita.idOggetto, "ranaSaltoSx") == 0){
+    char *riga1="(O\\ ", 
+         *riga2="/( )", 
+         *riga3="  \\\\";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "automobileDx") == 0){
-    do{
-      strncpy(rigaPlayground,playGround[y-1], x);
-      mvwprintw(finestra,y, 1, rigaPlayground);
-      memset(rigaPlayground, 0, sizeof(rigaPlayground));
-      mvwprintw(finestra,y, x, automobileDx[i]);
-      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_AUTO-1),X_PLAYGROUND-(x+LUNGHEZZA_AUTO-1));
-      mvwprintw(finestra,y, x+LUNGHEZZA_AUTO, rigaPlayground);
-      y++;
-      i++;
-    } while (i<ALTEZZA_OGGETTO);
+
+    char *riga1="  __  ", 
+         *riga2="_/|_\\_", 
+         *riga3="o----o";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "automobileSx") == 0){
-    do{
-      strncpy(rigaPlayground,playGround[y-1], x);
-      mvwprintw(finestra,y, 1, rigaPlayground);
-      memset(rigaPlayground, 0, sizeof(rigaPlayground));
-      mvwprintw(finestra,y, x, automobileSx[i]);
-      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_AUTO-1),X_PLAYGROUND-(x+LUNGHEZZA_AUTO-1));
-      mvwprintw(finestra,y, x+LUNGHEZZA_AUTO, rigaPlayground);
-      y++;
-      i++;
-    } while (i<ALTEZZA_OGGETTO);
+    char *riga1="  __  ", 
+         *riga2="_/_|\\_", 
+         *riga3="o----o";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "camionDx") == 0){
-    do{
-      strncpy(rigaPlayground,playGround[y-1], x);
-      mvwprintw(finestra,y, 1, rigaPlayground);
-      memset(rigaPlayground, 0, sizeof(rigaPlayground));
-      mvwprintw(finestra,y, x, camionDx[i]);
-      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_CAMION-1),X_PLAYGROUND-(x+LUNGHEZZA_CAMION-1));
-      mvwprintw(finestra,y, x+LUNGHEZZA_CAMION, rigaPlayground);
-      y++;
-      i++;
-    } while (i<ALTEZZA_OGGETTO);
+    char *riga1=" ___   __ ", 
+         *riga2="[$$$]_||_\\", 
+         *riga3="'O--O--O-'";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "camionSx") == 0){
-    do{
-      strncpy(rigaPlayground,playGround[y-1], x);
-      mvwprintw(finestra,y, 1, rigaPlayground);
-      memset(rigaPlayground, 0, sizeof(rigaPlayground));
-      mvwprintw(finestra,y, x, camionSx[i]);
-      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_CAMION-1),X_PLAYGROUND-(x+LUNGHEZZA_CAMION-1));
-      mvwprintw(finestra,y, x+LUNGHEZZA_CAMION, rigaPlayground);
-      y++;
-      i++;
-    } while (i<ALTEZZA_OGGETTO);
+    char *riga1=" __   ___ ", 
+         *riga2="/_||_[$$$]", 
+         *riga3="'-O--O--O'";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);;
   }
   else if (strcmp(entita.idOggetto, "primoAlbero") == 0){
-    do{
-      strncpy(rigaPlayground,playGround[y-1], x);
-      mvwprintw(finestra,y, 1, rigaPlayground);
-      memset(rigaPlayground, 0, sizeof(rigaPlayground));
-      mvwprintw(finestra,y, x, primoAlbero[i]);
-      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_ALBERO_C-1),X_PLAYGROUND-(x+LUNGHEZZA_ALBERO_C-1));
-      mvwprintw(finestra,y, x+LUNGHEZZA_ALBERO_C, rigaPlayground);
-      y++;
-      i++;
-    } while (i<ALTEZZA_OGGETTO);
+    char *riga1=" ,___,__ ", 
+         *riga2="()__>___)", 
+         *riga3=" ~^~  ~^~";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "secondoAlbero") == 0){
-    do{
-      strncpy(rigaPlayground,playGround[y-1], x);
-      mvwprintw(finestra,y, 1, rigaPlayground);
-      memset(rigaPlayground, 0, sizeof(rigaPlayground));
-      mvwprintw(finestra,y, x, secondoAlbero[i]);
-      strncpy(rigaPlayground,playGround[y-1]+(x+LUNGHEZZA_ALBERO_L-1),X_PLAYGROUND-(x+LUNGHEZZA_ALBERO_L-1));
-      mvwprintw(finestra,y, x+LUNGHEZZA_ALBERO_L, rigaPlayground);
-      y++;
-      i++;
-    } while (i<ALTEZZA_OGGETTO);
+    char *riga1=" ,____,____ ", 
+         *riga2="()__>___>__)", 
+         *riga3=" ~^~ ~^~ ~^~";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
   }
 
   box(finestra, 0, 0);      /*AGGIORNA I BORDI DELLA FINESTRA*/
@@ -223,51 +199,6 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
 
 
 /*---------------INIZIALIZZAZIONE DELLE SPRITE---------------*/
-
-char primoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_C]= {        " ,___,__ ",
-                                                                "()__>___)",
-                                                                " ~^~  ~^~",
-                                                        };
-
-char secondoAlbero[ALTEZZA_OGGETTO][LUNGHEZZA_ALBERO_L]= {     " ,____,____ ",
-                                                                "()__>___>__)",
-                                                                " ~^~ ~^~ ~^~",
-                                                         };
-
-char automobileSx[ALTEZZA_OGGETTO][LUNGHEZZA_AUTO]= {       "  __  ",
-                                                            "_/_|\\_",
-                                                            "o----o",
-                                                    };
-
-char automobileDx[ALTEZZA_OGGETTO][LUNGHEZZA_AUTO]= {       "  __  ",
-                                                            "_/|_\\_",
-                                                            "o----o",
-                                                    };
-
-char camionSx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION]=   {       " __   ___ ",
-                                                            "/_||_[$$$]",
-                                                            "'-O--O--O'",
-                                                    };
-
-char camionDx[ALTEZZA_OGGETTO][LUNGHEZZA_CAMION]=    {      " ___   __ ",
-                                                            "[$$$]_||_\\",
-                                                            "'O--O--O-'",
-                                                    };                         
-
-char ranaFerma[ALTEZZA_OGGETTO][LUNGHEZZA_RANA]=    {       "\\oo/",
-                                                            "()()",
-                                                            "^  ^",
-                                                    };
-
-char ranaSaltoSx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA]= {        "(O\\ ",
-                                                            "/( )",
-                                                            "  \\\\"
-                                                   };
-                    
-char ranaSaltoDx[ALTEZZA_OGGETTO][LUNGHEZZA_RANA]= {        " /O)",
-                                                            "( )\\",
-                                                            "//  "
-                                                   };
 
 char vita[LUNGHEZZA_VITA]= "<3";                                                 
 
