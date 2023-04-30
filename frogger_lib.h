@@ -37,7 +37,11 @@
 #define ID_OGGETTO 13           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
 /*--- LOGICA ---*/
-#define NUMERO_ENTITA 3         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/         
+#define NUMERO_ENTITA 4         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
+#define PRIMA_CORSIA 1
+#define SECONDA_CORSIA 2
+#define TERZA_CORSIA 3
+
 
 /*--- POSIZIONE ENTITA' ---*/
 #define COORDINATA_TANE_Y 2     /*COORDINATA VERTICALE DI TUTTE LE TANE*/
@@ -47,11 +51,13 @@
 #define QUARTA_TANA_X 35        /*COORDINATE QUARTA TANA*/
 #define QUINTA_TANA_X 45        /*COORDINATE QUINTA TANA*/
 
-#define START_X_RANA MAXX/2     /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
+#define START_X_RANA 27         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
 #define START_Y_RANA 26         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
 
-#define START_X_AUTOMOBILE 1    /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA AUTOMOBILE*/
-#define START_Y_AUTOMOBILE 23
+#define START_X_CORSIE 0        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA AUTOMOBILE*/
+#define START_Y_PRIMACORSIA 23 
+#define START_Y_SECONDACORSIA 20
+#define START_Y_TERZACORSIA 17
 
 #define START_X_SECONDOALBERO 1 /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA SECONDO ALBERO*/
 #define START_Y_SECONDOALBERO 11
@@ -84,7 +90,9 @@ char vita[LUNGHEZZA_VITA];
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
 void rana(int *filedes);
-void automobili(int *filedes);
+void primaCorsia(int *filedes);
+void secondaCorsia(int *filedes);
+void terzaCorsia(int *filedes);
 void alberi(int *filedes);
 void frogger(int *filedes);
 
@@ -95,6 +103,7 @@ void muoviSotto(struct posizione *posizioneOggetto);
 void muoviDestra(struct posizione *posizioneOggetto);
 void muoviSinistra(struct posizione *posizioneOggetto);
 void spostaOggetto(struct posizione *posizioneOggetto);
+void veicoliCorsia(struct posizione *veicolo, int sensoMarcia);
 
 
 /* --- GRAFICA ---*/
@@ -110,3 +119,8 @@ void initPlayerInfo(struct gameInfo *playerInfo);
 bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto);
 int rilevaIngressoTana(struct posizione rana);
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]);
+void initVeicolo(struct posizione *veicolo, int corsia);
+
+bool newManche;
+
+int sensoMarciaPrimaCorsia, sensoMarciaSecondaCorsia;

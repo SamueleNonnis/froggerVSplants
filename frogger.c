@@ -2,15 +2,19 @@
 
 int main(){
 
-    int filedes[2];         /*DESCRITTORE PIPE*/
-    int pid_rana;           /*PID PROCESSO RANA*/ 
-    int pid_automobili;     /*PID PROCESSO PER AUTOMOBILI*/ 
-    int pid_alberi;         /*PID PROCESSO PER ALBERI*/    
+    int filedes[2];                 /*DESCRITTORE PIPE*/
+    int pid_rana;                   /*PID PROCESSO RANA*/ 
+    int pid_primaCorsia;            /*PID PROCESSO PER PRIMA CORSIA*/ 
+    int pid_secondaCorsia;          /*PID PROCESSO PER SECONDA CORSIA*/ 
+    int pid_terzaCorsia;          /*PID PROCESSO PER TERZA CORSIA*/
+    //int pid_primoFlusso;          /*PID PROCESSO PER PRIMO FLUSSO*/
+    //int pid_secondoFlusso;        /*PID PROCESSO PER SECONDO FLUSSO*/
+    //int pid_terzoFlusso;          /*PID PROCESSO PER TERZO FLUSSO*/    
 
-    initscr();              /*INIZIALIZZAZIONE SCHERMO*/
-    noecho();               /*INIBISCE VISUALIZZAZIONE SU SCHERMO DEI TASTI PREMUTI*/
-    //srand((int)time(0));    /*INIZIALIZZA GENERATORE NUMERI RANDOM*/
-    curs_set(0);            /*INIBISCE VISUALIZZAZIONE DEL CURSORE*/
+    initscr();                      /*INIZIALIZZAZIONE SCHERMO*/
+    noecho();                       /*INIBISCE VISUALIZZAZIONE SU SCHERMO DEI TASTI PREMUTI*/
+    srand((int)time(0));            /*INIZIALIZZA GENERATORE NUMERI RANDOM*/
+    curs_set(0);                    /*INIBISCE VISUALIZZAZIONE DEL CURSORE*/
     refresh();
 
     //ERRORE PIPE
@@ -22,31 +26,45 @@ int main(){
     pid_rana=fork();
     //PADRE
     if(pid_rana > 0){
-        pid_automobili=fork();
+        pid_primaCorsia=fork();
         //PADRE
-        if(pid_automobili > 0){
-            pid_alberi=fork();
+        if(pid_primaCorsia > 0){
+            pid_secondaCorsia=fork();
             //PADRE
-            if(pid_alberi > 0)
-                frogger(filedes);
+            if(pid_secondaCorsia > 0){
+                pid_terzaCorsia=fork();
+                //PADRE
+                if(pid_terzaCorsia > 0){
+                    frogger(filedes);}
 
-            //FIGLIO ALBERI
-            else if(pid_alberi == 0)
-                alberi(filedes);
+                //FIGLIO SECONDA CORSIA
+                else if(pid_terzaCorsia == 0)
+                    terzaCorsia(filedes);
 
-            //ERRORE FORK FIGLIO ALBERI
-            else if(pid_alberi < 0 ){
+                //ERRORE FORK FIGLIO SECONDA CORSIA
+                else if(pid_terzaCorsia < 0 ){
+                    perror("Errore nell'esecuzione della fork.");
+                    _exit(1);
+                }
+            }
+
+            //FIGLIO SECONDA CORSIA
+            else if(pid_secondaCorsia == 0)
+                secondaCorsia(filedes);
+
+            //ERRORE FORK FIGLIO SECONDA CORSIA
+            else if(pid_secondaCorsia < 0 ){
                 perror("Errore nell'esecuzione della fork.");
                 _exit(1);
             }
         }  
 
-        //FIGLIO AUTOMOBILI
-        else if(pid_automobili == 0)
-            automobili(filedes);
+        //FIGLIO PRIMA CORSIA
+        else if(pid_primaCorsia == 0)
+            primaCorsia(filedes);
 
-        //ERRORE FORK FIGLIO AUTOMOBILI
-        else if(pid_automobili < 0 ){
+        //ERRORE FORK FIGLIO PRIMA CORSIA
+        else if(pid_primaCorsia < 0 ){
             perror("Errore nell'esecuzione della fork.");
             _exit(1);
         }
@@ -62,8 +80,13 @@ int main(){
         _exit(1);
     }
 
-    kill(pid_rana,1);          /* TERMINATO IL PROCESSO RANA*/
-    kill(pid_automobili,1);    /* TERMINATO IL PROCESSO AUTOMOBILI*/
-    endwin();                  /* RIPRISTINA LO SCHERMO*/
+    kill(pid_rana,1);               /* TERMINATO IL PROCESSO RANA*/
+    kill(pid_primaCorsia,1);        /* TERMINATO IL PROCESSO PRIMACORSIA*/
+    kill(pid_secondaCorsia, 1);     /* TERMINATO IL PROCESSO SECONDA CORSIA*/
+    kill(pid_terzaCorsia, 1);       /* TERMINATO IL PROCESSO TERZA CORSIA*/
+    //kill(pid_primoFlusso, 1);       /* TERMINATO IL PROCESSO PRIMO FLUSSO*/
+    //kill(pid_secondoFlusso, 1);     /* TERMINATO IL PROCESSO SECONDO FLUSSO*/
+    //kill(pid_terzoFlusso, 1);       /* TERMINATO IL PROCESSO TERZO FLUSSO*/
+    endwin();                       /* RIPRISTINA LO SCHERMO*/
     return 0;
 }

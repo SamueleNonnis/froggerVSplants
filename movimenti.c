@@ -1,6 +1,52 @@
 #include "frogger_lib.h"
 
 
+/**
+ * @brief 
+ * 
+ * @param veicolo 
+ * @param sensoMarcia 
+ */
+void veicoliCorsia(struct posizione *veicolo, int sensoMarcia){
+  if(strcmp(veicolo->idOggetto, "automobileDx")==0 || strcmp(veicolo->idOggetto, "automobileSx")==0){
+
+            if(sensoMarcia==1){
+	            muoviDestra(veicolo);                              
+                if(veicolo->x+LUNGHEZZA_AUTO-PASSOX > X_PLAYGROUND){
+                    veicolo->x=START_X_CORSIE;
+                    veicolo->idOggetto="camionDx";
+                }
+            }
+        
+            else if(sensoMarcia==2){
+	            muoviSinistra(veicolo);                            
+                if(veicolo->x<=START_X_CORSIE){
+                    veicolo->x=X_PLAYGROUND-LUNGHEZZA_CAMION+PASSOX;
+                    veicolo->idOggetto="camionSx";
+                }
+            }
+        }
+        else if(strcmp(veicolo->idOggetto, "camionDx")==0 || strcmp(veicolo->idOggetto, "camionSx")==0){
+            if(sensoMarcia==1){
+	            muoviDestra(veicolo);                              
+                if(veicolo->x+LUNGHEZZA_CAMION-PASSOX > X_PLAYGROUND){
+                    veicolo->x=START_X_CORSIE;
+                    veicolo->idOggetto="automobileDx";
+                }
+
+            }
+        
+            else if(sensoMarcia==2){
+	            muoviSinistra(veicolo);                            
+                if(veicolo->x<=START_X_CORSIE){
+                    veicolo->x=X_PLAYGROUND-LUNGHEZZA_AUTO+PASSOX;
+                    veicolo->idOggetto="automobileSx";
+                }
+            }
+        }
+}
+
+
 
 /* FUNZIONE CHE AD OGNI SUA ESECUZIONE MODIFICA I PARAMETRI DI UNA STRUTTURA DATI DI TIPO POSIZIONE
 *  SULLA BASE DI UN TASTO PREMUTO DALL'UTENTE PER RAPPRESENTARE UN SINGOLO SPOSTAMENTO NELLO SCHERMO ALLA VOLTA.

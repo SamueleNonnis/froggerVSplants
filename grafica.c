@@ -90,9 +90,6 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
     mvwprintw(finestra, 3, 1,"-------------[%d^ MANCHE]---[POINTS: ]-", playerInfo.manche);
     mvwprintw(finestra, 3, X_PLAYGROUND-11,"+%d", playerInfo.bonusPoints);
     mvwprintw(finestra, 3, X_PLAYGROUND-5,"%d", playerInfo.punteggio);
-
-    box(finestra, 0, 0);      /*AGGIORNA I BORDI DELLA FINESTRA*/
-    wrefresh(finestra);       /*AGGIORNA LA FINESTRA*/
 }
 
 
@@ -192,9 +189,6 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
-
-  box(finestra, 0, 0);      /*AGGIORNA I BORDI DELLA FINESTRA*/
-  wrefresh(finestra);       /*AGGIORNA LA FINESTRA*/
 }
 
 
