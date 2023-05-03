@@ -7,9 +7,9 @@ int main(){
     int pid_primaCorsia;            /*PID PROCESSO PER PRIMA CORSIA*/ 
     int pid_secondaCorsia;          /*PID PROCESSO PER SECONDA CORSIA*/ 
     int pid_terzaCorsia;          /*PID PROCESSO PER TERZA CORSIA*/
-    //int pid_primoFlusso;          /*PID PROCESSO PER PRIMO FLUSSO*/
-    //int pid_secondoFlusso;        /*PID PROCESSO PER SECONDO FLUSSO*/
-    //int pid_terzoFlusso;          /*PID PROCESSO PER TERZO FLUSSO*/    
+    int pid_primoFlusso;          /*PID PROCESSO PER PRIMO FLUSSO*/
+    int pid_secondoFlusso;        /*PID PROCESSO PER SECONDO FLUSSO*/
+    int pid_terzoFlusso;          /*PID PROCESSO PER TERZO FLUSSO*/    
 
     initscr();                      /*INIZIALIZZAZIONE SCHERMO*/
     noecho();                       /*INIBISCE VISUALIZZAZIONE SU SCHERMO DEI TASTI PREMUTI*/
@@ -35,7 +35,49 @@ int main(){
                 pid_terzaCorsia=fork();
                 //PADRE
                 if(pid_terzaCorsia > 0){
-                    frogger(filedes);}
+                    pid_primoFlusso=fork();
+                    //PADRE
+                    if(pid_primoFlusso > 0){
+                        pid_secondoFlusso=fork();
+                        //PADRE
+                        if(pid_secondoFlusso > 0){
+                            pid_terzoFlusso=fork();
+                            //PADRE
+                            if(pid_terzoFlusso > 0){
+                                frogger(filedes);}
+
+                            //FIGLIO TERZO FLUSSO
+                            else if(pid_terzoFlusso == 0)
+                                terzoFlusso(filedes);
+
+                            //ERRORE FORK FIGLIO TERZO FLUSSO
+                            else if(pid_terzoFlusso < 0 ){
+                                perror("Errore nell'esecuzione della fork.");
+                                _exit(1);
+                            }
+                        }
+
+                        //FIGLIO SECONDO FLUSSO
+                        else if(pid_secondoFlusso == 0)
+                            secondoFlusso(filedes);
+
+                        //ERRORE FORK FIGLIO SECONDO FLUSSO
+                        else if(pid_secondoFlusso < 0 ){
+                            perror("Errore nell'esecuzione della fork.");
+                            _exit(1);
+                        }
+                    }
+
+                    //FIGLIO PRIMO FLUSSO
+                    else if(pid_primoFlusso == 0)
+                        primoFlusso(filedes);
+
+                    //ERRORE FORK FIGLIO PRIMO FLUSSO
+                    else if(pid_primoFlusso < 0 ){
+                        perror("Errore nell'esecuzione della fork.");
+                        _exit(1);
+                    }
+                }
 
                 //FIGLIO SECONDA CORSIA
                 else if(pid_terzaCorsia == 0)
@@ -84,9 +126,9 @@ int main(){
     kill(pid_primaCorsia,1);        /* TERMINATO IL PROCESSO PRIMACORSIA*/
     kill(pid_secondaCorsia, 1);     /* TERMINATO IL PROCESSO SECONDA CORSIA*/
     kill(pid_terzaCorsia, 1);       /* TERMINATO IL PROCESSO TERZA CORSIA*/
-    //kill(pid_primoFlusso, 1);       /* TERMINATO IL PROCESSO PRIMO FLUSSO*/
-    //kill(pid_secondoFlusso, 1);     /* TERMINATO IL PROCESSO SECONDO FLUSSO*/
-    //kill(pid_terzoFlusso, 1);       /* TERMINATO IL PROCESSO TERZO FLUSSO*/
+    kill(pid_primoFlusso, 1);       /* TERMINATO IL PROCESSO PRIMO FLUSSO*/
+    kill(pid_secondoFlusso, 1);     /* TERMINATO IL PROCESSO SECONDO FLUSSO*/
+    kill(pid_terzoFlusso, 1);       /* TERMINATO IL PROCESSO TERZO FLUSSO*/
     endwin();                       /* RIPRISTINA LO SCHERMO*/
     return 0;
 }

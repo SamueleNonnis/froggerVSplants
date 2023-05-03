@@ -96,41 +96,90 @@ void terzaCorsia(int *filedes){
  * 
  * @param filedes FILE DESCRIPTOR PIPE
  */
-void alberi(int *filedes){
+void primoFlusso(int *filedes){
 
     /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE SECONDO ALBERO*/
     struct posizione pos_albero;
-    pos_albero.idOggetto="secondoAlbero";  
-    pos_albero.x=X_PLAYGROUND-LUNGHEZZA_ALBERO_L;
-    pos_albero.y=START_Y_SECONDOALBERO;
+    initAlbero(&pos_albero,  PRIMO_FLUSSO);
     
     close(filedes[0]);                                    /*CHIUSURA DESCRITTORE DI LETTURA */
     write(filedes[1],&pos_albero,sizeof(pos_albero));     /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
 
     while(1) {
+
+        if(newManche == true){
+            initAlbero(&pos_albero,  PRIMO_FLUSSO);
+            newManche = false;
+        }
         
-	    muoviSinistra(&pos_albero);                         /*MODIFICA COORDINATE*/
-        
-        if(pos_albero.x <= 0){
-
-            pos_albero.x=X_PLAYGROUND;
-            
-        }
-        if(pos_albero.x <= X_PLAYGROUND && pos_albero.x >=X_PLAYGROUND-LUNGHEZZA_ALBERO_L){
-
-            pos_albero.y=START_Y_SECONDOALBERO-1;
-            
-        }
-        if(pos_albero.x < X_PLAYGROUND-LUNGHEZZA_ALBERO_L+PASSOX+6){
-
-            pos_albero.y=START_Y_SECONDOALBERO;
-            
-        }
+        alberiFlusso(&pos_albero, sensoMarciaPrimoFlusso);
 
         close(filedes[0]);                                /*CHIUSURA DESCRITTORE DI LETTURA */
         write(filedes[1],&pos_albero,sizeof(pos_albero)); /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
         napms(150);
+    }
+}
+
+
+/**
+ * @brief CALCOLA NUOVE COORDINATE DEGLI ALBERI LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * 
+ * @param filedes FILE DESCRIPTOR PIPE
+ */
+void secondoFlusso(int *filedes){
+
+    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE SECONDO ALBERO*/
+    struct posizione pos_albero;
+    initAlbero(&pos_albero,  SECONDO_FLUSSO);
+    
+    close(filedes[0]);                                    /*CHIUSURA DESCRITTORE DI LETTURA */
+    write(filedes[1],&pos_albero,sizeof(pos_albero));     /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+        
+
+    while(1) {
+
+        if(newManche == true){
+            initAlbero(&pos_albero,  SECONDO_FLUSSO);
+            newManche = false;
+        }
+        
+        alberiFlusso(&pos_albero, sensoMarciaSecondoFlusso);
+
+        close(filedes[0]);                                /*CHIUSURA DESCRITTORE DI LETTURA */
+        write(filedes[1],&pos_albero,sizeof(pos_albero)); /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        napms(130);
+    }
+}
+
+
+/**
+ * @brief CALCOLA NUOVE COORDINATE DEGLI ALBERI LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * 
+ * @param filedes FILE DESCRIPTOR PIPE
+ */
+void terzoFlusso(int *filedes){
+
+    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE SECONDO ALBERO*/
+    struct posizione pos_albero;
+    initAlbero(&pos_albero,  TERZO_FLUSSO);
+    
+    close(filedes[0]);                                    /*CHIUSURA DESCRITTORE DI LETTURA */
+    write(filedes[1],&pos_albero,sizeof(pos_albero));     /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+        
+
+    while(1) {
+
+        if(newManche == true){
+            initAlbero(&pos_albero,  TERZO_FLUSSO);
+            newManche = false;
+        }
+        
+        alberiFlusso(&pos_albero, sensoMarciaPrimoFlusso);
+
+        close(filedes[0]);                                /*CHIUSURA DESCRITTORE DI LETTURA */
+        write(filedes[1],&pos_albero,sizeof(pos_albero)); /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        napms(110);
     }
 }
 
@@ -145,7 +194,7 @@ void rana(int *filedes){
 
     /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE RANA*/
     struct posizione pos_rana;
-    pos_rana.idOggetto="ranaFerma";  
+    strcpy(pos_rana.idOggetto,"ranaFerma");
     pos_rana.x=START_X_RANA;
     pos_rana.y=START_Y_RANA;
     
@@ -170,6 +219,7 @@ void rana(int *filedes){
 void frogger (int *filedes){
 
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
+
     struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI DELLA PARTITA*/
     initPlayerInfo(&playerInfo);                                    /*INIZIALIZZAZIONE INFORMAZIONI DELLA PARTITA*/
 

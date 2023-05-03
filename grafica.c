@@ -35,10 +35,11 @@ void animazioneRana(struct posizione *rana){
   /* SI VERIFICA CHE LA STRUTTURA DATI RAPPRESENTI EFFETTIVAMENTE L'ENTITA RANA*/
   if(strcmp(rana->idOggetto, "ranaFerma")==0){
     if(rana->x > tempX)
-      rana->idOggetto="ranaSaltoDx";      /*SPOSTAMENTO A DESTRA, SI PONE UN ID CHE CORRISPONDE ALLA SPRITE CON RANA RIVOLTA A DESTRA*/
+      strcpy(rana->idOggetto, "ranaSaltoDx");/*SPOSTAMENTO A DESTRA, SI PONE UN ID CHE CORRISPONDE ALLA SPRITE CON RANA RIVOLTA A DESTRA*/
+     
 
     else if(rana->x < tempX)
-      rana->idOggetto="ranaSaltoSx";      /*SPOSTAMENTO A SINISTRA, SI PONE UN ID CHE CORRISPONDE ALLA SPRITE CON RANA RIVOLTA A SINISTRA*/
+      strcpy(rana->idOggetto, "ranaSaltoSx");      /*SPOSTAMENTO A SINISTRA, SI PONE UN ID CHE CORRISPONDE ALLA SPRITE CON RANA RIVOLTA A SINISTRA*/
   }
 
   tempX=rana->x;                          /*AGGIORNAMENTO DELLE VARIABILI TEMPORANE PER CONFRONTARE SPOSTAMENTI FUTURI*/

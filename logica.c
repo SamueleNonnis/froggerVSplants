@@ -1,7 +1,9 @@
 #include "frogger_lib.h"
  
 bool newManche=false;
-int sensoMarciaPrimaCorsiasensoMarciaSecondaCorsia, sensoMarciaTerzaCorsia;
+int sensoMarciaPrimaCorsia, sensoMarciaSecondaCorsia;
+int sensoMarciaPrimoFlusso, sensoMarciaSecondoFlusso;
+
 
 /**
  * @brief 
@@ -27,12 +29,12 @@ void initVeicolo(struct posizione *veicolo, int corsia){
     if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
 
       if(tipoVeicolo==1){//AUTOMOBILE
-        veicolo->idOggetto="automobileDx";
+        strcpy(veicolo->idOggetto,"automobileDx");
         veicolo->x=LUNGHEZZA_AUTO;
         veicolo->y=START_Y_PRIMACORSIA;
       }
       else if(tipoVeicolo==2){//CAMION
-        veicolo->idOggetto="camionDx";
+        strcpy(veicolo->idOggetto,"camionDx");
         veicolo->x=LUNGHEZZA_CAMION;
         veicolo->y=START_Y_PRIMACORSIA;
       }
@@ -40,12 +42,12 @@ void initVeicolo(struct posizione *veicolo, int corsia){
     else if(sensoMarciaPrimaCorsia==2){//VERSO SINISTRA
     
       if(tipoVeicolo==1){//AUTOMOBILE
-        veicolo->idOggetto="automobileSx";
+        strcpy(veicolo->idOggetto,"automobileSx");;
         veicolo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
         veicolo->y=START_Y_PRIMACORSIA;
       }
       else if(tipoVeicolo==2){//CAMION
-        veicolo->idOggetto="camionSx";
+        strcpy(veicolo->idOggetto,"camionSx");
         veicolo->x=X_PLAYGROUND-LUNGHEZZA_CAMION;
         veicolo->y=START_Y_PRIMACORSIA;
       }
@@ -57,12 +59,12 @@ void initVeicolo(struct posizione *veicolo, int corsia){
     if(sensoMarciaSecondaCorsia==1){//VERSO DESTRA
 
       if(tipoVeicolo==1){//AUTOMOBILE
-        veicolo->idOggetto="automobileDx";
+        strcpy(veicolo->idOggetto,"automobileDx");
         veicolo->x=LUNGHEZZA_AUTO;
         veicolo->y=START_Y_SECONDACORSIA;
       }
       else if(tipoVeicolo==2){//CAMION
-        veicolo->idOggetto="camionDx";
+        strcpy(veicolo->idOggetto,"camionDx");
         veicolo->x=LUNGHEZZA_CAMION;
         veicolo->y=START_Y_SECONDACORSIA;
       }
@@ -70,12 +72,12 @@ void initVeicolo(struct posizione *veicolo, int corsia){
     else if(sensoMarciaSecondaCorsia==2){//VERSO SINISTRA
     
       if(tipoVeicolo==1){//AUTOMOBILE
-        veicolo->idOggetto="automobileSx";
+        strcpy(veicolo->idOggetto,"automobileSx");
         veicolo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
         veicolo->y=START_Y_SECONDACORSIA;
       }
       else if(tipoVeicolo==2){//CAMION
-        veicolo->idOggetto="camionSx";
+        strcpy(veicolo->idOggetto,"camionSx");
         veicolo->x=X_PLAYGROUND-LUNGHEZZA_CAMION;
         veicolo->y=START_Y_SECONDACORSIA;
       }
@@ -87,12 +89,12 @@ void initVeicolo(struct posizione *veicolo, int corsia){
     if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
 
       if(tipoVeicolo==1){//AUTOMOBILE
-        veicolo->idOggetto="automobileDx";
+        strcpy(veicolo->idOggetto,"automobileDx");
         veicolo->x=LUNGHEZZA_AUTO;
         veicolo->y=START_Y_TERZACORSIA;
       }
       else if(tipoVeicolo==2){//CAMION
-        veicolo->idOggetto="camionDx";
+        strcpy(veicolo->idOggetto,"camionDx");
         veicolo->x=LUNGHEZZA_CAMION;
         veicolo->y=START_Y_TERZACORSIA;
       }
@@ -100,14 +102,129 @@ void initVeicolo(struct posizione *veicolo, int corsia){
     else if(sensoMarciaPrimaCorsia==2){//VERSO SINISTRA
     
       if(tipoVeicolo==1){//AUTOMOBILE
-        veicolo->idOggetto="automobileSx";
+        strcpy(veicolo->idOggetto,"automobileSx");
         veicolo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
         veicolo->y=START_Y_TERZACORSIA;
       }
       else if(tipoVeicolo==2){//CAMION
-        veicolo->idOggetto="camionSx";
+        strcpy(veicolo->idOggetto,"camionSx");
         veicolo->x=X_PLAYGROUND-LUNGHEZZA_CAMION;
         veicolo->y=START_Y_TERZACORSIA;
+      }
+    }
+    break;
+
+  default:
+    break;
+  }
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param albero 
+ * @return int 
+ */
+void initAlbero(struct posizione *albero, int flusso){
+
+  int tipoAlbero;
+  
+  sensoMarciaPrimoFlusso = (rand()%2)+1;
+    
+  if(sensoMarciaPrimoFlusso==1)
+    sensoMarciaSecondoFlusso=2;
+  else if(sensoMarciaPrimoFlusso==2)
+    sensoMarciaSecondoFlusso=1;
+
+  switch (flusso)
+  {
+  case PRIMO_FLUSSO:
+    tipoAlbero = (rand()%2)+1;
+    if(sensoMarciaPrimoFlusso==1){//VERSO DESTRA
+
+      if(tipoAlbero==1){//ALBERO PICCOLO
+        strcpy(albero->idOggetto,"primoAlbero");
+        albero->x=LUNGHEZZA_ALBERO_C;
+        albero->y=START_Y_PRIMOFLUSSO;
+      }
+      else if(tipoAlbero==2){//ALBERO GRANDE
+        strcpy(albero->idOggetto,"secondoAlbero");
+        albero->x=LUNGHEZZA_ALBERO_L;
+        albero->y=START_Y_PRIMOFLUSSO;
+      }
+    }
+    else if(sensoMarciaPrimoFlusso==2){//VERSO SINISTRA
+    
+      if(tipoAlbero==1){//ALBERO PICCOLO
+        strcpy(albero->idOggetto,"primoAlbero");
+        albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_C;
+        albero->y=START_Y_PRIMOFLUSSO;
+      }
+      else if(tipoAlbero==2){//ALBERO GRANDE
+        strcpy(albero->idOggetto,"secondoAlbero");
+        albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_L;
+        albero->y=START_Y_PRIMOFLUSSO;
+      }
+    }
+    break;
+  
+  case SECONDA_CORSIA:
+    tipoAlbero = (rand()%2)+1;
+    if(sensoMarciaSecondoFlusso==1){//VERSO DESTRA
+
+      if(tipoAlbero==1){//ALBERO PICCOLO
+        strcpy(albero->idOggetto,"primoAlbero");
+        albero->x=LUNGHEZZA_ALBERO_C;
+        albero->y=START_Y_SECONDOFLUSSO;
+      }
+      else if(tipoAlbero==2){//ALBERO GRANDE
+        strcpy(albero->idOggetto,"secondoAlbero");
+        albero->x=LUNGHEZZA_ALBERO_L;
+        albero->y=START_Y_SECONDOFLUSSO;
+      }
+    }
+    else if(sensoMarciaSecondoFlusso==2){//VERSO SINISTRA
+    
+      if(tipoAlbero==1){//ALBERO PICCOLO
+        strcpy(albero->idOggetto,"primoAlbero");
+        albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_C;
+        albero->y=START_Y_SECONDOFLUSSO;
+      }
+      else if(tipoAlbero==2){//ALBERO GRANDE
+        strcpy(albero->idOggetto,"secondoAlbero");
+        albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_L;
+        albero->y=START_Y_SECONDOFLUSSO;
+      }
+    }
+    break;
+   
+  case TERZA_CORSIA:
+    tipoAlbero = (rand()%2)+1;
+    if(sensoMarciaPrimoFlusso==1){//VERSO DESTRA
+
+      if(tipoAlbero==1){//ALBERO PICCOLO
+        strcpy(albero->idOggetto,"primoAlbero");
+        albero->x=LUNGHEZZA_ALBERO_C;
+        albero->y=START_Y_TERZOFLUSSO;
+      }
+      else if(tipoAlbero==2){//ALBERO GRANDE
+        strcpy(albero->idOggetto,"secondoAlbero");
+        albero->x=LUNGHEZZA_ALBERO_L;
+        albero->y=START_Y_TERZOFLUSSO;
+      }
+    }
+    else if(sensoMarciaPrimoFlusso==2){//VERSO SINISTRA
+    
+      if(tipoAlbero==1){//ALBERO PICCOLO
+        strcpy(albero->idOggetto,"primoAlbero");
+        albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_C;
+        albero->y=START_Y_TERZOFLUSSO;
+      }
+      else if(tipoAlbero==2){//ALBERO GRANDE
+        strcpy(albero->idOggetto,"secondoAlbero");
+        albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_L;
+        albero->y=START_Y_TERZOFLUSSO;
       }
     }
     break;
@@ -128,7 +245,8 @@ void initVeicolo(struct posizione *veicolo, int corsia){
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   if(strcmp(valore_letto.idOggetto, "ranaFerma")==0){           /*ENTITA RANA*/
-    posizioni_entita[0].idOggetto="ranaFerma";
+  strcpy(posizioni_entita[0].idOggetto, "ranaFerma");
+    //posizioni_entita[0].idOggetto="ranaFerma";
     posizioni_entita[0].x=valore_letto.x;
     posizioni_entita[0].y=valore_letto.y;
   }
@@ -136,31 +254,39 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
           strcmp(valore_letto.idOggetto, "camionDx")==0     || strcmp(valore_letto.idOggetto, "camionSx")==0){   
   
     if (valore_letto.y==START_Y_PRIMACORSIA){
-
-      posizioni_entita[1].idOggetto=valore_letto.idOggetto;   
+      strcpy(posizioni_entita[1].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[1].x=valore_letto.x;
       posizioni_entita[1].y=valore_letto.y;
     }
     else if (valore_letto.y==START_Y_SECONDACORSIA){  
-      posizioni_entita[2].idOggetto=valore_letto.idOggetto;   
+      strcpy(posizioni_entita[2].idOggetto, valore_letto.idOggetto);  
       posizioni_entita[2].x=valore_letto.x;
       posizioni_entita[2].y=valore_letto.y;
     }
     else if (valore_letto.y==START_Y_TERZACORSIA){  
-      posizioni_entita[3].idOggetto=valore_letto.idOggetto;   
+      strcpy(posizioni_entita[3].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[3].x=valore_letto.x;
       posizioni_entita[3].y=valore_letto.y;
     }
-
-    
   }
-  //else if(strcmp(valore_letto.idOggetto, "secondoAlbero")==0){   /*ENTITA ALBERO*/
-    //posizioni_entita[2].idOggetto=valore_letto.idOggetto;   
-    //posizioni_entita[2].x=valore_letto.x;
-    //posizioni_entita[2].y=valore_letto.y;
-  //}
+  else if(strcmp(valore_letto.idOggetto, "primoAlbero")==0 || strcmp(valore_letto.idOggetto, "secondoAlbero")==0){   /*ENTITA ALBERO*/
+    if (valore_letto.y==START_Y_PRIMOFLUSSO){
+      strcpy(posizioni_entita[4].idOggetto, valore_letto.idOggetto); 
+      posizioni_entita[4].x=valore_letto.x;
+      posizioni_entita[4].y=valore_letto.y;
+    }
+    else if (valore_letto.y==START_Y_SECONDOFLUSSO){  
+      strcpy(posizioni_entita[5].idOggetto, valore_letto.idOggetto);  
+      posizioni_entita[5].x=valore_letto.x;
+      posizioni_entita[5].y=valore_letto.y;
+    }
+    else if (valore_letto.y==START_Y_TERZOFLUSSO){  
+      strcpy(posizioni_entita[6].idOggetto, valore_letto.idOggetto); 
+      posizioni_entita[6].x=valore_letto.x;
+      posizioni_entita[6].y=valore_letto.y;
+    }
+  }
 }
-
 
 
 /**

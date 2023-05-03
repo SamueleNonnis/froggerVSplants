@@ -37,10 +37,13 @@
 #define ID_OGGETTO 13           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
 /*--- LOGICA ---*/
-#define NUMERO_ENTITA 4         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
+#define NUMERO_ENTITA 7         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
 #define PRIMA_CORSIA 1
 #define SECONDA_CORSIA 2
 #define TERZA_CORSIA 3
+#define PRIMO_FLUSSO 1
+#define SECONDO_FLUSSO 2
+#define TERZO_FLUSSO 3
 
 
 /*--- POSIZIONE ENTITA' ---*/
@@ -59,13 +62,15 @@
 #define START_Y_SECONDACORSIA 20
 #define START_Y_TERZACORSIA 17
 
-#define START_X_SECONDOALBERO 1 /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA SECONDO ALBERO*/
-#define START_Y_SECONDOALBERO 11
+#define START_X_FLUSSI 1        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA SECONDO ALBERO*/
+#define START_Y_PRIMOFLUSSO 11
+#define START_Y_SECONDOFLUSSO 8
+#define START_Y_TERZOFLUSSO 5
 
 /*--- STRUTTURE DATI ---*/
 /*UTILIZZATA PER RAPPRESENTARE ENTITA' NELL'AREA DI GIOCO*/ 
 struct posizione {
-    char *idOggetto;	    /* IDENTIFICATIVO DELL'ENTITA'*/
+    char idOggetto[16];	    /* IDENTIFICATIVO DELL'ENTITA'*/
     int x;	                /* COORDINATA X */
     int y;	                /* COORDINATA Y */
 };
@@ -93,7 +98,9 @@ void rana(int *filedes);
 void primaCorsia(int *filedes);
 void secondaCorsia(int *filedes);
 void terzaCorsia(int *filedes);
-void alberi(int *filedes);
+void primoFlusso(int *filedes);
+void secondoFlusso(int *filedes);
+void terzoFlusso(int *filedes);
 void frogger(int *filedes);
 
 
@@ -104,6 +111,7 @@ void muoviDestra(struct posizione *posizioneOggetto);
 void muoviSinistra(struct posizione *posizioneOggetto);
 void spostaOggetto(struct posizione *posizioneOggetto);
 void veicoliCorsia(struct posizione *veicolo, int sensoMarcia);
+void alberiFlusso(struct posizione *valbero, int sensoMarcia);
 
 
 /* --- GRAFICA ---*/
@@ -120,7 +128,9 @@ bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *po
 int rilevaIngressoTana(struct posizione rana);
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]);
 void initVeicolo(struct posizione *veicolo, int corsia);
+void initAlbero(struct posizione *albero, int flusso);
 
 bool newManche;
 
 int sensoMarciaPrimaCorsia, sensoMarciaSecondaCorsia;
+int sensoMarciaPrimoFlusso, sensoMarciaSecondoFlusso;
