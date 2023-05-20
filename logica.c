@@ -11,12 +11,12 @@
  */
 bool isSopraAlbero(struct posizione albero, struct posizione rana){
 
-  if((strcmp(albero.idOggetto, "primoAlberoSx")==0)||(strcmp(albero.idOggetto, "primoAlberoDx")==0)){
-    if((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_C))
+  if((strcmp(albero.idOggetto, "primoAlberoSx")==0) || (strcmp(albero.idOggetto, "primoAlberoDx")==0)){
+    if(((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_C)) && (albero.y==rana.y))
       return true;
   }
   else{
-    if((albero.x<= rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_L)) 
+    if(((albero.x<= rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_L)) && (albero.y==rana.y))
       return true;
   }
 

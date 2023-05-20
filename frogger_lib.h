@@ -132,5 +132,3 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
 void initRana(struct posizione *rana);
 int initVeicolo(struct posizione *veicolo, int corsia);
 int initFlusso(struct posizione *albero, int flusso);
-
-struct posizione posizioni_entita[NUMERO_ENTITA];
