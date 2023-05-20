@@ -16,7 +16,7 @@ void stampaEntita(WINDOW* finestra, struct posizione posizioni_entita[NUMERO_ENT
   
   animazioneRana(&posizioni_entita[0]);                       /*CAMBIA "posizioni_entita[0].idOggetto" SE CORRISPONDE A RANA CHE EFFETTUA MOVIMENTI ORIZZONTALI*/
 
-  for (int index = 0; index < NUMERO_ENTITA; index++)
+  for (int index = NUMERO_ENTITA-1; index >= 0; index--)
     stampaSprite(finestra, posizioni_entita[index]);          /*STAMPA SPRITE SELEZIONATA ("posizioni_entita[index].idOggetto") SULL'AREA DI GIOCO*/
 }
 
@@ -172,7 +172,7 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);;
   }
-  else if (strcmp(entita.idOggetto, "primoAlbero") == 0){
+  else if ((strcmp(entita.idOggetto, "primoAlberoSx") == 0) || (strcmp(entita.idOggetto, "primoAlberoDx") == 0)){
     char *riga1=" ,___,__ ", 
          *riga2="()__>___)", 
          *riga3=" ~^~  ~^~";
@@ -181,7 +181,7 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
-  else if (strcmp(entita.idOggetto, "secondoAlbero") == 0){
+  else if ((strcmp(entita.idOggetto, "secondoAlberoSx") == 0) || (strcmp(entita.idOggetto, "secondoAlberoDx") == 0)){
     char *riga1=" ,____,____ ", 
          *riga2="()__>___>__)", 
          *riga3=" ~^~ ~^~ ~^~";

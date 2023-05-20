@@ -1,8 +1,27 @@
 #include "frogger_lib.h"
  
-bool newManche=false;
-int sensoMarciaPrimaCorsia, sensoMarciaSecondaCorsia;
-int sensoMarciaPrimoFlusso, sensoMarciaSecondoFlusso;
+
+/**
+ * @brief 
+ * 
+ * @param albero 
+ * @param rana 
+ * @return true 
+ * @return false 
+ */
+bool isSopraAlbero(struct posizione albero, struct posizione rana){
+
+  if((strcmp(albero.idOggetto, "primoAlberoSx")==0)||(strcmp(albero.idOggetto, "primoAlberoDx")==0)){
+    if((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_C))
+      return true;
+  }
+  else{
+    if((albero.x<= rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_L)) 
+      return true;
+  }
+
+  return false;
+}
 
 
 /**
@@ -11,11 +30,11 @@ int sensoMarciaPrimoFlusso, sensoMarciaSecondoFlusso;
  * @param veicolo 
  * @return int 
  */
-void initVeicolo(struct posizione *veicolo, int corsia){
+int initVeicolo(struct posizione *veicolo, int corsia){
 
   int tipoVeicolo;
-  
-  sensoMarciaPrimaCorsia = (rand()%2)+1;
+
+  int sensoMarciaPrimaCorsia = (rand()%2)+1, sensoMarciaSecondaCorsia;
     
   if(sensoMarciaPrimaCorsia==1)
     sensoMarciaSecondaCorsia=2;
@@ -24,8 +43,40 @@ void initVeicolo(struct posizione *veicolo, int corsia){
 
   switch (corsia)
   {
+    case PRIMA_CORSIA:
+      tipoVeicolo = (rand()%50)+1;
+
+      if(tipoVeicolo<=25)
+        tipoVeicolo=1;
+      else
+        tipoVeicolo=2;
+      break;
+    case SECONDA_CORSIA:
+      tipoVeicolo = (rand()%100)+1;
+
+      if(tipoVeicolo<=50)
+        tipoVeicolo=1;
+      else
+        tipoVeicolo=2;
+      break;
+    
+    case TERZA_CORSIA:
+      tipoVeicolo = (rand()%150)+1;
+
+      if(tipoVeicolo<=75)
+        tipoVeicolo=1;
+      else
+        tipoVeicolo=2;
+      break;
+  
+    default:
+      break;
+  }
+
+
+  switch (corsia)
+  {
   case PRIMA_CORSIA:
-    tipoVeicolo = (rand()%2)+1;
     if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
 
       if(tipoVeicolo==1){//AUTOMOBILE
@@ -55,7 +106,6 @@ void initVeicolo(struct posizione *veicolo, int corsia){
     break;
   
   case SECONDA_CORSIA:
-    tipoVeicolo = (rand()%2)+1;
     if(sensoMarciaSecondaCorsia==1){//VERSO DESTRA
 
       if(tipoVeicolo==1){//AUTOMOBILE
@@ -85,7 +135,6 @@ void initVeicolo(struct posizione *veicolo, int corsia){
     break;
    
   case TERZA_CORSIA:
-    tipoVeicolo = (rand()%2)+1;
     if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
 
       if(tipoVeicolo==1){//AUTOMOBILE
@@ -117,6 +166,11 @@ void initVeicolo(struct posizione *veicolo, int corsia){
   default:
     break;
   }
+
+  if(veicolo->y == START_Y_SECONDACORSIA)
+    return sensoMarciaSecondaCorsia;
+  
+  return sensoMarciaPrimaCorsia;
 }
 
 
@@ -126,103 +180,145 @@ void initVeicolo(struct posizione *veicolo, int corsia){
  * @param albero 
  * @return int 
  */
-void initAlbero(struct posizione *albero, int flusso){
+int initFlusso(struct posizione *albero, int flusso){
 
-  int tipoAlbero;
+  int tipoAlbero,sensoMarcia;
+
+  switch (flusso)
+  {
+    case PRIMO_FLUSSO:
+      tipoAlbero = (rand()%50)+1;
+      sensoMarcia = (rand()%50)+1;
   
-  sensoMarciaPrimoFlusso = (rand()%2)+1;
+      if(sensoMarcia<=25)
+        sensoMarcia=1;
+      else
+        sensoMarcia=2;
+
+      if(tipoAlbero<=25)
+        tipoAlbero=1;
+      else
+        tipoAlbero=2;
+      break;
+    case SECONDO_FLUSSO:
+      tipoAlbero = (rand()%100)+1;
+      sensoMarcia = (rand()%100)+1;
+  
+      if(sensoMarcia<=50)
+        sensoMarcia=1;
+      else
+        sensoMarcia=2;
+
+      if(tipoAlbero<=50)
+        tipoAlbero=1;
+      else
+        tipoAlbero=2;
+      break;
     
-  if(sensoMarciaPrimoFlusso==1)
-    sensoMarciaSecondoFlusso=2;
-  else if(sensoMarciaPrimoFlusso==2)
-    sensoMarciaSecondoFlusso=1;
+    case TERZO_FLUSSO:
+      tipoAlbero = (rand()%150)+1;
+      sensoMarcia = (rand()%150)+1;
+  
+      if(sensoMarcia<=75)
+        sensoMarcia=1;
+      else
+        sensoMarcia=2;
+
+      if(tipoAlbero<=75)
+        tipoAlbero=1;
+      else
+        tipoAlbero=2;
+      break;
+  
+    default:
+      break;
+  }
+
+
 
   switch (flusso)
   {
   case PRIMO_FLUSSO:
-    tipoAlbero = (rand()%2)+1;
-    if(sensoMarciaPrimoFlusso==1){//VERSO DESTRA
+    if(sensoMarcia==1){//VERSO DESTRA
 
       if(tipoAlbero==1){//ALBERO PICCOLO
-        strcpy(albero->idOggetto,"primoAlbero");
+        strcpy(albero->idOggetto,"primoAlberoDx");
         albero->x=LUNGHEZZA_ALBERO_C;
         albero->y=START_Y_PRIMOFLUSSO;
       }
       else if(tipoAlbero==2){//ALBERO GRANDE
-        strcpy(albero->idOggetto,"secondoAlbero");
+        strcpy(albero->idOggetto,"secondoAlberoDx");
         albero->x=LUNGHEZZA_ALBERO_L;
         albero->y=START_Y_PRIMOFLUSSO;
       }
     }
-    else if(sensoMarciaPrimoFlusso==2){//VERSO SINISTRA
+    else if(sensoMarcia==2){//VERSO SINISTRA
     
       if(tipoAlbero==1){//ALBERO PICCOLO
-        strcpy(albero->idOggetto,"primoAlbero");
+        strcpy(albero->idOggetto,"primoAlberoSx");
         albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_C;
         albero->y=START_Y_PRIMOFLUSSO;
       }
       else if(tipoAlbero==2){//ALBERO GRANDE
-        strcpy(albero->idOggetto,"secondoAlbero");
+        strcpy(albero->idOggetto,"secondoAlberoSx");
         albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_L;
         albero->y=START_Y_PRIMOFLUSSO;
       }
     }
     break;
   
-  case SECONDA_CORSIA:
-    tipoAlbero = (rand()%2)+1;
-    if(sensoMarciaSecondoFlusso==1){//VERSO DESTRA
+  case SECONDO_FLUSSO:
+    if(sensoMarcia==1){//VERSO DESTRA
 
       if(tipoAlbero==1){//ALBERO PICCOLO
-        strcpy(albero->idOggetto,"primoAlbero");
+        strcpy(albero->idOggetto,"primoAlberoDx");
         albero->x=LUNGHEZZA_ALBERO_C;
         albero->y=START_Y_SECONDOFLUSSO;
       }
       else if(tipoAlbero==2){//ALBERO GRANDE
-        strcpy(albero->idOggetto,"secondoAlbero");
+        strcpy(albero->idOggetto,"secondoAlberoDx");
         albero->x=LUNGHEZZA_ALBERO_L;
         albero->y=START_Y_SECONDOFLUSSO;
       }
     }
-    else if(sensoMarciaSecondoFlusso==2){//VERSO SINISTRA
+    else if(sensoMarcia==2){//VERSO SINISTRA
     
       if(tipoAlbero==1){//ALBERO PICCOLO
-        strcpy(albero->idOggetto,"primoAlbero");
+        strcpy(albero->idOggetto,"primoAlberoSx");
         albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_C;
         albero->y=START_Y_SECONDOFLUSSO;
       }
       else if(tipoAlbero==2){//ALBERO GRANDE
-        strcpy(albero->idOggetto,"secondoAlbero");
+        strcpy(albero->idOggetto,"secondoAlberoSx");
         albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_L;
         albero->y=START_Y_SECONDOFLUSSO;
       }
     }
     break;
    
-  case TERZA_CORSIA:
-    tipoAlbero = (rand()%2)+1;
-    if(sensoMarciaPrimoFlusso==1){//VERSO DESTRA
+  case TERZO_FLUSSO:
+    if(sensoMarcia==1){//VERSO DESTRA
 
       if(tipoAlbero==1){//ALBERO PICCOLO
-        strcpy(albero->idOggetto,"primoAlbero");
+        strcpy(albero->idOggetto,"primoAlberoDx");
         albero->x=LUNGHEZZA_ALBERO_C;
         albero->y=START_Y_TERZOFLUSSO;
       }
       else if(tipoAlbero==2){//ALBERO GRANDE
-        strcpy(albero->idOggetto,"secondoAlbero");
+        strcpy(albero->idOggetto,"secondoAlberoDx");
         albero->x=LUNGHEZZA_ALBERO_L;
         albero->y=START_Y_TERZOFLUSSO;
       }
     }
-    else if(sensoMarciaPrimoFlusso==2){//VERSO SINISTRA
+    else if(sensoMarcia==2){//VERSO SINISTRA
     
       if(tipoAlbero==1){//ALBERO PICCOLO
-        strcpy(albero->idOggetto,"primoAlbero");
+        strcpy(albero->idOggetto,"primoAlberoSx");
         albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_C;
         albero->y=START_Y_TERZOFLUSSO;
       }
       else if(tipoAlbero==2){//ALBERO GRANDE
-        strcpy(albero->idOggetto,"secondoAlbero");
+        strcpy(albero->idOggetto,"secondoAlberoSx");
         albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_L;
         albero->y=START_Y_TERZOFLUSSO;
       }
@@ -232,6 +328,19 @@ void initAlbero(struct posizione *albero, int flusso){
   default:
     break;
   }
+  return sensoMarcia;
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param rana 
+ */
+void initRana(struct posizione *rana){
+  strcpy(rana->idOggetto,"ranaFerma");
+  rana->x=START_X_RANA;
+  rana->y=START_Y_RANA;
 }
 
 
@@ -269,7 +378,7 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
       posizioni_entita[3].y=valore_letto.y;
     }
   }
-  else if(strcmp(valore_letto.idOggetto, "primoAlbero")==0 || strcmp(valore_letto.idOggetto, "secondoAlbero")==0){   /*ENTITA ALBERO*/
+  else if(strcmp(valore_letto.idOggetto, "primoAlberoSx")==0 || strcmp(valore_letto.idOggetto, "primoAlberoDx")==0 || strcmp(valore_letto.idOggetto, "secondoAlberoSx")==0 || strcmp(valore_letto.idOggetto, "secondoAlberoDx")==0){   /*ENTITA ALBERO*/
     if (valore_letto.y==START_Y_PRIMOFLUSSO){
       strcpy(posizioni_entita[4].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[4].x=valore_letto.x;
@@ -308,9 +417,9 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
 /*FUNZIONE CHE RESTITUISCE UN VALORE BOOLEANO PARI A:
 * TRUE = I DUE OGGETTI SI TROVANO NELLO STESSO PUNTO DELLO SCHERMO;
 * FALSE = I DUE OGGETTI SI TROVANO IN POSIZIONI DIFFERENTI;*/
-bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto){
+bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto){
 
-  if (posizionePrimoOggetto->x == posizioneSecondoOggetto->x && posizionePrimoOggetto->y == posizioneSecondoOggetto->y){
+  if (posizionePrimoOggetto.x == posizioneSecondoOggetto.x && posizionePrimoOggetto.y == posizioneSecondoOggetto.y){
     return true;
   }
 

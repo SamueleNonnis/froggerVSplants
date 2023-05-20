@@ -111,7 +111,8 @@ void muoviDestra(struct posizione *posizioneOggetto);
 void muoviSinistra(struct posizione *posizioneOggetto);
 void spostaOggetto(struct posizione *posizioneOggetto);
 void veicoliCorsia(struct posizione *veicolo, int sensoMarcia);
-void alberiFlusso(struct posizione *valbero, int sensoMarcia);
+int alberiFlusso(struct posizione *valbero, int sensoMarcia);
+bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]);
 
 
 /* --- GRAFICA ---*/
@@ -124,13 +125,12 @@ void animazioneRana(struct posizione *rana);
 
 /* --- LOGICA --- */
 void initPlayerInfo(struct gameInfo *playerInfo);
-bool isSovrapposto(struct posizione *posizionePrimoOggetto, struct posizione *posizioneSecondoOggetto);
+bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto);
+bool isSopraAlbero(struct posizione albero, struct posizione rana);
 int rilevaIngressoTana(struct posizione rana);
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]);
-void initVeicolo(struct posizione *veicolo, int corsia);
-void initAlbero(struct posizione *albero, int flusso);
+void initRana(struct posizione *rana);
+int initVeicolo(struct posizione *veicolo, int corsia);
+int initFlusso(struct posizione *albero, int flusso);
 
-bool newManche;
-
-int sensoMarciaPrimaCorsia, sensoMarciaSecondaCorsia;
-int sensoMarciaPrimoFlusso, sensoMarciaSecondoFlusso;
+struct posizione posizioni_entita[NUMERO_ENTITA];

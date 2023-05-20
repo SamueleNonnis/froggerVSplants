@@ -1,5 +1,38 @@
 #include "frogger_lib.h"
 
+bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]){
+
+  if(isSopraAlbero(posizioni_entita[4], posizioni_entita[0]) && (posizioni_entita[0].y==START_Y_PRIMOFLUSSO) && (posizioni_entita[4].x != temp_x_alberi[0])){
+    if((strcmp(posizioni_entita[4].idOggetto, "primoAlberoSx") == 0) || (strcmp(posizioni_entita[4].idOggetto, "secondoAlberoSx") == 0)){
+        muoviSinistra(&posizioni_entita[0]);
+    }
+    else{
+        muoviDestra(&posizioni_entita[0]);
+    }    
+    return true;
+  }
+  else if(isSopraAlbero(posizioni_entita[5], posizioni_entita[0]) && (posizioni_entita[0].y==START_Y_SECONDOFLUSSO) && (posizioni_entita[5].x != temp_x_alberi[1])){
+    if((strcmp(posizioni_entita[5].idOggetto, "primoAlberoSx") == 0) || (strcmp(posizioni_entita[5].idOggetto, "secondoAlberoSx") == 0)){
+      muoviSinistra(&posizioni_entita[0]);
+    }
+    else {
+      muoviDestra(&posizioni_entita[0]);
+    }
+    return true;
+  }
+  else if(isSopraAlbero(posizioni_entita[6], posizioni_entita[0]) && (posizioni_entita[0].y==START_Y_TERZOFLUSSO) && (posizioni_entita[6].x != temp_x_alberi[2])){
+    if((strcmp(posizioni_entita[6].idOggetto, "primoAlberoSx") == 0) || (strcmp(posizioni_entita[6].idOggetto, "secondoAlberoSx") == 0)){
+      muoviSinistra(&posizioni_entita[0]);
+    }
+    else {
+      muoviDestra(&posizioni_entita[0]);
+    }
+    return true;
+  }
+  else if(isSopraAlbero(posizioni_entita[4], posizioni_entita[0])==false && isSopraAlbero(posizioni_entita[5], posizioni_entita[0])==false && isSopraAlbero(posizioni_entita[6], posizioni_entita[0])==false)
+    return false;
+}
+
 
 /**
  * @brief 
@@ -50,36 +83,45 @@ void veicoliCorsia(struct posizione *veicolo, int sensoMarcia){
  * @param veicolo 
  * @param sensoMarcia 
  */
-void alberiFlusso(struct posizione *albero, int sensoMarcia){
-  if(strcmp(albero->idOggetto, "primoAlbero")==0){
+int alberiFlusso(struct posizione *albero, int sensoMarcia){
+  if((strcmp(albero->idOggetto, "primoAlberoSx") == 0) || (strcmp(albero->idOggetto, "primoAlberoDx") == 0)){
     if(sensoMarcia==1){
 	    muoviDestra(albero);                              
-      if(albero->x+LUNGHEZZA_ALBERO_C-PASSOX > X_PLAYGROUND){
-          albero->x=START_X_FLUSSI;
+      if(albero->x+LUNGHEZZA_ALBERO_C > X_PLAYGROUND){
+          strcpy(albero->idOggetto, "primoAlberoSx");
+          return 2;
       }
+      else return 1;
     }
         
     else if(sensoMarcia==2){
 	    muoviSinistra(albero);                            
       if(albero->x<=START_X_FLUSSI){
-        albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_C+PASSOX;
+        strcpy(albero->idOggetto, "primoAlberoDx");
+        return 1;
       }
+      else return 2;
     }
   }
   
-  else if(strcmp(albero->idOggetto, "secondoAlbero")==0){
+  else if((strcmp(albero->idOggetto, "secondoAlberoSx") == 0) || (strcmp(albero->idOggetto, "secondoAlberoDx") == 0)){
     if(sensoMarcia==1){
 	    muoviDestra(albero);                              
-      if(albero->x+LUNGHEZZA_ALBERO_L-PASSOX > X_PLAYGROUND){
-        albero->x=START_X_FLUSSI;
+      if(albero->x+LUNGHEZZA_ALBERO_L > X_PLAYGROUND){
+        strcpy(albero->idOggetto, "secondoAlberoSx");
+        return 2;
       }
+      else return 1;
     }
         
     else if(sensoMarcia==2){
 	    muoviSinistra(albero);                            
       if(albero->x<=START_X_FLUSSI){
-        albero->x=X_PLAYGROUND-LUNGHEZZA_ALBERO_L+PASSOX;
+        strcpy(albero->idOggetto, "secondoAlberoDx");
+        return 1;
       }
+      else return 2;
+      
     }
   }
 }
@@ -90,27 +132,35 @@ void alberiFlusso(struct posizione *albero, int sensoMarcia){
 *
 * -posizioneOggetto: PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO*/
 void spostaOggetto(struct posizione *posizioneOggetto){
-
-  int tastoPremuto=getch();                                     /* tasto scelto dall'utente*/          
- 
-  switch(tastoPremuto) {      
-    
-    case SU:                                                    /* movimento verso l'alto    - richiama funzione dedicata*/
-      muoviSopra(posizioneOggetto);
-      break;
-    
-    case GIU:                                                   /* movimento verso il basso  - richiama funzione dedicata*/
-      muoviSotto(posizioneOggetto);
-      break;
-
-    case SINISTRA:                                              /* movimento verso sinistra  - richiama funzione dedicata*/
-      muoviSinistra(posizioneOggetto);
-      break;
-        
-    case DESTRA:                                                /* movimento verso destra    - richiama funzione dedicata*/
-      muoviDestra(posizioneOggetto);
-      break;
+/*
+  if(trasporto==true){
+    posizioneOggetto->x=trasporto_rana_x;
+    trasporto = false;
+    napms(150);
   }
+  else{*/
+
+    int tastoPremuto=getch();                                     /* tasto scelto dall'utente*/          
+        
+    switch(tastoPremuto) {      
+    
+      case SU:                                                    /* movimento verso l'alto    - richiama funzione dedicata*/
+        muoviSopra(posizioneOggetto);
+        break;
+    
+      case GIU:                                                   /* movimento verso il basso  - richiama funzione dedicata*/
+        muoviSotto(posizioneOggetto);
+        break;
+
+      case SINISTRA:                                              /* movimento verso sinistra  - richiama funzione dedicata*/
+        muoviSinistra(posizioneOggetto);
+        break;
+        
+      case DESTRA:                                                /* movimento verso destra    - richiama funzione dedicata*/
+        muoviDestra(posizioneOggetto);
+        break;
+    }
+  //}
 }
 
 
