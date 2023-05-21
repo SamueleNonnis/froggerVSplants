@@ -12,32 +12,27 @@
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]){
 
   if(isSopraAlbero(posizioni_entita[4], posizioni_entita[0])){
-    if(((strcmp(posizioni_entita[4].idOggetto, "primoAlberoSx") == 0) || (strcmp(posizioni_entita[4].idOggetto, "secondoAlberoSx") == 0)) && (posizioni_entita[4].x < temp_x_alberi[0])){
-        muoviSinistra(&posizioni_entita[0]);
-    }
-    else if(((strcmp(posizioni_entita[4].idOggetto, "primoAlberoDx") == 0) || (strcmp(posizioni_entita[4].idOggetto, "secondoAlberoDx") == 0)) && (posizioni_entita[4].x > temp_x_alberi[0]) ) {
-        muoviDestra(&posizioni_entita[0]);
-    }
+    
+    if((posizioni_entita[4].x < temp_x_alberi[0]) && (posizioni_entita[0].x-PASSOX >= posizioni_entita[4].x+PASSOX))
+      muoviSinistra(&posizioni_entita[0]);
+    else if((posizioni_entita[4].x > temp_x_alberi[0]) && (posizioni_entita[0].x+PASSOX <= X_PLAYGROUND-LUNGHEZZA_RANA))
+      muoviDestra(&posizioni_entita[0]);
 
     return true;
   }
   else if(isSopraAlbero(posizioni_entita[5], posizioni_entita[0])){
-    if((strcmp(posizioni_entita[5].idOggetto, "primoAlberoSx") == 0) || (strcmp(posizioni_entita[5].idOggetto, "secondoAlberoSx") == 0)){
+    if((posizioni_entita[5].x < temp_x_alberi[1]) && (posizioni_entita[0].x-PASSOX >= posizioni_entita[5].x+PASSOX))
       muoviSinistra(&posizioni_entita[0]);
-    }
-    else {
+    else if((posizioni_entita[5].x > temp_x_alberi[1]) && (posizioni_entita[0].x+PASSOX <= X_PLAYGROUND-LUNGHEZZA_RANA))
       muoviDestra(&posizioni_entita[0]);
-    }
 
     return true;
   }
   else if(isSopraAlbero(posizioni_entita[6], posizioni_entita[0])){
-    if((strcmp(posizioni_entita[6].idOggetto, "primoAlberoSx") == 0) || (strcmp(posizioni_entita[6].idOggetto, "secondoAlberoSx") == 0)){
+    if((posizioni_entita[6].x < temp_x_alberi[2]) && (posizioni_entita[0].x-PASSOX >= posizioni_entita[6].x+PASSOX))
       muoviSinistra(&posizioni_entita[0]);
-    }
-    else {
+    else if((posizioni_entita[6].x > temp_x_alberi[2]) && (posizioni_entita[0].x+PASSOX <= X_PLAYGROUND-LUNGHEZZA_RANA))
       muoviDestra(&posizioni_entita[0]);
-    }
 
     return true;
   }
