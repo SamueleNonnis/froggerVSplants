@@ -15,7 +15,7 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
     
     if((posizioni_entita[4].x < temp_x_alberi[0]) && (posizioni_entita[0].x-PASSOX >= posizioni_entita[4].x+PASSOX))
       muoviSinistra(&posizioni_entita[0]);
-    else if((posizioni_entita[4].x > temp_x_alberi[0]) && (posizioni_entita[0].x+PASSOX <= X_PLAYGROUND-LUNGHEZZA_RANA))
+    else if((posizioni_entita[4].x > temp_x_alberi[0]) && (posizioni_entita[0].x+LUNGHEZZA_RANA+PASSOX <= X_PLAYGROUND))
       muoviDestra(&posizioni_entita[0]);
 
     return true;
@@ -23,7 +23,7 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
   else if(isSopraAlbero(posizioni_entita[5], posizioni_entita[0])){
     if((posizioni_entita[5].x < temp_x_alberi[1]) && (posizioni_entita[0].x-PASSOX >= posizioni_entita[5].x+PASSOX))
       muoviSinistra(&posizioni_entita[0]);
-    else if((posizioni_entita[5].x > temp_x_alberi[1]) && (posizioni_entita[0].x+PASSOX <= X_PLAYGROUND-LUNGHEZZA_RANA))
+    else if((posizioni_entita[5].x > temp_x_alberi[1]) && (posizioni_entita[0].x+LUNGHEZZA_RANA+PASSOX <= X_PLAYGROUND))
       muoviDestra(&posizioni_entita[0]);
 
     return true;
@@ -31,7 +31,7 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
   else if(isSopraAlbero(posizioni_entita[6], posizioni_entita[0])){
     if((posizioni_entita[6].x < temp_x_alberi[2]) && (posizioni_entita[0].x-PASSOX >= posizioni_entita[6].x+PASSOX))
       muoviSinistra(&posizioni_entita[0]);
-    else if((posizioni_entita[6].x > temp_x_alberi[2]) && (posizioni_entita[0].x+PASSOX <= X_PLAYGROUND-LUNGHEZZA_RANA))
+    else if((posizioni_entita[6].x > temp_x_alberi[2]) && (posizioni_entita[0].x+LUNGHEZZA_RANA+PASSOX <= X_PLAYGROUND))
       muoviDestra(&posizioni_entita[0]);
 
     return true;
