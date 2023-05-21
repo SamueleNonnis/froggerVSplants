@@ -108,13 +108,14 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
   char rigaPlayground[X_PLAYGROUND];      /*STRINGA CHE CONTIENE UNA RIGA DELLA SPRITE PLAYGROUND*/
 
   //VIENE COMMENTATO SOLO IL PRIMO CASO, SONO PRESENTI 9 SPRITE CIASCUNA IDENTIFICATA DA UNA STRINGA DIFFERENTE
-  if(strcmp(entita.idOggetto, "ranaFerma") == 0){
-    char *riga1="\\oo/", 
+
+  if(strcmp(entita.idOggetto, "ranaFerma") == 0){     /*SI IDENTIFICA L'ID DELL'ENTITA' DA STAMPARE*/
+    char *riga1="\\oo/",                              /*LE VARIE PARTI DELLA SPRITER VENGONO ALLOCATE E DEFINITE SU STRINGHE DIVERSE*/
          *riga2="()()", 
          *riga3="^  ^";
 
-    mvwprintw(finestra, y, x, riga1);
-    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y, x, riga1);                 /*VIENE STAMPATA OGNI STRINGA IN CORRISPONDENZA DELLA RIGA DELLA FINESTRA*/
+    mvwprintw(finestra, y+1, x, riga2);               /*LA STAMPA AVVIENE IN FUNZIONE DELLE COORDINATE DELL'ENTITA*/
     mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "ranaSaltoDx") == 0){

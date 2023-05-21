@@ -1,5 +1,14 @@
 #include "frogger_lib.h"
 
+
+/**
+ * @brief RILEVA INGRESSO DELLA RANA SULL'ALBERO E AGGIORNA LA POSIZIONE DELLA RANA IN FUNZIONE DELLO SPOSTAMENTO DELL'ALBERO
+ * 
+ * @param posizioni_entita STRUTTURA DATI CONTENENTE LE COORDINATE DELLE VARIE ENTITA
+ * @param temp_x_alberi MATRICE CONTENENTE LE COORDINATE ORIZZONTALI TEMPORANEE DEGLI ALBERI
+ * @return TRUE SE LA RANA VIENE TRASPORTATA
+ * @return FALSE SE LA RANA NON VIENE TRASPORTATA
+ */
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]){
 
   if(isSopraAlbero(posizioni_entita[4], posizioni_entita[0])){
@@ -35,62 +44,38 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
   else 
     return false;
 }
-  /*if(isSopraAlbero(posizioni_entita[4], posizioni_entita[0]) && (posizioni_entita[0].y==START_Y_PRIMOFLUSSO) && (posizioni_entita[4].x != temp_x_alberi[0])){
-    if((strcmp(posizioni_entita[4].idOggetto, "primoAlberoSx") == 0) || (strcmp(posizioni_entita[4].idOggetto, "secondoAlberoSx") == 0) && (posizioni_entita[4].x < temp_x_alberi[0])){
-        muoviSinistra(&posizioni_entita[0]);
-    }
-    else {
-        muoviDestra(&posizioni_entita[0]);
-    }    
-    return true;
-  }
-  else if(isSopraAlbero(posizioni_entita[5], posizioni_entita[0]) && (posizioni_entita[0].y==START_Y_SECONDOFLUSSO) && (posizioni_entita[5].x != temp_x_alberi[1])){
-    if((strcmp(posizioni_entita[5].idOggetto, "primoAlberoSx") == 0) || (strcmp(posizioni_entita[5].idOggetto, "secondoAlberoSx") == 0)){
-      muoviSinistra(&posizioni_entita[0]);
-    }
-    else {
-      muoviDestra(&posizioni_entita[0]);
-    }
-    return true;
-  }
-  else if(isSopraAlbero(posizioni_entita[6], posizioni_entita[0]) && (posizioni_entita[0].y==START_Y_TERZOFLUSSO) && (posizioni_entita[6].x != temp_x_alberi[2])){
-    if((strcmp(posizioni_entita[6].idOggetto, "primoAlberoSx") == 0) || (strcmp(posizioni_entita[6].idOggetto, "secondoAlberoSx") == 0)){
-      muoviSinistra(&posizioni_entita[0]);
-    }
-    else {
-      muoviDestra(&posizioni_entita[0]);
-    }
-    return true;
-  }
-  else if(isSopraAlbero(posizioni_entita[4], posizioni_entita[0])==false && isSopraAlbero(posizioni_entita[5], posizioni_entita[0])==false && isSopraAlbero(posizioni_entita[6], posizioni_entita[0])==false)
-    return false;
-}*/
 
 
 /**
- * @brief 
+ * @brief AGGIORNA LE COORDINATE DEI VEICOLI IN FUNZIONE DEL SENSO DI MARCIA
  * 
- * @param veicolo 
- * @param sensoMarcia 
+ * @param veicolo STRUTTURA DATI CONTENENTE LE COORDINATE DEL VEICOLO
+ * @param sensoMarcia INTERO CHE DEFINISCE IL SENSO DI MARCIA (DESTRA=1, SINISTRA=1)
  */
 void veicoliCorsia(struct posizione *veicolo, int sensoMarcia){
+  /*NEL CASO IL VEICOLO SIA UN AUTO*/
   if(strcmp(veicolo->idOggetto, "automobileDx")==0 || strcmp(veicolo->idOggetto, "automobileSx")==0){
+    /*MARCIA A DESTRA*/
     if(sensoMarcia==1){
-	    muoviDestra(veicolo);                              
+      /*MOVIMENTO DEL VEICOLO A DESTRA*/
+	    muoviDestra(veicolo);
+      /*RIPRISTINO POSIZIONE VEICOLO SE BORDO RAGGIUNTO*/                              
       if(veicolo->x+LUNGHEZZA_AUTO-PASSOX > X_PLAYGROUND){
         veicolo->x=START_X_CORSIE;
-          strcpy(veicolo->idOggetto,"camionDx");
+        /*VIENE POSTO L'ID DEL CAMION*/
+        strcpy(veicolo->idOggetto,"camionDx"); 
       }
     }
-        
+    /*IDENTICO PROCEDIMENTO MA NEL CASO DI MARCIA A SINISTRA*/
     else if(sensoMarcia==2){
-	    muoviSinistra(veicolo);                            
+	    muoviSinistra(veicolo);                       
       if(veicolo->x<=START_X_CORSIE){
         veicolo->x=X_PLAYGROUND-LUNGHEZZA_CAMION+PASSOX;
         strcpy(veicolo->idOggetto,"camionSx");
       }
     }
   }
+  /*IDENTICO PROCEDIMENTO MA NEL CASO DEL VEICOLO CAMION. A BORDO RAGGIUNTO VIENE POSTO L'ID DELL'AUTO*/
   else if(strcmp(veicolo->idOggetto, "camionDx")==0 || strcmp(veicolo->idOggetto, "camionSx")==0){
     if(sensoMarcia==1){
 	    muoviDestra(veicolo);                              
@@ -111,22 +96,30 @@ void veicoliCorsia(struct posizione *veicolo, int sensoMarcia){
 
 
 /**
- * @brief 
+ * @brief AGGIORNA LE COORDINATE DEGLI ALBERI IN FUNZIONE DEL SENSO DI MARCIA E INVERTE QUEST'ULTIMO
+ *        QUANDO L'ALBERO RIMBALZA
  * 
- * @param veicolo 
- * @param sensoMarcia 
+ * @param albero STRUTTURA DATI CONTENENTE LE COORDINATE DELL'ALBERO
+ * @param sensoMarcia VALORE INTERO DEL SENSO DI MARCIA ATTUALE
+ * @return int VALORE INTERO DEL SENSO DI MARCIA (INVERTITO OPPURE NO)
  */
 int alberiFlusso(struct posizione *albero, int sensoMarcia){
+  /*NEL CASO L'ALBERO SIA QUELLO DI DIMENSIONE MINORE*/
   if((strcmp(albero->idOggetto, "primoAlberoSx") == 0) || (strcmp(albero->idOggetto, "primoAlberoDx") == 0)){
+    /*MARCIA A DESTRA*/
     if(sensoMarcia==1){
-	    muoviDestra(albero);                              
+      /*MOVIMENTO DELL'ALBERO A DESTRA*/
+	    muoviDestra(albero);
+      /*INVERSIONE DEL SENSO DI MARCIA SE BORDO RAGGIUNTO*/                              
       if(albero->x+LUNGHEZZA_ALBERO_C > X_PLAYGROUND){
           strcpy(albero->idOggetto, "primoAlberoSx");
+          /*RESTITUISCE IL SENSO DI MARCIA INVERTITO*/
           return 2;
       }
+      /*RESTITUISCE IL SENSO DI MARCIA ATTUALE*/
       else return 1;
     }
-        
+    /*IDENTICO PROCEDIMENTO MA NEL CASO DI MARCIA A SINISTRA*/
     else if(sensoMarcia==2){
 	    muoviSinistra(albero);                            
       if(albero->x<=START_X_FLUSSI){
@@ -136,7 +129,7 @@ int alberiFlusso(struct posizione *albero, int sensoMarcia){
       else return 2;
     }
   }
-  
+  /*IDENTICO PROCEDIMENTO MA NEL CASO DELL'ALBERO CON DIMENSIONE MAGGIORE*/
   else if((strcmp(albero->idOggetto, "secondoAlberoSx") == 0) || (strcmp(albero->idOggetto, "secondoAlberoDx") == 0)){
     if(sensoMarcia==1){
 	    muoviDestra(albero);                              
@@ -160,18 +153,13 @@ int alberiFlusso(struct posizione *albero, int sensoMarcia){
 }
 
 
-/* FUNZIONE CHE AD OGNI SUA ESECUZIONE MODIFICA I PARAMETRI DI UNA STRUTTURA DATI DI TIPO POSIZIONE
+/**
+ * @brief  FUNZIONE CHE AD OGNI SUA ESECUZIONE MODIFICA I PARAMETRI DI UNA STRUTTURA DATI DI TIPO POSIZIONE
 *  SULLA BASE DI UN TASTO PREMUTO DALL'UTENTE PER RAPPRESENTARE UN SINGOLO SPOSTAMENTO NELLO SCHERMO ALLA VOLTA.
-*
-* -posizioneOggetto: PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO*/
+ * 
+ * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
+ */
 void spostaOggetto(struct posizione *posizioneOggetto){
-/*
-  if(trasporto==true){
-    posizioneOggetto->x=trasporto_rana_x;
-    trasporto = false;
-    napms(150);
-  }
-  else{*/
 
     int tastoPremuto=getch();                                     /* tasto scelto dall'utente*/          
         
@@ -193,7 +181,6 @@ void spostaOggetto(struct posizione *posizioneOggetto){
         muoviDestra(posizioneOggetto);
         break;
     }
-  //}
 }
 
 

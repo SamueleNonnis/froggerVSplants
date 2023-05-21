@@ -1,181 +1,81 @@
 #include"frogger_lib.h"
 
+
 /**
- * @brief CALCOLA NUOVE COORDINATE DELL'AUTO NELLA PRIMA CORSIA LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * @brief CALCOLA NUOVE COORDINATE DEL VEICOLO IN UNA DELLE CORSIA LE COMUNICA AL PROCESSO PADRE (FROGGER())
  * 
  * @param filedes FILE DESCRIPTOR PIPE
+ * @param flusso VALORE INTERO CHE IDENTIFICA LA CORSIA (VARIA IN BASE AL PROCESSO CHE CHIAMA LA FUNZIONE)
  */
-void primaCorsia(int *filedes){
+void autoStrada(int *filedes, int corsia){
 
-    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DEL VEICOLO E L'ID DELLA SPRITE*/
-    struct posizione pos_veicolo;
-    int sensoMarcia = initVeicolo(&pos_veicolo, PRIMA_CORSIA);
-    
+    struct posizione pos_veicolo;                                   /*STRUTTURA DATI CON LE COORDINATE DEL VEICOLO*/
+    int sensoMarcia = initVeicolo(&pos_veicolo, corsia);            /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA IL SENSO DI MARCIA*/
+    int timeout = setTimeout(corsia, AUTOSTRADA);                   /*INIZIALIZZA VALORE TIMEOUT*/
+
     close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
     write(filedes[1],&pos_veicolo,sizeof(pos_veicolo));             /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
     while(1) {
-        veicoliCorsia(&pos_veicolo, sensoMarcia);
-
+        veicoliCorsia(&pos_veicolo, sensoMarcia);                   /*MOVIMENTO DEL VEICOLO IN FUNZIONE DEL SENSO DI MARCIA*/
+        
         close(filedes[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
         write(filedes[1],&pos_veicolo,sizeof(pos_veicolo));         /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(150);
+        napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }
 
 
 /**
- * @brief CALCOLA NUOVE COORDINATE DELL'AUTO NELLA SECONDA CORSIA LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * @brief CALCOLA NUOVE COORDINATE DELL'ALBERO IN UNO DEI FLUSSI LE COMUNICA AL PROCESSO PADRE (FROGGER())
  * 
  * @param filedes FILE DESCRIPTOR PIPE
+ * @param flusso VALORE INTERO CHE IDENTIFICA IL FLUSSO (VARIA IN BASE AL PROCESSO CHE CHIAMA LA FUNZIONE)
  */
-void secondaCorsia(int *filedes){
+void fiume(int *filedes, int flusso){
 
-    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DEL VEICOLO E L'ID DELLA SPRITE*/
-    struct posizione pos_veicolo;
-    int sensoMarcia = initVeicolo(&pos_veicolo, SECONDA_CORSIA);
-    
+    struct posizione pos_albero;                                    /*STRUTTURA DATI CON LE COORDINATE DELL'ALBERO*/
+    int sensoMarcia=initFlusso(&pos_albero,flusso);                 /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA IL SENSO DI MARCIA*/
+    int timeout = setTimeout(flusso, FIUME);                        /*INIZIALIZZA VALORE TIMEOUT*/
+
     close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_veicolo,sizeof(pos_veicolo));             /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+    write(filedes[1],&pos_albero,sizeof(pos_albero));               /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
+
     while(1) {
-        veicoliCorsia(&pos_veicolo, sensoMarcia);  
+        sensoMarcia=alberiFlusso(&pos_albero, sensoMarcia);         /*MOVIMENTO DEL TRONCO E INVERSIONE DEL SENSO DI MARCIA (RIMBALZO)*/
 
         close(filedes[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_veicolo,sizeof(pos_veicolo));         /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(130);
+        write(filedes[1],&pos_albero,sizeof(pos_albero));           /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }
 
 
 /**
- * @brief CALCOLA NUOVE COORDINATE DELL'AUTO NELLA TERZA CORSIA LE COMUNICA AL PROCESSO PADRE (FROGGER())
- * 
- * @param filedes FILE DESCRIPTOR PIPE
- */
-void terzaCorsia(int *filedes){
-
-    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DEL VEICOLO E L'ID DELLA SPRITE*/
-    struct posizione pos_veicolo;
-    int sensoMarcia = initVeicolo(&pos_veicolo, TERZA_CORSIA);
-    
-    close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_veicolo,sizeof(pos_veicolo));             /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
-        
-    while(1) {
-        veicoliCorsia(&pos_veicolo, sensoMarcia);
-        
-        close(filedes[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_veicolo,sizeof(pos_veicolo));         /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(110);
-    }
-}
-
-
-/**
- * @brief CALCOLA NUOVE COORDINATE DEGLI ALBERI LE COMUNICA AL PROCESSO PADRE (FROGGER())
- * 
- * @param filedes FILE DESCRIPTOR PIPE
- */
-
-void primoFlusso(int *filedes){
-    struct posizione pos_albero_primo;
-
-    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE SECONDO ALBERO*/
-    int sensoMarcia=initFlusso(&pos_albero_primo, PRIMO_FLUSSO);
-    
-    close(filedes[0]);                                    /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_albero_primo,sizeof(pos_albero_primo));     /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/ 
-
-    while(1) {
-        sensoMarcia=alberiFlusso(&pos_albero_primo, sensoMarcia);
-
-        close(filedes[0]);                                /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_albero_primo,sizeof(pos_albero_primo)); /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(250);
-    }
-}
-
-
-/**
- * @brief CALCOLA NUOVE COORDINATE DEGLI ALBERI LE COMUNICA AL PROCESSO PADRE (FROGGER())
- * 
- * @param filedes FILE DESCRIPTOR PIPE
- */
-void secondoFlusso(int *filedes){
-
-    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE SECONDO ALBERO*/
-    struct posizione pos_albero;
-    int sensoMarcia=initFlusso(&pos_albero, SECONDO_FLUSSO);
-    
-    close(filedes[0]);                                    /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_albero,sizeof(pos_albero));     /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
-        
-
-    while(1) {
-        sensoMarcia=alberiFlusso(&pos_albero, sensoMarcia);
-
-        close(filedes[0]);                                /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_albero,sizeof(pos_albero)); /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(180);
-    }
-}
-
-
-/**
- * @brief CALCOLA NUOVE COORDINATE DEGLI ALBERI LE COMUNICA AL PROCESSO PADRE (FROGGER())
- * 
- * @param filedes FILE DESCRIPTOR PIPE
- */
-void terzoFlusso(int *filedes){
-
-    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE SECONDO ALBERO*/
-    struct posizione pos_albero;
-    int sensoMarcia=initFlusso(&pos_albero,TERZO_FLUSSO);
-    
-    close(filedes[0]);                                    /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_albero,sizeof(pos_albero));     /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
-        
-
-    while(1) {
-        sensoMarcia=alberiFlusso(&pos_albero, sensoMarcia);
-
-        close(filedes[0]);                                /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_albero,sizeof(pos_albero)); /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(200);
-    }
-}
-
-
-/**
- * @brief RILEVA LA PRESSIONE DEI TASTI, CALCOLA NUOVE COORDINATE DELLA RANA
- *        E LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * @brief RILEVA LA PRESSIONE DEI TASTI, CALCOLA NUOVE COORDINATE DELLA RANAE LE COMUNICA AL PROCESSO PADRE (FROGGER())
  * 
  * @param filedes FILE DESCRIPTOR PIPE
  */
 void rana(int *filedes){
 
-    /*INIZIALIZZA LA STRUTTURA DATI CON LE COORDINATE INIZIALI DELLA RANA E L'ID DELLA SPRITE RANA*/
-    struct posizione pos_rana;
-    initRana(&pos_rana);
+    struct posizione pos_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/               
+    initRana(&pos_rana);                                            /*INIZIALIZZA LA STRUTTURA DATI*/
     
-    close(filedes[0]);                                    /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_rana,sizeof(pos_rana));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+    close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
+    write(filedes[1],&pos_rana,sizeof(pos_rana));                   /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
     while(1) {
-        
-	    spostaOggetto(&pos_rana);                         /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
-        
+	    spostaOggetto(&pos_rana);                                   /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
 
-        close(filedes[0]);                                /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_rana,sizeof(pos_rana));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        close(filedes[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
+        write(filedes[1],&pos_rana,sizeof(pos_rana));               /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
     }
 }
 
 
 /**
- * @brief GESTISCE LA VISUALIZZAZIONE DELLE ENTITA', RILEVA COLLISIONI, GESTISCE IL PUNTEGGIO,
- *        TEMPISTICHE E ALTRI ASPETTI GENERALI DEL GIOCO
+ * @brief GESTISCE LA VISUALIZZAZIONE DELLE ENTITA', RILEVA COLLISIONI, GESTISCE IL PUNTEGGIO,TEMPISTICHE E ALTRI ASPETTI GENERALI DEL GIOCO
  * 
  * @param filedes FILE DESCRIPTOR PIPE
  */
@@ -224,11 +124,11 @@ void frogger (int *filedes){
 
         stampaAreaGioco(gameBox);                                   /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
         stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
-        stampaEntita(gameBox, posizioni_entita);
+        stampaEntita(gameBox, posizioni_entita);                    /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
 
-        box(infoWin, 0, 0);
+        box(infoWin, 0, 0);                                         /*DISEGNA I BORDI DELLE FINESTRE*/                    
         box(gameBox, 0, 0);
-        wrefresh(infoWin);
+        wrefresh(infoWin);                                          /*REFRESH DELLE FINESTRE*/
         wrefresh(infoWin);
     }   
 }

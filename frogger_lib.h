@@ -38,11 +38,13 @@
 
 /*--- LOGICA ---*/
 #define NUMERO_ENTITA 7         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
+#define AUTOSTRADA 1
+#define FIUME 0
 #define PRIMA_CORSIA 1
-#define SECONDA_CORSIA 2
-#define TERZA_CORSIA 3
 #define PRIMO_FLUSSO 1
+#define SECONDA_CORSIA 2
 #define SECONDO_FLUSSO 2
+#define TERZA_CORSIA 3
 #define TERZO_FLUSSO 3
 
 
@@ -95,12 +97,8 @@ char vita[LUNGHEZZA_VITA];
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
 void rana(int *filedes);
-void primaCorsia(int *filedes);
-void secondaCorsia(int *filedes);
-void terzaCorsia(int *filedes);
-void primoFlusso(int *filedes);
-void secondoFlusso(int *filedes);
-void terzoFlusso(int *filedes);
+void autoStrada(int *filedes, int corsia);
+void fiume(int *filedes, int flusso);
 void frogger(int *filedes);
 
 
@@ -124,6 +122,7 @@ void animazioneRana(struct posizione *rana);
 
 
 /* --- LOGICA --- */
+int setTimeout(int corsia_flusso, int strada_fiume);
 void initPlayerInfo(struct gameInfo *playerInfo);
 bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto);
 bool isSopraAlbero(struct posizione albero, struct posizione rana);

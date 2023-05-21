@@ -6,16 +6,16 @@ int main(){
     int pid_rana;                   /*PID PROCESSO RANA*/ 
     int pid_primaCorsia;            /*PID PROCESSO PER PRIMA CORSIA*/ 
     int pid_secondaCorsia;          /*PID PROCESSO PER SECONDA CORSIA*/ 
-    int pid_terzaCorsia;          /*PID PROCESSO PER TERZA CORSIA*/
-    int pid_primoFlusso;          /*PID PROCESSO PER PRIMO FLUSSO*/
-    int pid_secondoFlusso;        /*PID PROCESSO PER SECONDO FLUSSO*/
-    int pid_terzoFlusso;          /*PID PROCESSO PER TERZO FLUSSO*/    
+    int pid_terzaCorsia;            /*PID PROCESSO PER TERZA CORSIA*/
+    int pid_primoFlusso;            /*PID PROCESSO PER PRIMO FLUSSO*/
+    int pid_secondoFlusso;          /*PID PROCESSO PER SECONDO FLUSSO*/
+    int pid_terzoFlusso;            /*PID PROCESSO PER TERZO FLUSSO*/    
 
     initscr();                      /*INIZIALIZZAZIONE SCHERMO*/
     noecho();                       /*INIBISCE VISUALIZZAZIONE SU SCHERMO DEI TASTI PREMUTI*/
     srand((int)time(0));            /*INIZIALIZZA GENERATORE NUMERI RANDOM*/
     curs_set(0);                    /*INIBISCE VISUALIZZAZIONE DEL CURSORE*/
-    refresh();
+    refresh();                      /*AGGIORNA LA FINESTRA*/
 
     //ERRORE PIPE
     if(pipe(filedes) == -1){
@@ -48,7 +48,7 @@ int main(){
 
                             //FIGLIO TERZO FLUSSO
                             else if(pid_terzoFlusso == 0)
-                                terzoFlusso(filedes);
+                                fiume(filedes, TERZO_FLUSSO);
 
                             //ERRORE FORK FIGLIO TERZO FLUSSO
                             else if(pid_terzoFlusso < 0 ){
@@ -59,7 +59,7 @@ int main(){
 
                         //FIGLIO SECONDO FLUSSO
                         else if(pid_secondoFlusso == 0)
-                            secondoFlusso(filedes);
+                            fiume(filedes, SECONDO_FLUSSO);
 
                         //ERRORE FORK FIGLIO SECONDO FLUSSO
                         else if(pid_secondoFlusso < 0 ){
@@ -70,7 +70,7 @@ int main(){
 
                     //FIGLIO PRIMO FLUSSO
                     else if(pid_primoFlusso == 0)
-                        primoFlusso(filedes);
+                        fiume(filedes, PRIMO_FLUSSO);
 
                     //ERRORE FORK FIGLIO PRIMO FLUSSO
                     else if(pid_primoFlusso < 0 ){
@@ -81,7 +81,7 @@ int main(){
 
                 //FIGLIO SECONDA CORSIA
                 else if(pid_terzaCorsia == 0)
-                    terzaCorsia(filedes);
+                    autoStrada(filedes, TERZA_CORSIA);
 
                 //ERRORE FORK FIGLIO SECONDA CORSIA
                 else if(pid_terzaCorsia < 0 ){
@@ -92,7 +92,7 @@ int main(){
 
             //FIGLIO SECONDA CORSIA
             else if(pid_secondaCorsia == 0)
-                secondaCorsia(filedes);
+                autoStrada(filedes, SECONDA_CORSIA);
 
             //ERRORE FORK FIGLIO SECONDA CORSIA
             else if(pid_secondaCorsia < 0 ){
@@ -103,7 +103,7 @@ int main(){
 
         //FIGLIO PRIMA CORSIA
         else if(pid_primaCorsia == 0)
-            primaCorsia(filedes);
+            autoStrada(filedes, PRIMA_CORSIA);
 
         //ERRORE FORK FIGLIO PRIMA CORSIA
         else if(pid_primaCorsia < 0 ){

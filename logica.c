@@ -2,12 +2,12 @@
  
 
 /**
- * @brief 
+ * @brief FUNZIONE CHE RILEVA SOVRAPPOSIZIONE TRA L'OGGETTO RANA E ALBERO
  * 
- * @param albero 
- * @param rana 
- * @return true 
- * @return false 
+ * @param albero STRUTTURA DATI CONTENENTE LA POSIZIONE DELL'ALBERO
+ * @param rana STRUTTURA DATI CONTENENTE LA POSIZIONE DELLA RANA
+ * @return TRUE SE RANA SOPRA ALBERO 
+ * @return FALSE SE RANA FUORI DALL'ALBERO 
  */
 bool isSopraAlbero(struct posizione albero, struct posizione rana){
 
@@ -25,15 +25,14 @@ bool isSopraAlbero(struct posizione albero, struct posizione rana){
 
 
 /**
- * @brief 
+ * @brief INIZIALIZZA LA POSIZIONE DEL VEICOLO, ED IL TIPO DI VEICOLO, IN BASE ALLA CORSIA E RESTITUISCE IL VALORE DEL SENSO DI MARCIA
  * 
- * @param veicolo 
- * @return int 
+ * @param veicolo STRUTTURA DATI CONTENENTE COORDINATE DEL VEICOLO
+ * @return int VALORE INTERO CHE DEFINISCE IL SENSO DI MARCIA 
  */
 int initVeicolo(struct posizione *veicolo, int corsia){
 
-  int tipoVeicolo;
-
+  int tipoVeicolo;                                                      
   int sensoMarciaPrimaCorsia = (rand()%2)+1, sensoMarciaSecondaCorsia;
     
   if(sensoMarciaPrimaCorsia==1)
@@ -175,10 +174,10 @@ int initVeicolo(struct posizione *veicolo, int corsia){
 
 
 /**
- * @brief 
+ * @brief INIZIALIZZA LA POSIZIONE DELL'ALBERO, ED IL TIPO DI ALBERO, IN BASE AL FLUSSO E RESTITUISCE IL VALORE DEL SENSO DI MARCIA
  * 
- * @param albero 
- * @return int 
+ * @param albero STRUTTURA DATI CONTENENTE COORDINATE DELL'ALBERO
+ * @return int int VALORE INTERO CHE DEFINISCE IL SENSO DI MARCIA 
  */
 int initFlusso(struct posizione *albero, int flusso){
 
@@ -333,9 +332,9 @@ int initFlusso(struct posizione *albero, int flusso){
 
 
 /**
- * @brief 
+ * @brief INIZIALIZZA LA STRUTTURA DATI CHE CONTIENE LE COORDINATE DELLA RANA CON LE COORDINATE E L'ID
  * 
- * @param rana 
+ * @param rana STRUTTURA DATI DA INIZIALIZZARE
  */
 void initRana(struct posizione *rana){
   strcpy(rana->idOggetto,"ranaFerma");
@@ -354,8 +353,7 @@ void initRana(struct posizione *rana){
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   if(strcmp(valore_letto.idOggetto, "ranaFerma")==0){           /*ENTITA RANA*/
-  strcpy(posizioni_entita[0].idOggetto, "ranaFerma");
-    //posizioni_entita[0].idOggetto="ranaFerma";
+    strcpy(posizioni_entita[0].idOggetto, "ranaFerma");
     posizioni_entita[0].x=valore_letto.x;
     posizioni_entita[0].y=valore_letto.y;
   }
@@ -378,7 +376,9 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
       posizioni_entita[3].y=valore_letto.y;
     }
   }
-  else if(strcmp(valore_letto.idOggetto, "primoAlberoSx")==0 || strcmp(valore_letto.idOggetto, "primoAlberoDx")==0 || strcmp(valore_letto.idOggetto, "secondoAlberoSx")==0 || strcmp(valore_letto.idOggetto, "secondoAlberoDx")==0){   /*ENTITA ALBERO*/
+  else if(strcmp(valore_letto.idOggetto, "primoAlberoSx")==0 || strcmp(valore_letto.idOggetto, "primoAlberoDx")==0 || 
+          strcmp(valore_letto.idOggetto, "secondoAlberoSx")==0 || strcmp(valore_letto.idOggetto, "secondoAlberoDx")==0){   /*ENTITA ALBERO*/
+
     if (valore_letto.y==START_Y_PRIMOFLUSSO){
       strcpy(posizioni_entita[4].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[4].x=valore_letto.x;
@@ -404,7 +404,7 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
  * 
  * @param playerInfo STRUTTURA DATI PER LE INFORMAZIONI DI GIOCO
  */
- void initPlayerInfo(struct gameInfo *playerInfo){
+void initPlayerInfo(struct gameInfo *playerInfo){
   playerInfo->vite=4;
   playerInfo->tempoResiduo=60;
   playerInfo->punteggio=0;
@@ -461,3 +461,60 @@ int rilevaIngressoTana(struct posizione rana){
   return 0;                 /*NESSUN INGRESSO NELLE TANE RILEVATO*/
 }
 
+/**
+ * @brief DEFINISCE IL VALORE DI TIMEOUT PER I PROCESSI CHE STAMPANO VEICOLI O ALBERI
+ * 
+ * @param corsia_flusso INTERO UTILIZZATO PER DISTINGUERE LE CORSIE DELLA STRADA, O I FLUSSI DEL FIUME
+ * @param strada_fiume INTERO UTILIZZATO PER DISTINGUERE L'AUTOSTRADA O IL FIUME
+ * @return VALORE DEL TIMEOUT RELATIVO ALLA FUNZIONE
+ */
+int setTimeout(int corsia_flusso, int strada_fiume){
+
+  switch (strada_fiume)
+  {
+    case AUTOSTRADA:
+      switch (corsia_flusso)
+      {
+        case PRIMA_CORSIA:
+          return 150;
+        break;
+
+        case SECONDA_CORSIA:
+          return 120;
+        break;
+
+        case TERZA_CORSIA:
+          return 110;
+        break;
+
+        default:
+          break;
+      }
+      break;
+
+
+    case FIUME:
+      switch (corsia_flusso)
+      {
+        case PRIMO_FLUSSO:
+          return 160;
+        break;
+
+        case SECONDO_FLUSSO:
+          return 130;
+        break;
+
+        case TERZO_FLUSSO:
+          return 120;
+        break;
+
+        default:
+          break;
+      }
+      break;
+      break;
+    
+    default:
+      break;
+  }
+}
