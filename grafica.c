@@ -174,9 +174,9 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+2, x, riga3);;
   }
   else if ((strcmp(entita.idOggetto, "primoAlberoSx") == 0) || (strcmp(entita.idOggetto, "primoAlberoDx") == 0)){
-    char *riga1=" ,___,__ ", 
-         *riga2="()__>___)", 
-         *riga3=" ~^~  ~^~";
+    char *riga1=" ,____,__ ", 
+         *riga2="()__>____)", 
+         *riga3=" ~^~   ~^~";
 
     mvwprintw(finestra, y, x, riga1);
     mvwprintw(finestra, y+1, x, riga2);

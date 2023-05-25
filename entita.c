@@ -109,7 +109,7 @@ void frogger (int *filedes){
             posizioni_entita[0].x=x_rana_stampare;
             //muoviDestra(&posizioni_entita[0]);
             x_rana_stampare=posizioni_entita[0].x;
-                //x_durante_modifiche=x_rana_iniziale;
+            //x_durante_modifiche=x_rana_iniziale;
         }
         else if(x_rana_iniziale<x_durante_modifiche && x_durante_modifiche!=0){
             posizioni_entita[0].x=x_rana_stampare;

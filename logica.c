@@ -497,15 +497,15 @@ int setTimeout(int corsia_flusso, int strada_fiume){
       switch (corsia_flusso)
       {
         case PRIMO_FLUSSO:
-          return 160;
+          return 150;
         break;
 
         case SECONDO_FLUSSO:
-          return 130;
+          return 175;
         break;
 
         case TERZO_FLUSSO:
-          return 120;
+          return 200;
         break;
 
         default:
