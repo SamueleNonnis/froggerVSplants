@@ -395,6 +395,8 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
       posizioni_entita[6].y=valore_letto.y;
     }
   }
+
+  
 }
 
 

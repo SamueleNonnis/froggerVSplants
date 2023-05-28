@@ -82,11 +82,8 @@ void rana(int *filedes){
 void frogger (int *filedes){
 
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
-    bool trasportato=true;
-    int x_rana_trasportata=0,x_rana_stampare=0;
     struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI DELLA PARTITA*/
-    int spostamento=0, x_rana_iniziale=0, x_durante_modifiche=0;
-    int temp_x_alberi[3]={0,0,0};
+    int x_rana_trasportata=0, y_rana_iniziale=0, y_durante_modifiche=0, temp_x_alberi[3]={0,0,0};
 
     initPlayerInfo(&playerInfo);                                    /*INIZIALIZZAZIONE INFORMAZIONI DELLA PARTITA*/
 
@@ -98,25 +95,25 @@ void frogger (int *filedes){
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
         aggiornaPosizioni(valore_letto, posizioni_entita);          /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
     
-        x_rana_iniziale=posizioni_entita[0].x;
+        y_rana_iniziale=posizioni_entita[0].y;
         
         if(trasportoAlbero(posizioni_entita, temp_x_alberi)){
-            x_durante_modifiche=x_rana_iniziale;
+            y_durante_modifiche=y_rana_iniziale;
             x_rana_trasportata = posizioni_entita[0].x;
         }
-        else if((x_rana_iniziale==x_durante_modifiche && x_durante_modifiche!=0)) {
-            posizioni_entita[0].x=x_rana_trasportata;
-        }
-        else if((x_rana_iniziale>x_durante_modifiche && x_durante_modifiche!=0)) {
-            posizioni_entita[0].x=x_rana_trasportata;
-            x_rana_trasportata+=PASSOX;
-            x_durante_modifiche=x_rana_iniziale;
-        }
-        else if(x_rana_iniziale<x_durante_modifiche && x_durante_modifiche!=0){
-            posizioni_entita[0].x=x_rana_trasportata;
-            x_rana_trasportata-=PASSOX;
-            x_durante_modifiche=x_rana_iniziale;
-        }
+
+        /*else if((y_rana_iniziale!=y_durante_modifiche && y_durante_modifiche!=0)) {
+
+            if(x_rana_trasportata>posizioni_entita[0].x){
+                posizioni_entita[0].x+=(x_rana_trasportata-posizioni_entita[0].x);
+            }
+            else if(x_rana_trasportata<posizioni_entita[0].x){
+                posizioni_entita[0].x-=(posizioni_entita[0].x-x_rana_trasportata);
+            }
+
+            x_rana_trasportata=posizioni_entita[0].x;
+            y_durante_modifiche=y_rana_iniziale;
+        }*/
         temp_x_alberi[0]=posizioni_entita[4].x;
         temp_x_alberi[1]=posizioni_entita[5].x;
         temp_x_alberi[2]=posizioni_entita[6].x;
