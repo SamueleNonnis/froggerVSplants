@@ -83,7 +83,8 @@ void frogger (int *filedes){
 
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
     struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI DELLA PARTITA*/
-    int x_rana_trasportata=0, y_rana_iniziale=0, y_durante_modifiche=0, temp_x_alberi[3]={0,0,0};
+    int x_rana_trasportata=0, x_rana_letto=0, differenza=0, y_durante_modifiche=0, temp_x_alberi[3]={0,0,0};
+    bool trasportata = false;
 
     initPlayerInfo(&playerInfo);                                    /*INIZIALIZZAZIONE INFORMAZIONI DELLA PARTITA*/
 
@@ -95,25 +96,16 @@ void frogger (int *filedes){
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
         aggiornaPosizioni(valore_letto, posizioni_entita);          /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
     
-        y_rana_iniziale=posizioni_entita[0].y;
-        
+
+
+        if(trasportata) {
+            differenza=x_rana_trasportata-posizioni_entita[0].x;
+            posizioni_entita[0].x+=differenza;
+        }
         if(trasportoAlbero(posizioni_entita, temp_x_alberi)){
-            y_durante_modifiche=y_rana_iniziale;
+            trasportata = true;
             x_rana_trasportata = posizioni_entita[0].x;
         }
-
-        /*else if((y_rana_iniziale!=y_durante_modifiche && y_durante_modifiche!=0)) {
-
-            if(x_rana_trasportata>posizioni_entita[0].x){
-                posizioni_entita[0].x+=(x_rana_trasportata-posizioni_entita[0].x);
-            }
-            else if(x_rana_trasportata<posizioni_entita[0].x){
-                posizioni_entita[0].x-=(posizioni_entita[0].x-x_rana_trasportata);
-            }
-
-            x_rana_trasportata=posizioni_entita[0].x;
-            y_durante_modifiche=y_rana_iniziale;
-        }*/
         temp_x_alberi[0]=posizioni_entita[4].x;
         temp_x_alberi[1]=posizioni_entita[5].x;
         temp_x_alberi[2]=posizioni_entita[6].x;
