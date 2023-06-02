@@ -15,8 +15,15 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
   {
     if ((posizioni_entita[4].x < temp_x_alberi[0]) && (posizioni_entita[0].x-PASSOX >= posizioni_entita[4].x + PASSOX))
       muoviSinistra(&posizioni_entita[0]);
-    else if ((posizioni_entita[4].x > temp_x_alberi[0]) && (posizioni_entita[0].x + LUNGHEZZA_RANA + 1 < X_PLAYGROUND - PASSOX))
-      muoviDestra(&posizioni_entita[0]);
+    else if (posizioni_entita[4].x > temp_x_alberi[0]){
+
+      if((strcmp(posizioni_entita[4].idOggetto, "primoAlberoDx")==0) && ((posizioni_entita[0].x+LUNGHEZZA_RANA+1) <= posizioni_entita[4].x+LUNGHEZZA_ALBERO_C-1-PASSOX)){
+        muoviDestra(&posizioni_entita[0]);
+      }
+      else if((strcmp(posizioni_entita[4].idOggetto, "secondoAlberoDx")==0) && ((posizioni_entita[0].x+LUNGHEZZA_RANA+1) <= posizioni_entita[4].x+LUNGHEZZA_ALBERO_L-1-PASSOX)){
+        muoviDestra(&posizioni_entita[0]);
+      }
+    } 
 
     return true;
   }
@@ -120,7 +127,7 @@ int alberiFlusso(struct posizione *albero, int sensoMarcia)
       /*MOVIMENTO DELL'ALBERO A DESTRA*/
       muoviDestra(albero);
       /*INVERSIONE DEL SENSO DI MARCIA SE BORDO RAGGIUNTO*/
-      if (albero->x + LUNGHEZZA_ALBERO_C > X_PLAYGROUND - PASSOX)
+      if (albero->x + LUNGHEZZA_ALBERO_C-1+PASSOX > X_PLAYGROUND+PASSOX)
       {
         strcpy(albero->idOggetto, "primoAlberoSx");
         /*RESTITUISCE IL SENSO DI MARCIA INVERTITO*/
@@ -149,7 +156,7 @@ int alberiFlusso(struct posizione *albero, int sensoMarcia)
     if (sensoMarcia == 1)
     {
       muoviDestra(albero);
-      if (albero->x + LUNGHEZZA_ALBERO_L > X_PLAYGROUND - PASSOX)
+      if (albero->x + LUNGHEZZA_ALBERO_L-1+PASSOX > X_PLAYGROUND+PASSOX)
       {
         strcpy(albero->idOggetto, "secondoAlberoSx");
         return 2;
