@@ -105,7 +105,7 @@ void frogger (int *filedes){
 
         temp_x=posizioni_entita[0].x;  
 
-        if(trasportata && trasportoAlbero(posizioni_entita, temp_x_alberi)==false) {
+        if(trasportata && isSopraAlbero(posizioni_entita[4], posizioni_entita[0])==false) {
             differenza=x_rana_trasportata-posizioni_entita[0].x;
             posizioni_entita[0].x+=differenza;
 

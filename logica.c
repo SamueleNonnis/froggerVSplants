@@ -528,5 +528,5 @@ void debug(WINDOW* finestra,  struct posizione posizioni_entita[NUMERO_ENTITA]){
 
 
     mvwprintw(finestra, 1, 1, "rana - [x: %d - y:%d]", posizioni_entita[0].x, posizioni_entita[0].y);
-    mvwprintw(finestra, 2, 1, "primo flusso - [x: %d - y:%d]", posizioni_entita[4].x, posizioni_entita[0].y);
+    mvwprintw(finestra, 2, 1, "primo flusso-[x: %d - y:%d]", posizioni_entita[4].x, posizioni_entita[4].y);
 }
