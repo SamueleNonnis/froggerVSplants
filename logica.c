@@ -12,11 +12,11 @@
 bool isSopraAlbero(struct posizione albero, struct posizione rana){
 
   if((strcmp(albero.idOggetto, "primoAlberoSx")==0) || (strcmp(albero.idOggetto, "primoAlberoDx")==0)){
-    if(((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= albero.x+LUNGHEZZA_ALBERO_C-1)) && (albero.y==rana.y))
+    if(((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_C)) && (albero.y==rana.y))
       return true;
   }
   else{
-    if(((albero.x<= rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= albero.x+LUNGHEZZA_ALBERO_L-1)) && (albero.y==rana.y))
+    if(((albero.x<= rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_L)) && (albero.y==rana.y))
       return true;
   }
 
@@ -499,7 +499,7 @@ int setTimeout(int corsia_flusso, int strada_fiume){
       switch (corsia_flusso)
       {
         case PRIMO_FLUSSO:
-          return 200;
+          return 350;
         break;
 
         case SECONDO_FLUSSO:
@@ -519,4 +519,14 @@ int setTimeout(int corsia_flusso, int strada_fiume){
     default:
       break;
   }
+}
+
+
+
+
+void debug(WINDOW* finestra,  struct posizione posizioni_entita[NUMERO_ENTITA]){
+
+
+    mvwprintw(finestra, 1, 1, "rana - [x: %d - y:%d]", posizioni_entita[0].x, posizioni_entita[0].y);
+    mvwprintw(finestra, 2, 1, "primo flusso - [x: %d - y:%d]", posizioni_entita[4].x, posizioni_entita[0].y);
 }

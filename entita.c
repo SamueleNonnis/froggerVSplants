@@ -96,10 +96,10 @@ void frogger (int *filedes){
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
         aggiornaPosizioni(valore_letto, posizioni_entita);          /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
     
-        if((posizioni_entita[0].x==temp_x+PASSOX) || (posizioni_entita[0].x== X_PLAYGROUND-LUNGHEZZA_RANA+1 && differenza!=0)){
+        if((posizioni_entita[0].x==temp_x+PASSOX) || (posizioni_entita[0].x==POS_MAX_DESTRA && differenza!=0)){
             destra=true;
         }
-        else if((posizioni_entita[0].x==temp_x-PASSOX) || (posizioni_entita[0].x==1 && differenza!=0)){
+        else if((posizioni_entita[0].x==temp_x-PASSOX) || (posizioni_entita[0].x==POS_MAX_SINISTRA && differenza!=0)){
             sinistra=true;
         }
 
@@ -129,9 +129,9 @@ void frogger (int *filedes){
         
 
         stampaAreaGioco(gameBox);                                   /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
-        stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
+        //stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
+        debug(infoWin, posizioni_entita);
         stampaEntita(gameBox, posizioni_entita);                    /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
-
         box(infoWin, 0, 0);                                         /*DISEGNA I BORDI DELLE FINESTRE*/                    
         box(gameBox, 0, 0);
         wrefresh(infoWin);                                          /*REFRESH DELLE FINESTRE*/

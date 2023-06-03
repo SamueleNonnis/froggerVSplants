@@ -10,19 +10,15 @@
  */
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3])
 {
+  int posizioneSopraAlbero=0;
 
   if (isSopraAlbero(posizioni_entita[4], posizioni_entita[0]))
   {
-    if ((posizioni_entita[4].x < temp_x_alberi[0]) && (posizioni_entita[0].x-PASSOX >= posizioni_entita[4].x + PASSOX))
+    if ((posizioni_entita[4].x == temp_x_alberi[0]-PASSOX))
       muoviSinistra(&posizioni_entita[0]);
-    else if (posizioni_entita[4].x > temp_x_alberi[0]){
-
-      if((strcmp(posizioni_entita[4].idOggetto, "primoAlberoDx")==0) && ((posizioni_entita[0].x+LUNGHEZZA_RANA+1) <= posizioni_entita[4].x+LUNGHEZZA_ALBERO_C-1-PASSOX)){
-        muoviDestra(&posizioni_entita[0]);
-      }
-      else if((strcmp(posizioni_entita[4].idOggetto, "secondoAlberoDx")==0) && ((posizioni_entita[0].x+LUNGHEZZA_RANA+1) <= posizioni_entita[4].x+LUNGHEZZA_ALBERO_L-1-PASSOX)){
-        muoviDestra(&posizioni_entita[0]);
-      }
+    else if (posizioni_entita[4].x == temp_x_alberi[0]+PASSOX){
+      muoviDestra(&posizioni_entita[0]);
+     
     } 
 
     return true;
@@ -127,7 +123,7 @@ int alberiFlusso(struct posizione *albero, int sensoMarcia)
       /*MOVIMENTO DELL'ALBERO A DESTRA*/
       muoviDestra(albero);
       /*INVERSIONE DEL SENSO DI MARCIA SE BORDO RAGGIUNTO*/
-      if (albero->x + LUNGHEZZA_ALBERO_C-1+PASSOX > X_PLAYGROUND+PASSOX)
+      if (albero->x + LUNGHEZZA_ALBERO_C > X_PLAYGROUND-PASSOX)
       {
         strcpy(albero->idOggetto, "primoAlberoSx");
         /*RESTITUISCE IL SENSO DI MARCIA INVERTITO*/
@@ -156,7 +152,7 @@ int alberiFlusso(struct posizione *albero, int sensoMarcia)
     if (sensoMarcia == 1)
     {
       muoviDestra(albero);
-      if (albero->x + LUNGHEZZA_ALBERO_L-1+PASSOX > X_PLAYGROUND+PASSOX)
+      if (albero->x + LUNGHEZZA_ALBERO_L > X_PLAYGROUND-PASSOX)
       {
         strcpy(albero->idOggetto, "secondoAlberoSx");
         return 2;
@@ -277,21 +273,33 @@ void muoviDestra(struct posizione *posizioneOggetto)
 {
 
   // gestisce i bordi delle tane
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 5 && posizioneOggetto->x + PASSOX >= 7))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 5 && posizioneOggetto->x + PASSOX >= 7) || (posizioneOggetto->x ==6 && posizioneOggetto->x + PASSOX >= 8)))
     posizioneOggetto->x -= PASSOX;
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 15 && posizioneOggetto->x + PASSOX >= 17))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 15 && posizioneOggetto->x + PASSOX >= 17) || (posizioneOggetto->x ==16 && posizioneOggetto->x + PASSOX >= 18)))
     posizioneOggetto->x -= PASSOX;
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 25 && posizioneOggetto->x + PASSOX >= 27))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 25 && posizioneOggetto->x + PASSOX >= 27) || (posizioneOggetto->x ==26 && posizioneOggetto->x + PASSOX >= 28)))
     posizioneOggetto->x -= PASSOX;
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 35 && posizioneOggetto->x + PASSOX >= 37))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 35 && posizioneOggetto->x + PASSOX >= 37) || (posizioneOggetto->x ==36 && posizioneOggetto->x + PASSOX >= 38)))
     posizioneOggetto->x -= PASSOX;
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 45 && posizioneOggetto->x + PASSOX >= 47))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 45 && posizioneOggetto->x + PASSOX >= 47) || (posizioneOggetto->x ==46 && posizioneOggetto->x + PASSOX >= 48)))
     posizioneOggetto->x -= PASSOX;
 
-  // verifica se l'oggetto si trova al di fuori del bordo DESTRO della finestra
-  if (posizioneOggetto->x + LUNGHEZZA_RANA + PASSOX > X_PLAYGROUND)
-    posizioneOggetto->x = X_PLAYGROUND - LUNGHEZZA_RANA + 1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
-  // previene eventuali overflow del bordo DESTRO
+  // verifica se l'oggetto si trova al di fuori del bordo DESTRO della finestra PER LA RANA
+  if (strcmp(posizioneOggetto->idOggetto, "ranaFerma")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoDx")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoSx")==0){
+    if (posizioneOggetto->x + LUNGHEZZA_RANA + PASSOX > X_PLAYGROUND-PASSOX)
+      posizioneOggetto->x = X_PLAYGROUND - LUNGHEZZA_RANA; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+  }
+  // verifica se l'oggetto si trova al di fuori del bordo DESTRO della finestra PER GLI ALTRI OGGETTI
+  else if (posizioneOggetto->x + LUNGHEZZA_RANA + PASSOX > X_PLAYGROUND)
+    posizioneOggetto->x = X_PLAYGROUND - LUNGHEZZA_RANA; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+
+
+  // previene eventuali overflow del bordo DESTRO PER LA RANA
+  if (strcmp(posizioneOggetto->idOggetto, "ranaFerma")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoDx")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoSx")==0){
+    if (posizioneOggetto->x < X_PLAYGROUND - PASSOX && posizioneOggetto->x + PASSOX != X_PLAYGROUND - PASSOX)
+      posizioneOggetto->x += PASSOX; // sposta l'oggetto verso destra (incrementa coordinata x)
+  }
+  // previene eventuali overflow del bordo DESTRO PER GLI ALTRI OGGETTI
   else if (posizioneOggetto->x < MAXX - 1 && posizioneOggetto->x + 1 != MAXX - 1)
     posizioneOggetto->x += PASSOX; // sposta l'oggetto verso destra (incrementa coordinata x)
 }
@@ -307,22 +315,28 @@ void muoviDestra(struct posizione *posizioneOggetto)
 void muoviSinistra(struct posizione *posizioneOggetto)
 {
   // gestisce i bordi delle tane
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 5 && posizioneOggetto->x - PASSOX < 4))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 5 && posizioneOggetto->x - PASSOX < 4) || (posizioneOggetto->x == 6 && posizioneOggetto->x - PASSOX < 5)))
     posizioneOggetto->x += PASSOX;
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 15 && posizioneOggetto->x - PASSOX < 14))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 15 && posizioneOggetto->x - PASSOX < 14) || (posizioneOggetto->x == 16 && posizioneOggetto->x - PASSOX < 15)))
     posizioneOggetto->x += PASSOX;
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 25 && posizioneOggetto->x - PASSOX < 24))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 25 && posizioneOggetto->x - PASSOX < 24) || (posizioneOggetto->x == 26 && posizioneOggetto->x - PASSOX < 25)))
     posizioneOggetto->x += PASSOX;
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 35 && posizioneOggetto->x - PASSOX < 34))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 35 && posizioneOggetto->x - PASSOX < 34) || (posizioneOggetto->x == 36 && posizioneOggetto->x - PASSOX < 35)))
     posizioneOggetto->x += PASSOX;
-  if (posizioneOggetto->y == 2 && (posizioneOggetto->x == 45 && posizioneOggetto->x - PASSOX < 44))
+  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 45 && posizioneOggetto->x - PASSOX < 44) || (posizioneOggetto->x == 46 && posizioneOggetto->x - PASSOX < 45)))
     posizioneOggetto->x += PASSOX;
 
   // verifica se l'oggetto si trova al di fuori del bordo SINISTRO della finestra
-  if (posizioneOggetto->x < 0)
-    posizioneOggetto->x = 1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+  if (posizioneOggetto->x < 2)
+    posizioneOggetto->x = 2; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
 
-  // previene eventuali overflow del bordo SINISTRO
+  // previene eventuali overflow del bordo SINISTRO PER LA RANA
+  else if (strcmp(posizioneOggetto->idOggetto, "ranaFerma")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoDx")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoSx")==0){
+    if (posizioneOggetto->idOggetto,(posizioneOggetto->x > 1 && posizioneOggetto->x - 2 != 0))
+      posizioneOggetto->x -= PASSOX; // sposta l'oggetto verso sinistra (decrementa coordinata x)
+  }
+
+  // previene eventuali overflow del bordo SINISTRO PER GLI ALTRI OGGETTI
   else if (posizioneOggetto->x > 0 && posizioneOggetto->x - 1 != 0)
     posizioneOggetto->x -= PASSOX; // sposta l'oggetto verso sinistra (decrementa coordinata x)
 }

@@ -46,6 +46,8 @@
 #define SECONDO_FLUSSO 2
 #define TERZA_CORSIA 3
 #define TERZO_FLUSSO 3
+#define POS_MAX_DESTRA 48
+#define POS_MAX_SINISTRA 2
 
 
 /*--- POSIZIONE ENTITA' ---*/
@@ -56,7 +58,7 @@
 #define QUARTA_TANA_X 35        /*COORDINATE QUARTA TANA*/
 #define QUINTA_TANA_X 45        /*COORDINATE QUINTA TANA*/
 
-#define START_X_RANA 27         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
+#define START_X_RANA 26         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
 #define START_Y_RANA 26         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
 
 #define START_X_CORSIE 0        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA AUTOMOBILE*/
@@ -132,3 +134,4 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
 void initRana(struct posizione *rana);
 int initVeicolo(struct posizione *veicolo, int corsia);
 int initFlusso(struct posizione *albero, int flusso);
+void debug(WINDOW* finestra, struct posizione posizioni_entita[NUMERO_ENTITA]);
