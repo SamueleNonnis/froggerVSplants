@@ -82,11 +82,11 @@ void rana(int *filedes){
 void frogger (int *filedes){
 
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
-    struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI DELLA PARTITA*/
-    int x_rana_trasportata=0, x_rana_letto=0, differenza=0, y_durante_modifiche=0, temp_x_alberi[3]={0,0,0}, temp_x=START_X_RANA;
-    bool trasportata = false, destra=false, sinistra=false;
+    struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
+    struct ranaInfo ranaInfo;                                       /*STRUTTURA DATI PER INFORMAZIONI SULLO SPOSTAMENTO DELLA RANA*/
     
     initPlayerInfo(&playerInfo);                                    /*INIZIALIZZAZIONE INFORMAZIONI DELLA PARTITA*/
+    initRanaInfo(&ranaInfo);                                        /*INIZIALIZZAZIONE INFORMAZIONI SUL MOVIMENTO DELLA RANA*/
 
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
@@ -95,43 +95,14 @@ void frogger (int *filedes){
         close(filedes[1]);                                          /*CHIUSURA DESCRITTORE DI SCRITTURA*/
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
         aggiornaPosizioni(valore_letto, posizioni_entita);          /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
-    
-        if((posizioni_entita[0].x==temp_x+PASSOX) || (posizioni_entita[0].x==POS_MAX_DESTRA && differenza!=0)){
-            destra=true;
-        }
-        else if((posizioni_entita[0].x==temp_x-PASSOX) || (posizioni_entita[0].x==POS_MAX_SINISTRA && differenza!=0)){
-            sinistra=true;
-        }
 
-        temp_x=posizioni_entita[0].x;  
-
-        if(trasportata && isSopraAlbero(posizioni_entita[4], posizioni_entita[0])==false) {
-            differenza=x_rana_trasportata-posizioni_entita[0].x;
-            posizioni_entita[0].x+=differenza;
-
-            if(destra){
-                muoviDestra(&posizioni_entita[0]);
-                destra=false;
-            }
-            else if(sinistra){
-                muoviSinistra(&posizioni_entita[0]);
-                sinistra=false;
-            }
-            x_rana_trasportata = posizioni_entita[0].x;
-        }
-        if(trasportoAlbero(posizioni_entita, temp_x_alberi)){
-            trasportata = true;
-            x_rana_trasportata = posizioni_entita[0].x;
-        }
-        temp_x_alberi[0]=posizioni_entita[4].x;
-        temp_x_alberi[1]=posizioni_entita[5].x;
-        temp_x_alberi[2]=posizioni_entita[6].x;
-        
+        movimentoRana(posizioni_entita, &ranaInfo);        
 
         stampaAreaGioco(gameBox);                                   /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
         //stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
         debug(infoWin, posizioni_entita);
         stampaEntita(gameBox, posizioni_entita);                    /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
+        
         box(infoWin, 0, 0);                                         /*DISEGNA I BORDI DELLE FINESTRE*/                    
         box(gameBox, 0, 0);
         wrefresh(infoWin);                                          /*REFRESH DELLE FINESTRE*/

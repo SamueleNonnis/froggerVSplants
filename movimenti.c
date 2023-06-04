@@ -8,15 +8,13 @@
  * @return TRUE SE LA RANA VIENE TRASPORTATA
  * @return FALSE SE LA RANA NON VIENE TRASPORTATA
  */
-bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3])
+bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[4])
 {
-  int posizioneSopraAlbero=0;
-
   if (isSopraAlbero(posizioni_entita[4], posizioni_entita[0]))
   {
-    if ((posizioni_entita[4].x == temp_x_alberi[0]-PASSOX))
+    if ((posizioni_entita[4].x == temp_x_alberi[1]-PASSOX) && (posizioni_entita[0].x == temp_x_alberi[0]))
       muoviSinistra(&posizioni_entita[0]);
-    else if ((posizioni_entita[4].x == temp_x_alberi[0]+PASSOX)){
+    else if ((posizioni_entita[4].x == temp_x_alberi[1]+PASSOX) && (posizioni_entita[0].x == temp_x_alberi[0])){
       muoviDestra(&posizioni_entita[0]);
     } 
 
@@ -24,9 +22,9 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
   }
   else if (isSopraAlbero(posizioni_entita[5], posizioni_entita[0]))
   {
-    if ((posizioni_entita[5].x == temp_x_alberi[1]-PASSOX))
+    if ((posizioni_entita[5].x == temp_x_alberi[2]-PASSOX) && (posizioni_entita[0].x == temp_x_alberi[0]))
       muoviSinistra(&posizioni_entita[0]);
-    else if ((posizioni_entita[5].x == temp_x_alberi[1]+PASSOX)){
+    else if ((posizioni_entita[5].x == temp_x_alberi[2]+PASSOX) &&  (posizioni_entita[0].x == temp_x_alberi[0])){
       muoviDestra(&posizioni_entita[0]);
     } 
 
@@ -34,9 +32,9 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
   }
   else if (isSopraAlbero(posizioni_entita[6], posizioni_entita[0]))
   {
-    if ((posizioni_entita[6].x == temp_x_alberi[2]-PASSOX))
+    if ((posizioni_entita[6].x == temp_x_alberi[3]-PASSOX) &&  (posizioni_entita[0].x == temp_x_alberi[0]))
       muoviSinistra(&posizioni_entita[0]);
-    else if ((posizioni_entita[6].x == temp_x_alberi[2]+PASSOX)){
+    else if ((posizioni_entita[6].x == temp_x_alberi[3]+PASSOX) &&  (posizioni_entita[0].x == temp_x_alberi[0])){
       muoviDestra(&posizioni_entita[0]);
     } 
 

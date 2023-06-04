@@ -1,6 +1,51 @@
 #include "frogger_lib.h"
  
 
+
+/**
+ * @brief 
+ * 
+ * @param posizioni_entita 
+ * @param ranaInfo 
+ */
+void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo){
+  if((posizioni_entita[0].x==ranaInfo->temp_x+PASSOX) || (posizioni_entita[0].x==POS_MAX_DESTRA && ranaInfo->differenza_trasporto!=0))
+    ranaInfo->passo_destra=true;
+        
+  else if((posizioni_entita[0].x==ranaInfo->temp_x-PASSOX) || (posizioni_entita[0].x==POS_MAX_SINISTRA && ranaInfo->differenza_trasporto!=0))
+    ranaInfo->passo_sinistra=true;
+        
+  ranaInfo->temp_x=posizioni_entita[0].x;  
+
+  if(ranaInfo->trasportata && trasportoAlbero(posizioni_entita, ranaInfo->temp_x_alberi)==false ) {
+    ranaInfo->differenza_trasporto=ranaInfo->x_rana_trasportata-posizioni_entita[0].x;
+    posizioni_entita[0].x+=ranaInfo->differenza_trasporto;
+
+    if(ranaInfo->passo_destra){
+      muoviDestra(&posizioni_entita[0]);
+      ranaInfo->passo_destra=false;
+    }
+    else if(ranaInfo->passo_sinistra){
+      muoviSinistra(&posizioni_entita[0]);
+      ranaInfo->passo_sinistra=false;
+    }
+    
+    ranaInfo->x_rana_trasportata = posizioni_entita[0].x;
+  }
+  
+  if(trasportoAlbero(posizioni_entita, ranaInfo->temp_x_alberi)){
+    ranaInfo->trasportata = true;
+    ranaInfo->x_rana_trasportata = posizioni_entita[0].x;
+  }
+  
+  ranaInfo->temp_x_alberi[0]=ranaInfo->x_rana_trasportata;
+  ranaInfo->temp_x_alberi[1]=posizioni_entita[4].x;
+  ranaInfo->temp_x_alberi[2]=posizioni_entita[5].x;
+  ranaInfo->temp_x_alberi[3]=posizioni_entita[6].x;
+}
+
+
+
 /**
  * @brief FUNZIONE CHE RILEVA SOVRAPPOSIZIONE TRA L'OGGETTO RANA E ALBERO
  * 
@@ -12,11 +57,11 @@
 bool isSopraAlbero(struct posizione albero, struct posizione rana){
 
   if((strcmp(albero.idOggetto, "primoAlberoSx")==0) || (strcmp(albero.idOggetto, "primoAlberoDx")==0)){
-    if(((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_C)) && (albero.y==rana.y))
+    if(((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= albero.x+LUNGHEZZA_ALBERO_C-1)) && (albero.y==rana.y))
       return true;
   }
   else{
-    if(((albero.x<= rana.x) && (rana.x+LUNGHEZZA_RANA <= albero.x+LUNGHEZZA_ALBERO_L)) && (albero.y==rana.y))
+    if(((albero.x<= rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= albero.x+LUNGHEZZA_ALBERO_L-1)) && (albero.y==rana.y))
       return true;
   }
 
@@ -416,6 +461,31 @@ void initPlayerInfo(struct gameInfo *playerInfo){
 }
 
 
+
+/**
+ * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI SPOSTAMENTO
+ *        E TRASPORTO DELLA RANA
+ * 
+ * @param ranaInfo STRUTTURA DATI PER LE INFORMAZIONI DELLA RANA
+ */
+void initRanaInfo(struct ranaInfo *ranaInfo){
+
+  ranaInfo->x_rana_trasportata=0;
+  ranaInfo->differenza_trasporto=0;
+  ranaInfo->temp_x=0;
+
+  ranaInfo->temp_x_alberi[0]=0;
+  ranaInfo->temp_x_alberi[1]=0;
+  ranaInfo->temp_x_alberi[2]=0;
+  ranaInfo->temp_x_alberi[3]=0;
+
+  ranaInfo->passo_destra=false;
+  ranaInfo->passo_sinistra=false;
+  ranaInfo->trasportata=false;
+}
+
+
+
 /*FUNZIONE CHE RESTITUISCE UN VALORE BOOLEANO PARI A:
 * TRUE = I DUE OGGETTI SI TROVANO NELLO STESSO PUNTO DELLO SCHERMO;
 * FALSE = I DUE OGGETTI SI TROVANO IN POSIZIONI DIFFERENTI;*/
@@ -499,15 +569,15 @@ int setTimeout(int corsia_flusso, int strada_fiume){
       switch (corsia_flusso)
       {
         case PRIMO_FLUSSO:
-          return 350;
+          return 150;
         break;
 
         case SECONDO_FLUSSO:
-          return 175;
+          return 200;
         break;
 
         case TERZO_FLUSSO:
-          return 200;
+          return 300;
         break;
 
         default:
@@ -528,5 +598,7 @@ void debug(WINDOW* finestra,  struct posizione posizioni_entita[NUMERO_ENTITA]){
 
 
     mvwprintw(finestra, 1, 1, "rana - [x: %d - y:%d]", posizioni_entita[0].x, posizioni_entita[0].y);
-    mvwprintw(finestra, 2, 1, "primo flusso-[x: %d - y:%d]", posizioni_entita[4].x, posizioni_entita[4].y);
+    //mvwprintw(finestra, 1, 1, "primo flusso-[x: %d - y:%d]", posizioni_entita[4].x, posizioni_entita[4].y);
+        mvwprintw(finestra, 2, 1, "sec flusso-[x: %d - y:%d]", posizioni_entita[5].x, posizioni_entita[5].y);
+            mvwprintw(finestra, 3, 1, "ter flusso-[x: %d - y:%d]", posizioni_entita[6].x, posizioni_entita[6].y);
 }

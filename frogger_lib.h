@@ -92,6 +92,19 @@ struct gameInfo {
 };
 
 
+/*UTILIZZATA PER RACCHIUDERE INFORMAZIONI SUL MOVIMENTO ED IL TRASPORTO DELLA RANA*/
+struct ranaInfo {
+    int x_rana_trasportata;
+    int differenza_trasporto;
+    int temp_x_alberi[4];
+    int temp_x;
+
+    bool trasportata;
+    bool passo_destra;
+    bool passo_sinistra;
+};
+
+
 /*--- SPRITE ---*/
 char playGround[Y_PLAYGROUND][X_PLAYGROUND];
 char vita[LUNGHEZZA_VITA];
@@ -125,13 +138,15 @@ void animazioneRana(struct posizione *rana);
 
 
 /* --- LOGICA --- */
-int setTimeout(int corsia_flusso, int strada_fiume);
+void initRana(struct posizione *rana);
+void initRanaInfo(struct ranaInfo *ranaInfo);
 void initPlayerInfo(struct gameInfo *playerInfo);
+int initVeicolo(struct posizione *veicolo, int corsia);
+int initFlusso(struct posizione *albero, int flusso);
 bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto);
 bool isSopraAlbero(struct posizione albero, struct posizione rana);
 int rilevaIngressoTana(struct posizione rana);
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]);
-void initRana(struct posizione *rana);
-int initVeicolo(struct posizione *veicolo, int corsia);
-int initFlusso(struct posizione *albero, int flusso);
+void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo);
+int setTimeout(int corsia_flusso, int strada_fiume);
 void debug(WINDOW* finestra, struct posizione posizioni_entita[NUMERO_ENTITA]);
