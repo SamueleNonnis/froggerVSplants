@@ -127,6 +127,7 @@ void spostaOggetto(struct posizione *posizioneOggetto);
 void veicoliCorsia(struct posizione *veicolo, int sensoMarcia);
 int alberiFlusso(struct posizione *valbero, int sensoMarcia);
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]);
+void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo);
 
 
 /* --- GRAFICA ---*/
@@ -148,6 +149,5 @@ bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posi
 bool isSopraAlbero(struct posizione albero, struct posizione rana);
 int rilevaIngressoTana(struct posizione rana);
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA], WINDOW* finestra);
-void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo);
 int setTimeout(int corsia_flusso, int strada_fiume);
 void debug(WINDOW* finestra, struct ranaInfo ranaInfo);
