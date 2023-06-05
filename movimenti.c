@@ -17,11 +17,9 @@ void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct rana
         
     else if((posizioni_entita[0].x==ranaInfo->temp_x-PASSOX) || (posizioni_entita[0].x==POS_MAX_SINISTRA && ranaInfo->differenza_trasporto!=0))
       ranaInfo->passo_sinistra=true;
-  }
         
-  ranaInfo->temp_x=posizioni_entita[0].x;  
+    ranaInfo->temp_x=posizioni_entita[0].x;  
 
-  if(ranaInfo->trasportata && trasportoAlbero(posizioni_entita, ranaInfo->temp_x_alberi)==false) {
     ranaInfo->differenza_trasporto=ranaInfo->x_rana_trasportata-posizioni_entita[0].x;
     posizioni_entita[0].x+=ranaInfo->differenza_trasporto;
 
@@ -36,10 +34,10 @@ void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct rana
     
     ranaInfo->x_rana_trasportata = posizioni_entita[0].x;
   }
-  
-  if(trasportoAlbero(posizioni_entita, ranaInfo->temp_x_alberi)){
+  else if(trasportoAlbero(posizioni_entita, ranaInfo->temp_x_alberi)){
     ranaInfo->trasportata = true;
     ranaInfo->x_rana_trasportata = posizioni_entita[0].x;
+        
   }
   
   ranaInfo->temp_x_alberi[0]=ranaInfo->x_rana_trasportata;

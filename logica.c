@@ -565,15 +565,15 @@ int setTimeout(int corsia_flusso, int strada_fiume){
 
 void debug(WINDOW* finestra,  struct ranaInfo ranaInfo){
   wrefresh(finestra);
-  mvwprintw(finestra, 1, 1, "alb[1]-[%d]", ranaInfo.temp_x_alberi[1]);
-  mvwprintw(finestra, 2, 1, "alb[2]-[%d]", ranaInfo.temp_x_alberi[2]);
-  mvwprintw(finestra, 3, 1, "alb[3]-[%d]", ranaInfo.temp_x_alberi[3]);
+  mvwprintw(finestra, 1, 1, "alb1-[%d]", ranaInfo.temp_x_alberi[1]);
+  mvwprintw(finestra, 2, 1, "alb2-[%d]", ranaInfo.temp_x_alberi[2]);
+  mvwprintw(finestra, 3, 1, "alb3-[%d]", ranaInfo.temp_x_alberi[3]);
 
-  mvwprintw(finestra, 1, 14, "rana t tem-[%d ]", ranaInfo.temp_x_alberi[0]);
-  mvwprintw(finestra, 2, 14, "x rana trasp-[%d ]", ranaInfo.x_rana_trasportata);
-  mvwprintw(finestra, 3, 14, "diff trasp-[%d ]", ranaInfo.differenza_trasporto);
+  mvwprintw(finestra, 1, 11, "ran-tem-x-[%d ]", ranaInfo.temp_x_alberi[0]);
+  mvwprintw(finestra, 2, 11, "ran-tra-x-[%d ]", ranaInfo.x_rana_trasportata);
+  mvwprintw(finestra, 3, 11, "dif-tra-[%d ]", ranaInfo.differenza_trasporto);
 
-  mvwprintw(finestra, 1, 35, "traspo-[%d ]", ranaInfo.trasportata);
-  mvwprintw(finestra, 2, 35, "dx-[%d ]", ranaInfo.passo_destra);
-  mvwprintw(finestra, 3, 35, "sx-[%d ]", ranaInfo.passo_sinistra);
+  mvwprintw(finestra, 1,26, "tr-[%d ]", ranaInfo.trasportata);
+  mvwprintw(finestra, 2,26, "dx-[%d ]", ranaInfo.passo_destra);
+  mvwprintw(finestra, 3, 26, "sx-[%d ]", ranaInfo.passo_sinistra);
 }
