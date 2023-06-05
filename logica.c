@@ -9,15 +9,20 @@
  * @param ranaInfo 
  */
 void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo){
-  if((posizioni_entita[0].x==ranaInfo->temp_x+PASSOX) || (posizioni_entita[0].x==POS_MAX_DESTRA && ranaInfo->differenza_trasporto!=0))
-    ranaInfo->passo_destra=true;
+
+
+  if(ranaInfo->trasportata && trasportoAlbero(posizioni_entita, ranaInfo->temp_x_alberi)==false ){
+
+    if((posizioni_entita[0].x==ranaInfo->temp_x+PASSOX) || (posizioni_entita[0].x==POS_MAX_DESTRA && ranaInfo->differenza_trasporto!=0))
+      ranaInfo->passo_destra=true;
         
-  else if((posizioni_entita[0].x==ranaInfo->temp_x-PASSOX) || (posizioni_entita[0].x==POS_MAX_SINISTRA && ranaInfo->differenza_trasporto!=0))
-    ranaInfo->passo_sinistra=true;
+    else if((posizioni_entita[0].x==ranaInfo->temp_x-PASSOX) || (posizioni_entita[0].x==POS_MAX_SINISTRA && ranaInfo->differenza_trasporto!=0))
+      ranaInfo->passo_sinistra=true;
+  }
         
   ranaInfo->temp_x=posizioni_entita[0].x;  
 
-  if(ranaInfo->trasportata && trasportoAlbero(posizioni_entita, ranaInfo->temp_x_alberi)==false ) {
+  if(ranaInfo->trasportata && trasportoAlbero(posizioni_entita, ranaInfo->temp_x_alberi)==false) {
     ranaInfo->differenza_trasporto=ranaInfo->x_rana_trasportata-posizioni_entita[0].x;
     posizioni_entita[0].x+=ranaInfo->differenza_trasporto;
 
@@ -395,7 +400,7 @@ void initRana(struct posizione *rana){
  * @param valore_letto DATI APPENA LETTI DALLA PIPE
  * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
  */
-void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]){
+void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA],WINDOW* finestra){
 
   if(strcmp(valore_letto.idOggetto, "ranaFerma")==0){           /*ENTITA RANA*/
     strcpy(posizioni_entita[0].idOggetto, "ranaFerma");
@@ -425,6 +430,7 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
           strcmp(valore_letto.idOggetto, "secondoAlberoSx")==0 || strcmp(valore_letto.idOggetto, "secondoAlberoDx")==0){   /*ENTITA ALBERO*/
 
     if (valore_letto.y==START_Y_PRIMOFLUSSO){
+      
       strcpy(posizioni_entita[4].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[4].x=valore_letto.x;
       posizioni_entita[4].y=valore_letto.y;
@@ -474,16 +480,28 @@ void initRanaInfo(struct ranaInfo *ranaInfo){
   ranaInfo->differenza_trasporto=0;
   ranaInfo->temp_x=0;
 
-  ranaInfo->temp_x_alberi[0]=0;
-  ranaInfo->temp_x_alberi[1]=0;
-  ranaInfo->temp_x_alberi[2]=0;
-  ranaInfo->temp_x_alberi[3]=0;
-
+  memset(ranaInfo->temp_x_alberi, 0, sizeof(ranaInfo->temp_x_alberi));
+  ranaInfo->temp_x_alberi[0]=START_X_RANA;
+  
   ranaInfo->passo_destra=false;
   ranaInfo->passo_sinistra=false;
   ranaInfo->trasportata=false;
 }
 
+
+
+/**
+ * @brief 
+ * 
+ * @param ranaInfo 
+ */
+void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
+
+  memset(posizioni_entita, 0, sizeof(struct posizione)*NUMERO_ENTITA);
+
+  posizioni_entita[0].x=START_X_RANA;
+  posizioni_entita[0].y=START_Y_RANA;
+}
 
 
 /*FUNZIONE CHE RESTITUISCE UN VALORE BOOLEANO PARI A:
@@ -569,15 +587,15 @@ int setTimeout(int corsia_flusso, int strada_fiume){
       switch (corsia_flusso)
       {
         case PRIMO_FLUSSO:
-          return 150;
-        break;
-
-        case SECONDO_FLUSSO:
           return 200;
         break;
 
-        case TERZO_FLUSSO:
+        case SECONDO_FLUSSO:
           return 300;
+        break;
+
+        case TERZO_FLUSSO:
+          return 400;
         break;
 
         default:
@@ -594,11 +612,17 @@ int setTimeout(int corsia_flusso, int strada_fiume){
 
 
 
-void debug(WINDOW* finestra,  struct posizione posizioni_entita[NUMERO_ENTITA]){
+void debug(WINDOW* finestra,  struct ranaInfo ranaInfo){
+  wrefresh(finestra);
+  mvwprintw(finestra, 1, 1, "alb[1]-[%d]", ranaInfo.temp_x_alberi[1]);
+  mvwprintw(finestra, 2, 1, "alb[2]-[%d]", ranaInfo.temp_x_alberi[2]);
+  mvwprintw(finestra, 3, 1, "alb[3]-[%d]", ranaInfo.temp_x_alberi[3]);
 
+  mvwprintw(finestra, 1, 14, "rana t tem-[%d ]", ranaInfo.temp_x_alberi[0]);
+  mvwprintw(finestra, 2, 14, "x rana trasp-[%d ]", ranaInfo.x_rana_trasportata);
+  mvwprintw(finestra, 3, 14, "diff trasp-[%d ]", ranaInfo.differenza_trasporto);
 
-    mvwprintw(finestra, 1, 1, "rana - [x: %d - y:%d]", posizioni_entita[0].x, posizioni_entita[0].y);
-    //mvwprintw(finestra, 1, 1, "primo flusso-[x: %d - y:%d]", posizioni_entita[4].x, posizioni_entita[4].y);
-        mvwprintw(finestra, 2, 1, "sec flusso-[x: %d - y:%d]", posizioni_entita[5].x, posizioni_entita[5].y);
-            mvwprintw(finestra, 3, 1, "ter flusso-[x: %d - y:%d]", posizioni_entita[6].x, posizioni_entita[6].y);
+  mvwprintw(finestra, 1, 35, "traspo-[%d ]", ranaInfo.trasportata);
+  mvwprintw(finestra, 2, 35, "dx-[%d ]", ranaInfo.passo_destra);
+  mvwprintw(finestra, 3, 35, "sx-[%d ]", ranaInfo.passo_sinistra);
 }

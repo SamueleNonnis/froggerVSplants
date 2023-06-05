@@ -44,7 +44,7 @@ void fiume(int *filedes, int flusso){
 
     while(1) {
         sensoMarcia=alberiFlusso(&pos_albero, sensoMarcia);         /*MOVIMENTO DEL TRONCO E INVERSIONE DEL SENSO DI MARCIA (RIMBALZO)*/
-
+        
         close(filedes[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
         write(filedes[1],&pos_albero,sizeof(pos_albero));           /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
         napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
@@ -67,7 +67,7 @@ void rana(int *filedes){
         
     while(1) {
 	    spostaOggetto(&pos_rana);                                   /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
-
+        
         close(filedes[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
         write(filedes[1],&pos_rana,sizeof(pos_rana));               /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
     }
@@ -85,22 +85,23 @@ void frogger (int *filedes){
     struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
     struct ranaInfo ranaInfo;                                       /*STRUTTURA DATI PER INFORMAZIONI SULLO SPOSTAMENTO DELLA RANA*/
     
+    initPosizioniEntita(posizioni_entita);                          /*INIZIALIZZAZIONE STRUTTURA PER LE POSIZIONI DELLE ENTITA*/
     initPlayerInfo(&playerInfo);                                    /*INIZIALIZZAZIONE INFORMAZIONI DELLA PARTITA*/
     initRanaInfo(&ranaInfo);                                        /*INIZIALIZZAZIONE INFORMAZIONI SUL MOVIMENTO DELLA RANA*/
 
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
-    
+
     while(1) { 
         close(filedes[1]);                                          /*CHIUSURA DESCRITTORE DI SCRITTURA*/
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
-        aggiornaPosizioni(valore_letto, posizioni_entita);          /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
-
+        aggiornaPosizioni(valore_letto, posizioni_entita, infoWin); /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
+        
         movimentoRana(posizioni_entita, &ranaInfo);        
 
         stampaAreaGioco(gameBox);                                   /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
         //stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
-        debug(infoWin, posizioni_entita);
+        debug(infoWin, ranaInfo);
         stampaEntita(gameBox, posizioni_entita);                    /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
         
         box(infoWin, 0, 0);                                         /*DISEGNA I BORDI DELLE FINESTRE*/                    
