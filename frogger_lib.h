@@ -127,7 +127,7 @@ void spostaOggetto(struct posizione *posizioneOggetto);
 void veicoliCorsia(struct posizione *veicolo, int sensoMarcia);
 int alberiFlusso(struct posizione *valbero, int sensoMarcia);
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]);
-void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo);
+void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo, WINDOW* finestra);
 
 
 /* --- GRAFICA ---*/

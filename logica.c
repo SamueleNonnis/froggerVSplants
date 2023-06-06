@@ -2,6 +2,10 @@
 
 
 
+
+
+
+
 /**
  * @brief FUNZIONE CHE RILEVA SOVRAPPOSIZIONE TRA L'OGGETTO RANA E ALBERO
  * 
@@ -565,15 +569,14 @@ int setTimeout(int corsia_flusso, int strada_fiume){
 
 void debug(WINDOW* finestra,  struct ranaInfo ranaInfo){
   wrefresh(finestra);
-  mvwprintw(finestra, 1, 1, "alb1-[%d]", ranaInfo.temp_x_alberi[1]);
-  mvwprintw(finestra, 2, 1, "alb2-[%d]", ranaInfo.temp_x_alberi[2]);
-  mvwprintw(finestra, 3, 1, "alb3-[%d]", ranaInfo.temp_x_alberi[3]);
+  
+  mvwprintw(finestra, 1, 1, "ran-tem-x-[%d]", ranaInfo.temp_x_alberi[0]);
+  mvwprintw(finestra, 2, 1, "ran-tra-x-[%d ]", ranaInfo.x_rana_trasportata);
+  mvwprintw(finestra, 3, 1, "dif-tra-[%d ]", ranaInfo.differenza_trasporto);
 
-  mvwprintw(finestra, 1, 11, "ran-tem-x-[%d ]", ranaInfo.temp_x_alberi[0]);
-  mvwprintw(finestra, 2, 11, "ran-tra-x-[%d ]", ranaInfo.x_rana_trasportata);
-  mvwprintw(finestra, 3, 11, "dif-tra-[%d ]", ranaInfo.differenza_trasporto);
+  mvwprintw(finestra, 1, 16, "tr-[%d ]", ranaInfo.trasportata);
+  mvwprintw(finestra, 2, 16, "dx-[%d ]", ranaInfo.passo_destra);
+  mvwprintw(finestra, 3, 16, "sx-[%d ]", ranaInfo.passo_sinistra);
 
-  mvwprintw(finestra, 1,26, "tr-[%d ]", ranaInfo.trasportata);
-  mvwprintw(finestra, 2,26, "dx-[%d ]", ranaInfo.passo_destra);
-  mvwprintw(finestra, 3, 26, "sx-[%d ]", ranaInfo.passo_sinistra);
+  mvwprintw(finestra, 1, 24, "temp_x-[%d ]", ranaInfo.temp_x);
 }

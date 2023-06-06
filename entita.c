@@ -97,12 +97,15 @@ void frogger (int *filedes){
         read(filedes[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
         aggiornaPosizioni(valore_letto, posizioni_entita, infoWin); /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
         
-        movimentoRana(posizioni_entita, &ranaInfo);        
-
+        movimentoRana(posizioni_entita, &ranaInfo, infoWin);        
+        mvwprintw(infoWin, 1, 36, "pos0x-[%d ]", posizioni_entita[0].x);
+         mvwprintw(infoWin, 2, 36, "pos0y-[%d ]", posizioni_entita[0].y);
+        
+        
+        
         stampaAreaGioco(gameBox);                                   /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
-        //stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
-        debug(infoWin, ranaInfo);
         stampaEntita(gameBox, posizioni_entita);                    /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
+        //stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
         
         box(infoWin, 0, 0);                                         /*DISEGNA I BORDI DELLE FINESTRE*/                    
         box(gameBox, 0, 0);
