@@ -106,6 +106,9 @@ struct ranaInfo {
 
 
 /*--- SPRITE ---*/
+char benvenuto[Y_PLAYGROUND][X_PLAYGROUND];
+char partitaPersa[Y_PLAYGROUND][X_PLAYGROUND];
+char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND];
 char playGround[Y_PLAYGROUND][X_PLAYGROUND];
 char vita[LUNGHEZZA_VITA];
 
@@ -133,7 +136,7 @@ void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct rana
 /* --- GRAFICA ---*/
 void stampaEntita(WINDOW* finestra, struct posizione posizioni_entita[NUMERO_ENTITA]);
 void stampaSprite(WINDOW* finestra, struct posizione entita);
-void stampaAreaGioco(WINDOW* finestra);
+void stampaSfondo(WINDOW* finestra, char *sfondo);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
 void animazioneRana(struct posizione *rana);
 

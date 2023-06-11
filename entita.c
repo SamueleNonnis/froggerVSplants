@@ -84,13 +84,21 @@ void frogger (int *filedes){
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
     struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
     struct ranaInfo ranaInfo;                                       /*STRUTTURA DATI PER INFORMAZIONI SULLO SPOSTAMENTO DELLA RANA*/
-    
+    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
+    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
+
+
     initPosizioniEntita(posizioni_entita);                          /*INIZIALIZZAZIONE STRUTTURA PER LE POSIZIONI DELLE ENTITA*/
     initPlayerInfo(&playerInfo);                                    /*INIZIALIZZAZIONE INFORMAZIONI DELLA PARTITA*/
     initRanaInfo(&ranaInfo);                                        /*INIZIALIZZAZIONE INFORMAZIONI SUL MOVIMENTO DELLA RANA*/
 
-    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
-    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
+    stampaSfondo(gameBox, "benvenuto");
+    box(infoWin, 0, 0);                                             /*DISEGNA I BORDI DELLE FINESTRE*/                    
+    box(gameBox, 0, 0);
+    wrefresh(infoWin);                                              /*REFRESH DELLE FINESTRE*/
+    wrefresh(gameBox);                                                 
+    napms(3000);
+
 
     while(1) { 
         close(filedes[1]);                                          /*CHIUSURA DESCRITTORE DI SCRITTURA*/
@@ -99,17 +107,17 @@ void frogger (int *filedes){
         
         movimentoRana(posizioni_entita, &ranaInfo, infoWin);        
         mvwprintw(infoWin, 1, 36, "pos0x-[%d ]", posizioni_entita[0].x);
-         mvwprintw(infoWin, 2, 36, "pos0y-[%d ]", posizioni_entita[0].y);
+        mvwprintw(infoWin, 2, 36, "pos0y-[%d ]", posizioni_entita[0].y);
         
         
         
-        stampaAreaGioco(gameBox);                                   /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
-        stampaEntita(gameBox, posizioni_entita);                    /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
-        //stampaInfo(infoWin, playerInfo);                            /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
+        stampaSfondo(gameBox, "areaGioco");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
+        stampaEntita(gameBox, posizioni_entita);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
+        //stampaInfo(infoWin, playerInfo);                          /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
         
         box(infoWin, 0, 0);                                         /*DISEGNA I BORDI DELLE FINESTRE*/                    
         box(gameBox, 0, 0);
         wrefresh(infoWin);                                          /*REFRESH DELLE FINESTRE*/
-        wrefresh(infoWin);
+        wrefresh(gameBox);
     }   
 }
