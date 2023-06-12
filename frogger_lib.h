@@ -13,7 +13,7 @@
 #define GIU 66          /* FRECCIA GIU*/
 #define SINISTRA 68     /* FRECCIA SINISTRA*/
 #define DESTRA 67       /* FRECCIA DESTRA*/
-#define SPAZIO 25       /* BARRA SPAZIATRICE*/
+#define SPAZIO 32       /* BARRA SPAZIATRICE*/
 #define QUIT 113        /* TASTO 'Q' - QUIT*/
 
 
@@ -52,11 +52,11 @@
 
 /*--- POSIZIONE ENTITA' ---*/
 #define COORDINATA_TANE_Y 2     /*COORDINATA VERTICALE DI TUTTE LE TANE*/
-#define PRIMA_TANA_X 5          /*COORDINATE PRIMA TANA*/
-#define SECONDA_TANA_X 15       /*COORDINATE SECONDA TANA*/
-#define TERZA_TANA_X 25         /*COORDINATE TERZA TANA*/
-#define QUARTA_TANA_X 35        /*COORDINATE QUARTA TANA*/
-#define QUINTA_TANA_X 45        /*COORDINATE QUINTA TANA*/
+#define PRIMA_TANA_X 6          /*COORDINATE PRIMA TANA*/
+#define SECONDA_TANA_X 16       /*COORDINATE SECONDA TANA*/
+#define TERZA_TANA_X 26         /*COORDINATE TERZA TANA*/
+#define QUARTA_TANA_X 36        /*COORDINATE QUARTA TANA*/
+#define QUINTA_TANA_X 46        /*COORDINATE QUINTA TANA*/
 
 #define START_X_RANA 26         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
 #define START_Y_RANA 26         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
@@ -118,7 +118,7 @@ char vita[LUNGHEZZA_VITA];
 void rana(int *filedes);
 void autoStrada(int *filedes, int corsia);
 void fiume(int *filedes, int flusso);
-void frogger(int *filedes);
+void frogger(int *filedes, WINDOW *infoWin, WINDOW *gameBox);
 
 
 /* --- MOVIMENTI ---*/

@@ -72,10 +72,18 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
     } while (y<=Y_PLAYGROUND); 
   }
   else if(strcmp(sfondo, "vittoria")==0){
-
+    do{
+      mvwprintw(finestra,y, x, partitaVinta[y-1]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
+      mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
+      y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
+    } while (y<=Y_PLAYGROUND);
   }
   else if(strcmp(sfondo, "sconfitta")==0){
-
+    do{
+      mvwprintw(finestra,y, x, partitaPersa[y-1]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
+      mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
+      y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
+    } while (y<=Y_PLAYGROUND); 
   }
 }
 
@@ -269,7 +277,7 @@ char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    "                               
                                                 "                                                    ",//19
                                                 "          PRESS <SPACE> TO START A NEW GAME         ",//20
                                                 "                                                    ",//21
-                                                "                                                    ",//22
+                                                "                  PRESS <Q> TO QUIT                 ",//22
                                                 "                                                    ",//23
                                                 "                                                    ",//24
                                                 "                                                    ",//25
@@ -279,15 +287,15 @@ char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    "                               
 
 
 
-char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    "                                                    ",//0
+char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND]={ "                                                    ",//0
                                                 "                                                    ",//1
                                                 "                                                    ",//2
-                                                "        _____                                       ",//3
-                                                "       |  ___| __ ___   __ _  __ _  ___ _ __        ",//4
-                                                "       | |_ | '__/ _ \\ / _` |/ _` |/ _ \\ '__|       ",//5
-                                                "       |  _|| | | (_) | (_| | (_| |  __/ |          ",//6
-                                                "       |_|  |_|  \\___/ \\__, |\\__, |\\___|_|          ",//7
-                                                "                       |___/ |___/                  ",//8
+                                                "     __   __           __        ___         _      ",//3
+                                                "     \\ \\ / /__  _   _  \\ \\      / (_)_ __   | |     ",//4
+                                                "      \\ V / _ \\| | | |  \\ \\ /\\ / /| | '_ \\  | |     ",//5
+                                                "       | | (_) | |_| |   \\ V  V / | | | | | |_|     ",//6
+                                                "       |_|\\___/ \\__,_|    \\_/\\_/  |_|_| |_| (_)     ",//7
+                                                "                                                    ",//8
                                                 "                                                    ",//9
                                                 "                       _   _                        ",//10
                                                 "                      (.)_(.)                       ",//11                                                  
@@ -299,7 +307,7 @@ char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    "                               
                                                 "                                                    ",//17
                                                 "                                                    ",//18
                                                 "                                                    ",//19
-                                                "          PRESS <SPACE> TO START A NEW GAME         ",//20
+                                                "                                                    ",//20
                                                 "                                                    ",//21
                                                 "                                                    ",//22
                                                 "                                                    ",//23
@@ -311,37 +319,40 @@ char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    "                               
 
 
 
-char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    "                                                    ",//0
+char partitaPersa[Y_PLAYGROUND][X_PLAYGROUND]={ "                                                    ",//0
                                                 "                                                    ",//1
                                                 "                                                    ",//2
-                                                "        _____                                       ",//3
-                                                "       |  ___| __ ___   __ _  __ _  ___ _ __        ",//4
-                                                "       | |_ | '__/ _ \\ / _` |/ _` |/ _ \\ '__|       ",//5
-                                                "       |  _|| | | (_) | (_| | (_| |  __/ |          ",//6
-                                                "       |_|  |_|  \\___/ \\__, |\\__, |\\___|_|          ",//7
-                                                "                       |___/ |___/                  ",//8
-                                                "                                                    ",//9
-                                                "                       _   _                        ",//10
-                                                "                      (.)_(.)                       ",//11                                                  
-                                                "                   _ (   _   ) _                    ",//12
-                                                "                  / \\/`-----'\\/ \\                   ",//13
-                                                "                __\\ ( (     ) ) /__                 ",//14
-                                                "                )   /\\ \\._./ /\\   (                 ",//15
-                                                "                 )_/ /|\\   /|\\ \\_(                  ",//16
+                                                "              ____                                  ",//3
+                                                "             / ___| __ _ _ __ ___   ___             ",//4
+                                                "            | |  _ / _` | '_ ` _ \\ / _ \\            ",//5
+                                                "            | |_| | (_| | | | | | |  __/            ",//6
+                                                "             \\____|\\__,_|_| |_| |_|\\___|            ",//7
+                                                "                                                    ",//8
+                                                "                  ___                               ",//9
+                                                "                 / _ \\__   _____ _ __               ",//10                                                  
+                                                "                | | | \\ \\ / / _ \\ '__|              ",//11
+                                                "                | |_| |\\ V /  __/ |                 ",//12
+                                                "                 \\___/  \\_/ \\___|_|                 ",//13
+                                                "                                                    ",//14
+                                                "                                                    ",//15
+                                                "                                                    ",//16
                                                 "                                                    ",//17
                                                 "                                                    ",//18
                                                 "                                                    ",//19
-                                                "          PRESS <SPACE> TO START A NEW GAME         ",//20
+                                                "                                                    ",//20
                                                 "                                                    ",//21
                                                 "                                                    ",//22
                                                 "                                                    ",//23
                                                 "                                                    ",//24
                                                 "                                                    ",//25
                                                 "                                                    ",//26
-                                                "                                                    ",//27
-                                            };                                            
-char gameOver[Y_PLAYGROUND][X_PLAYGROUND]= {"  ____                         ___                 ",
-                                            " / ___| __ _ _ __ ___   ___   / _ \\__   _____ _ __ ",
+                                                "                                                    " //27
+                                            };         
+
+
+
+char gameOver[Y_PLAYGROUND][X_PLAYGROUND]= {"  ____                          ___                 ",
+                                            " / ___| __ _ _ __ ___   ___    / _ \\__   _____ _ __ ",
                                             "| |  _ / _` | '_ ` _ \\ / _ \\ | | | \\ \\ / / _ \\ '__|",
                                             "| |_| | (_| | | | | | |  __/ | |_| |\\ V /  __/ |   ",
                                             " \\____|\\__,_|_| |_| |_|\\___|  \\___/  \\_/ \\___|_|   "

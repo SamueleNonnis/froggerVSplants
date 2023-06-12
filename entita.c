@@ -79,25 +79,18 @@ void rana(int *filedes){
  * 
  * @param filedes FILE DESCRIPTOR PIPE
  */
-void frogger (int *filedes){
+void frogger (int *filedes, WINDOW *infoWin, WINDOW *gameBox){
 
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
     struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
     struct ranaInfo ranaInfo;                                       /*STRUTTURA DATI PER INFORMAZIONI SULLO SPOSTAMENTO DELLA RANA*/
-    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
-    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
+
+    bool exit=false, sconfitta=false;
 
 
     initPosizioniEntita(posizioni_entita);                          /*INIZIALIZZAZIONE STRUTTURA PER LE POSIZIONI DELLE ENTITA*/
     initPlayerInfo(&playerInfo);                                    /*INIZIALIZZAZIONE INFORMAZIONI DELLA PARTITA*/
     initRanaInfo(&ranaInfo);                                        /*INIZIALIZZAZIONE INFORMAZIONI SUL MOVIMENTO DELLA RANA*/
-
-    stampaSfondo(gameBox, "benvenuto");
-    box(infoWin, 0, 0);                                             /*DISEGNA I BORDI DELLE FINESTRE*/                    
-    box(gameBox, 0, 0);
-    wrefresh(infoWin);                                              /*REFRESH DELLE FINESTRE*/
-    wrefresh(gameBox);                                                 
-    napms(3000);
 
 
     while(1) { 
@@ -110,10 +103,15 @@ void frogger (int *filedes){
         mvwprintw(infoWin, 2, 36, "pos0y-[%d ]", posizioni_entita[0].y);
         
         
-        
         stampaSfondo(gameBox, "areaGioco");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
         stampaEntita(gameBox, posizioni_entita);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
         //stampaInfo(infoWin, playerInfo);                          /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
+
+        if (rilevaIngressoTana(posizioni_entita[0])!=0)
+        {
+            exit=true;
+        }
+        
         
         box(infoWin, 0, 0);                                         /*DISEGNA I BORDI DELLE FINESTRE*/                    
         box(gameBox, 0, 0);
