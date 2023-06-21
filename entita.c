@@ -109,7 +109,7 @@ void frogger (int *filedes, WINDOW *infoWin, WINDOW *gameBox){
 
         if (rilevaIngressoTana(posizioni_entita[0])!=0)
         {
-            exit=true;
+            _exit(1);
         }
         
         

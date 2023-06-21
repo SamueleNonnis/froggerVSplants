@@ -10,8 +10,9 @@ int main(){
     int pid_primoFlusso;            /*PID PROCESSO PER PRIMO FLUSSO*/
     int pid_secondoFlusso;          /*PID PROCESSO PER SECONDO FLUSSO*/
     int pid_terzoFlusso;            /*PID PROCESSO PER TERZO FLUSSO*/    
+    int pid_frogger;                /*PID PROCESSO PER TERZO FLUSSO*/    
 
-    int tastoPremuto;
+    int tastoPremuto, status;
     bool startNewGame=false;
     bool quitGame=false;
 
@@ -25,17 +26,22 @@ int main(){
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
 
-    stampaSfondo(gameBox, "benvenuto");
-    box(infoWin, 0, 0);                                             /*DISEGNA I BORDI DELLE FINESTRE*/                    
-    box(gameBox, 0, 0);                                             /*DISEGNA I BORDI DELLE FINESTRE*/                    
-    wrefresh(infoWin);  
-    wrefresh(gameBox);                                              /*REFRESH DELLE FINESTRE*/
+    while (1){
 
-    while (1)
-    {
+        stampaSfondo(gameBox, "benvenuto");
+        box(infoWin, 0, 0);                                             /*DISEGNA I BORDI DELLE FINESTRE*/                    
+        box(gameBox, 0, 0);                                             /*DISEGNA I BORDI DELLE FINESTRE*/                    
+        wrefresh(infoWin);  
+        wrefresh(gameBox);                                              /*REFRESH DELLE FINESTRE*/
+
         tastoPremuto = getch();
     
-        if(tastoPremuto == SPAZIO){
+        if(tastoPremuto == QUIT){
+            endwin();                       /* RIPRISTINA LO SCHERMO*/
+            return 0;
+        }
+
+        else if(tastoPremuto == SPAZIO){
     
             //ERRORE PIPE
             if(pipe(filedes) == -1){
@@ -64,7 +70,33 @@ int main(){
                                     pid_terzoFlusso=fork();
                                     //PADRE
                                     if(pid_terzoFlusso > 0){
-                                        frogger(filedes, infoWin, gameBox);}
+                                        pid_frogger=fork();
+                                        //PADRE
+                                        if(pid_frogger > 0){
+                                            waitpid(pid_frogger, &status, 0);
+                                            if(WIFEXITED(status)){
+                                                kill(pid_rana,1);               /* TERMINATO IL PROCESSO RANA*/
+                                                kill(pid_primaCorsia,1);        /* TERMINATO IL PROCESSO PRIMACORSIA*/
+                                                kill(pid_secondaCorsia, 1);     /* TERMINATO IL PROCESSO SECONDA CORSIA*/
+                                                kill(pid_terzaCorsia, 1);       /* TERMINATO IL PROCESSO TERZA CORSIA*/
+                                                kill(pid_primoFlusso, 1);       /* TERMINATO IL PROCESSO PRIMO FLUSSO*/
+                                                kill(pid_secondoFlusso, 1);     /* TERMINATO IL PROCESSO SECONDO FLUSSO*/
+                                                kill(pid_terzoFlusso, 1);       /* TERMINATO IL PROCESSO TERZO FLUSSO*/
+                                                erase();
+                                                wrefresh(gameBox);
+                                            }
+                                        }
+
+                                        //FIGLIO FROGGER
+                                        else if(pid_frogger == 0)
+                                            frogger(filedes, infoWin, gameBox);
+
+                                        //ERRORE FORK FROGGER
+                                        else if(pid_frogger < 0 ){
+                                            perror("Errore nell'esecuzione della fork.");
+                                            _exit(1);
+                                        }
+                                    }
 
                                     //FIGLIO TERZO FLUSSO
                                     else if(pid_terzoFlusso == 0)
@@ -141,19 +173,6 @@ int main(){
                 perror("Errore nell'esecuzione della fork.");
                 _exit(1);
             }
-
-            kill(pid_rana,1);               /* TERMINATO IL PROCESSO RANA*/
-            kill(pid_primaCorsia,1);        /* TERMINATO IL PROCESSO PRIMACORSIA*/
-            kill(pid_secondaCorsia, 1);     /* TERMINATO IL PROCESSO SECONDA CORSIA*/
-            kill(pid_terzaCorsia, 1);       /* TERMINATO IL PROCESSO TERZA CORSIA*/
-            kill(pid_primoFlusso, 1);       /* TERMINATO IL PROCESSO PRIMO FLUSSO*/
-            kill(pid_secondoFlusso, 1);     /* TERMINATO IL PROCESSO SECONDO FLUSSO*/
-            kill(pid_terzoFlusso, 1);       /* TERMINATO IL PROCESSO TERZO FLUSSO*/
-        }
-
-        else if(tastoPremuto == QUIT){
-            endwin();                       /* RIPRISTINA LO SCHERMO*/
-            return 0;
         }
     }
 }
