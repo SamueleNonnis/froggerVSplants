@@ -99,8 +99,8 @@ void frogger (int *filedes, WINDOW *infoWin, WINDOW *gameBox){
         aggiornaPosizioni(valore_letto, posizioni_entita, infoWin); /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
         
         movimentoRana(posizioni_entita, &ranaInfo, infoWin);        
-        mvwprintw(infoWin, 1, 36, "pos0x-[%d ]", posizioni_entita[0].x);
-        mvwprintw(infoWin, 2, 36, "pos0y-[%d ]", posizioni_entita[0].y);
+        //mvwprintw(infoWin, 1, 36, "pos0x-[%d ]", posizioni_entita[0].x);
+        //mvwprintw(infoWin, 2, 36, "pos0y-[%d ]", posizioni_entita[0].y);
         
         
         stampaSfondo(gameBox, "areaGioco");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
@@ -109,6 +109,8 @@ void frogger (int *filedes, WINDOW *infoWin, WINDOW *gameBox){
 
         if (rilevaIngressoTana(posizioni_entita[0])!=0)
         {
+            stampaSfondo(gameBox, "vittoria");
+            napms(1500);
             _exit(1);
         }
         

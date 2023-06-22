@@ -12,9 +12,8 @@ int main(){
     int pid_terzoFlusso;            /*PID PROCESSO PER TERZO FLUSSO*/    
     int pid_frogger;                /*PID PROCESSO PER TERZO FLUSSO*/    
 
-    int tastoPremuto, status;
-    bool startNewGame=false;
-    bool quitGame=false;
+    int tastoPremuto;               /*VALORE DEL TASTO PREMUTO DALL'UTENTE PER EFFETTUARE SCELTE*/
+    int status;                     /*STATO DEL PROCESSO ALLA SUA TERMINAZIONE*/
 
     initscr();                      /*INIZIALIZZAZIONE SCHERMO*/
     noecho();                       /*INIBISCE VISUALIZZAZIONE SU SCHERMO DEI TASTI PREMUTI*/
@@ -22,26 +21,22 @@ int main(){
     curs_set(0);                    /*INIBISCE VISUALIZZAZIONE DEL CURSORE*/
     refresh();                      /*AGGIORNA LA FINESTRA*/
 
-
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
 
+
     while (1){
 
-        stampaSfondo(gameBox, "benvenuto");
-        box(infoWin, 0, 0);                                             /*DISEGNA I BORDI DELLE FINESTRE*/                    
-        box(gameBox, 0, 0);                                             /*DISEGNA I BORDI DELLE FINESTRE*/                    
-        wrefresh(infoWin);  
-        wrefresh(gameBox);                                              /*REFRESH DELLE FINESTRE*/
+        stampaSfondo(gameBox, "benvenuto");         /* STAMPA SCHERMATA DI BENVENUTO AL GIOCO*/
 
-        tastoPremuto = getch();
+        tastoPremuto = getch();                     /* ATTENDE UNA SCELTA DELL'UTENTE*/
     
-        if(tastoPremuto == QUIT){
-            endwin();                       /* RIPRISTINA LO SCHERMO*/
-            return 0;
+        if(tastoPremuto == QUIT){                   /* UTENTE DECIDE DI TERMINARE IL GIOCO*/
+            endwin();                               /* RIPRISTINA LO SCHERMO */
+            return 0;                               /* TERMINA IL PROGRAMMA */
         }
 
-        else if(tastoPremuto == SPAZIO){
+        else if(tastoPremuto == SPAZIO){            /* UTENTE DECIDE DI INIZIARE UNA NUOVA PARTITA*/
     
             //ERRORE PIPE
             if(pipe(filedes) == -1){
@@ -73,8 +68,10 @@ int main(){
                                         pid_frogger=fork();
                                         //PADRE
                                         if(pid_frogger > 0){
-                                            waitpid(pid_frogger, &status, 0);
-                                            if(WIFEXITED(status)){
+
+                                            waitpid(pid_frogger, &status, 0);   /*PADRE ATTENDE LA TERMINAZIONE DEL FIGLIO CHE UTILIZZA LA PROCEDURA FROGGER*/
+
+                                            if(WIFEXITED(status)){              /* VERIFICA CHE IL FIGLIO SIA TERMINATO CORRETTAMENTE*/
                                                 kill(pid_rana,1);               /* TERMINATO IL PROCESSO RANA*/
                                                 kill(pid_primaCorsia,1);        /* TERMINATO IL PROCESSO PRIMACORSIA*/
                                                 kill(pid_secondaCorsia, 1);     /* TERMINATO IL PROCESSO SECONDA CORSIA*/
@@ -82,8 +79,8 @@ int main(){
                                                 kill(pid_primoFlusso, 1);       /* TERMINATO IL PROCESSO PRIMO FLUSSO*/
                                                 kill(pid_secondoFlusso, 1);     /* TERMINATO IL PROCESSO SECONDO FLUSSO*/
                                                 kill(pid_terzoFlusso, 1);       /* TERMINATO IL PROCESSO TERZO FLUSSO*/
-                                                erase();
-                                                wrefresh(gameBox);
+                                                erase();                        /* PULIZIA DELLO SCHERMO DAI CARATTERI*/
+                                                refresh();                      /* REFRESH GENERALE DELLE FINESTRE*/
                                             }
                                         }
 

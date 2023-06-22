@@ -56,7 +56,6 @@ void animazioneRana(struct posizione *rana){
 void stampaSfondo(WINDOW* finestra, char *sfondo){        
   int y=1, x=1;                                       /*COORDINATE PER STAMPA SU FINESTA*/    
 
-
   if(strcmp(sfondo, "areaGioco")==0){
     do{
       mvwprintw(finestra,y, x, playGround[y-1]);      /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
@@ -84,7 +83,9 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
       mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
       y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
-  }
+  }  
+  box(finestra, 0, 0);
+  wrefresh(finestra);
 }
 
 
