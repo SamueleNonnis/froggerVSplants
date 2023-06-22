@@ -21,22 +21,20 @@ int main(){
     curs_set(0);                    /*INIBISCE VISUALIZZAZIONE DEL CURSORE*/
     refresh();                      /*AGGIORNA LA FINESTRA*/
 
-    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
-    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
-
-
     while (1){
+        WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
+        WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
+        
+        stampaSfondo(gameBox, "benvenuto");                             /* STAMPA SCHERMATA DI BENVENUTO AL GIOCO*/
 
-        stampaSfondo(gameBox, "benvenuto");         /* STAMPA SCHERMATA DI BENVENUTO AL GIOCO*/
-
-        tastoPremuto = getch();                     /* ATTENDE UNA SCELTA DELL'UTENTE*/
+        tastoPremuto = getch();                                         /* ATTENDE UNA SCELTA DELL'UTENTE*/
     
-        if(tastoPremuto == QUIT){                   /* UTENTE DECIDE DI TERMINARE IL GIOCO*/
-            endwin();                               /* RIPRISTINA LO SCHERMO */
-            return 0;                               /* TERMINA IL PROGRAMMA */
+        if(tastoPremuto == QUIT){                                       /* UTENTE DECIDE DI TERMINARE IL GIOCO*/
+            endwin();                                                   /* ELIMINA FINESTRE CREATE */
+            return 0;                                                   /* TERMINA IL PROGRAMMA */
         }
 
-        else if(tastoPremuto == SPAZIO){            /* UTENTE DECIDE DI INIZIARE UNA NUOVA PARTITA*/
+        else if(tastoPremuto == SPAZIO){                                /* UTENTE DECIDE DI INIZIARE UNA NUOVA PARTITA*/
     
             //ERRORE PIPE
             if(pipe(filedes) == -1){
@@ -79,8 +77,7 @@ int main(){
                                                 kill(pid_primoFlusso, 1);       /* TERMINATO IL PROCESSO PRIMO FLUSSO*/
                                                 kill(pid_secondoFlusso, 1);     /* TERMINATO IL PROCESSO SECONDO FLUSSO*/
                                                 kill(pid_terzoFlusso, 1);       /* TERMINATO IL PROCESSO TERZO FLUSSO*/
-                                                erase();                        /* PULIZIA DELLO SCHERMO DAI CARATTERI*/
-                                                refresh();                      /* REFRESH GENERALE DELLE FINESTRE*/
+                                                endwin();                       /* ELIMINA FINESTRE CREATE */
                                             }
                                         }
 
