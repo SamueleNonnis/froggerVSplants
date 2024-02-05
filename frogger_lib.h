@@ -23,8 +23,8 @@
 
 
 /*--- SCHERMO ---*/
-#define MAXY 34                 /* RIGHE SCHERMO INIZIALE - STDSCR*/
-#define MAXX 54                 /* COLONNE SCHERMO INIZIALE - STDSCR */
+#define MAXY 40                 /* RIGHE SCHERMO INIZIALE - STDSCR*/
+#define MAXX 66                 /* COLONNE SCHERMO INIZIALE - STDSCR */
 #define ALTEZZA_OGGETTO 3       /* ALTEZZA DEGLI OGGETTI SPRITE*/
 #define LUNGHEZZA_RANA 4        /* LUNGHEZZA IN CARATTERI SPRITE RANA*/
 #define LUNGHEZZA_AUTO 6        /* LUNGHEZZA IN CARATTERI SPRITE AUTO*/
@@ -32,20 +32,20 @@
 #define LUNGHEZZA_ALBERO_L 12   /* LUNGHEZZA IN CARATTERI SPRITE ALBERO SECONDO*/
 #define LUNGHEZZA_ALBERO_C 10   /* LUNGHEZZA IN CARATTERI SPRITE ALBERO PRIMO*/
 #define LUNGHEZZA_VITA 2        /* LUNGHEZZA IN CARATTERI SPRITE VITA*/
-#define Y_PLAYGROUND 28         /* DIMENSIONE VERTICALE AREA DI GIOCO*/
-#define X_PLAYGROUND 52         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
+#define Y_PLAYGROUND 34         /* DIMENSIONE VERTICALE AREA DI GIOCO*/
+#define X_PLAYGROUND 64         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
 #define ID_OGGETTO 13           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
 /*--- LOGICA ---*/
-#define NUMERO_ENTITA 7         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
-#define AUTOSTRADA 1
-#define FIUME 0
-#define PRIMA_CORSIA 1
+#define NUMERO_ENTITA 9         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
 #define PRIMO_FLUSSO 1
-#define SECONDA_CORSIA 2
 #define SECONDO_FLUSSO 2
-#define TERZA_CORSIA 3
 #define TERZO_FLUSSO 3
+#define QUARTO_FLUSSO 4
+#define QUINTO_FLUSSO 5
+#define SESTO_FLUSSO 6
+#define SETTIMO_FLUSSO 7
+#define OTTAVO_FLUSSO 8 
 #define POS_MAX_DESTRA 48
 #define POS_MAX_SINISTRA 2
 
@@ -58,18 +58,19 @@
 #define QUARTA_TANA_X 36        /*COORDINATE QUARTA TANA*/
 #define QUINTA_TANA_X 46        /*COORDINATE QUINTA TANA*/
 
-#define START_X_RANA 26         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
-#define START_Y_RANA 26         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
+#define START_X_RANA 31         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
+#define START_Y_RANA 32         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
 
-#define START_X_CORSIE 0        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA AUTOMOBILE*/
-#define START_Y_PRIMACORSIA 23 
-#define START_Y_SECONDACORSIA 20
-#define START_Y_TERZACORSIA 17
+#define START_X_FLUSSI 1        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA AUTOMOBILE*/
+#define START_Y_PRIMOFLUSSO 29 
+#define START_Y_SECONDOFLUSSO 26
+#define START_Y_TERZOFLUSSO 23
+#define START_Y_QUARTOFLUSSO 20
+#define START_Y_QUINTOFLUSSO 17
+#define START_Y_SESTOFLUSSO 14
+#define START_Y_SETTIMOFLUSSO 11
+#define START_Y_OTTAVOFLUSSO 8
 
-#define START_X_FLUSSI 1        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA SECONDO ALBERO*/
-#define START_Y_PRIMOFLUSSO 11
-#define START_Y_SECONDOFLUSSO 8
-#define START_Y_TERZOFLUSSO 5
 
 
 /*--- STRUTTURE DATI ---*/
@@ -116,8 +117,7 @@ char vita[LUNGHEZZA_VITA];
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
 void rana(int *filedes);
-void autoStrada(int *filedes, int corsia);
-void fiume(int *filedes, int flusso);
+void coccodrillo(int *filedes, int flusso);
 void frogger(int *filedes, WINDOW *infoWin, WINDOW *gameBox);
 
 
@@ -127,8 +127,7 @@ void muoviSotto(struct posizione *posizioneOggetto);
 void muoviDestra(struct posizione *posizioneOggetto);
 void muoviSinistra(struct posizione *posizioneOggetto);
 void spostaOggetto(struct posizione *posizioneOggetto);
-void veicoliCorsia(struct posizione *veicolo, int sensoMarcia);
-int alberiFlusso(struct posizione *valbero, int sensoMarcia);
+void coccodrilliFlusso(struct posizione *coccodrillo, int sensoMarcia);
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]);
 void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo, WINDOW* finestra);
 
@@ -146,11 +145,10 @@ void initRana(struct posizione *rana);
 void initRanaInfo(struct ranaInfo *ranaInfo);
 void initPlayerInfo(struct gameInfo *playerInfo);
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
-int initVeicolo(struct posizione *veicolo, int corsia);
-int initFlusso(struct posizione *albero, int flusso);
+int initCoccodrillo(struct posizione *coccodrillo, int flusso);
 bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto);
 bool isSopraAlbero(struct posizione albero, struct posizione rana);
 int rilevaIngressoTana(struct posizione rana);
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA], WINDOW* finestra);
-int setTimeout(int corsia_flusso, int strada_fiume);
+int setTimeout(int flusso);
 void debug(WINDOW* finestra, struct ranaInfo ranaInfo);

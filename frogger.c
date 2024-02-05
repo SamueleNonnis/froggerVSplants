@@ -3,14 +3,10 @@
 int main(){
 
     int filedes[2];                 /*DESCRITTORE PIPE*/
-    int pid_rana;                   /*PID PROCESSO RANA*/ 
-    int pid_primaCorsia;            /*PID PROCESSO PER PRIMA CORSIA*/ 
-    int pid_secondaCorsia;          /*PID PROCESSO PER SECONDA CORSIA*/ 
-    int pid_terzaCorsia;            /*PID PROCESSO PER TERZA CORSIA*/
-    int pid_primoFlusso;            /*PID PROCESSO PER PRIMO FLUSSO*/
-    int pid_secondoFlusso;          /*PID PROCESSO PER SECONDO FLUSSO*/
-    int pid_terzoFlusso;            /*PID PROCESSO PER TERZO FLUSSO*/    
-    int pid_frogger;                /*PID PROCESSO PER TERZO FLUSSO*/    
+    int pid_rana;                   /*PID PROCESSO RANA*/
+    int pid_coccodrilli[8];         /*PID PROCESSI COCCODRILLO*/
+
+    int pid_frogger;                /*PID PROCESSO FROGGER*/    
 
     int tastoPremuto;               /*VALORE DEL TASTO PREMUTO DALL'UTENTE PER EFFETTUARE SCELTE*/
     int status;                     /*STATO DEL PROCESSO ALLA SUA TERMINAZIONE*/
@@ -45,114 +41,141 @@ int main(){
             pid_rana=fork();
             //PADRE
             if(pid_rana > 0){
-                pid_primaCorsia=fork();
+                pid_coccodrilli[0]=fork();
                 //PADRE
-                if(pid_primaCorsia > 0){
-                    pid_secondaCorsia=fork();
+                if(pid_coccodrilli[0] > 0){
+                    pid_coccodrilli[1]=fork();
                     //PADRE
-                    if(pid_secondaCorsia > 0){
-                        pid_terzaCorsia=fork();
+                    if(pid_coccodrilli[1] > 0){
+                        pid_coccodrilli[2]=fork();
                         //PADRE
-                        if(pid_terzaCorsia > 0){
-                            pid_primoFlusso=fork();
+                        if(pid_coccodrilli[2] > 0){
+                            pid_coccodrilli[3]=fork();
                             //PADRE
-                            if(pid_primoFlusso > 0){
-                                pid_secondoFlusso=fork();
+                            if(pid_coccodrilli[3] > 0){
+                                pid_coccodrilli[4]=fork();
                                 //PADRE
-                                if(pid_secondoFlusso > 0){
-                                    pid_terzoFlusso=fork();
+                                if(pid_coccodrilli[4] > 0){
+                                    pid_coccodrilli[5]=fork();
                                     //PADRE
-                                    if(pid_terzoFlusso > 0){
-                                        pid_frogger=fork();
+                                    if(pid_coccodrilli[5] > 0){
+                                        pid_coccodrilli[6]=fork();
                                         //PADRE
-                                        if(pid_frogger > 0){
+                                        if(pid_coccodrilli[6] > 0){
+                                            pid_coccodrilli[7]=fork();
+                                            //PADRE
+                                            if(pid_coccodrilli[7] > 0){
+                                                pid_frogger=fork();
+                                                //PADRE
+                                                if(pid_frogger > 0){
 
-                                            waitpid(pid_frogger, &status, 0);   /*PADRE ATTENDE LA TERMINAZIONE DEL FIGLIO CHE UTILIZZA LA PROCEDURA FROGGER*/
+                                                    waitpid(pid_frogger, &status, 0);   /*PADRE ATTENDE LA TERMINAZIONE DEL FIGLIO CHE UTILIZZA LA PROCEDURA FROGGER*/
 
-                                            if(WIFEXITED(status)){              /* VERIFICA CHE IL FIGLIO SIA TERMINATO CORRETTAMENTE*/
-                                                kill(pid_rana,1);               /* TERMINATO IL PROCESSO RANA*/
-                                                kill(pid_primaCorsia,1);        /* TERMINATO IL PROCESSO PRIMACORSIA*/
-                                                kill(pid_secondaCorsia, 1);     /* TERMINATO IL PROCESSO SECONDA CORSIA*/
-                                                kill(pid_terzaCorsia, 1);       /* TERMINATO IL PROCESSO TERZA CORSIA*/
-                                                kill(pid_primoFlusso, 1);       /* TERMINATO IL PROCESSO PRIMO FLUSSO*/
-                                                kill(pid_secondoFlusso, 1);     /* TERMINATO IL PROCESSO SECONDO FLUSSO*/
-                                                kill(pid_terzoFlusso, 1);       /* TERMINATO IL PROCESSO TERZO FLUSSO*/
-                                                endwin();                       /* ELIMINA FINESTRE CREATE */
+                                                    if(WIFEXITED(status)){              /* VERIFICA CHE IL FIGLIO SIA TERMINATO CORRETTAMENTE*/
+                                                        kill(pid_rana,1);               /* TERMINATO IL PROCESSO RANA*/
+                                                        kill(pid_coccodrilli[0],1);     /* TERMINATO IL PROCESSO PER COCCODRILLO PRIMO FLUSSO*/
+                                                        kill(pid_coccodrilli[1], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SECONDO FLUSSO*/
+                                                        kill(pid_coccodrilli[2], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO TERZO FLUSSO*/
+                                                        kill(pid_coccodrilli[3], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO QUARTO FLUSSO*/
+                                                        kill(pid_coccodrilli[4], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO QUINTO FLUSSO*/
+                                                        kill(pid_coccodrilli[5], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SESTO FLUSSO*/
+                                                        kill(pid_coccodrilli[6], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SETTIMO FLUSSO*/
+                                                        kill(pid_coccodrilli[7], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
+                                                        endwin();                       /* ELIMINA FINESTRE CREATE */
+                                                    }
+                                                }
+
+                                                //FIGLIO FROGGER
+                                                else if(pid_frogger == 0)
+                                                    frogger(filedes, infoWin, gameBox);
+
+                                                //ERRORE FORK FROGGER
+                                                else if(pid_frogger < 0 ){
+                                                    perror("Errore nell'esecuzione della fork.");
+                                                    _exit(1);
+                                                }
+                                            }
+                                            //FIGLIO OTTAVO FLUSSO
+                                            else if(pid_coccodrilli[7] == 0)
+                                                coccodrillo(filedes, OTTAVO_FLUSSO);
+
+                                            //ERRORE FORK FIGLIO OTTAVO FLUSSO
+                                            else if(pid_coccodrilli[7] < 0 ){
+                                                perror("Errore nell'esecuzione della fork.");
+                                                _exit(1);
                                             }
                                         }
+                                        //FIGLIO SETTIMO FLUSSO
+                                        else if(pid_coccodrilli[6] == 0)
+                                            coccodrillo(filedes, SETTIMO_FLUSSO);
 
-                                        //FIGLIO FROGGER
-                                        else if(pid_frogger == 0)
-                                            frogger(filedes, infoWin, gameBox);
-
-                                        //ERRORE FORK FROGGER
-                                        else if(pid_frogger < 0 ){
+                                        //ERRORE FORK FIGLIO SETTIMO FLUSSO
+                                        else if(pid_coccodrilli[6] < 0 ){
                                             perror("Errore nell'esecuzione della fork.");
                                             _exit(1);
                                         }
                                     }
+                                    //FIGLIO SESTO FLUSSO
+                                    else if(pid_coccodrilli[5] == 0)
+                                        coccodrillo(filedes, SESTO_FLUSSO);
 
-                                    //FIGLIO TERZO FLUSSO
-                                    else if(pid_terzoFlusso == 0)
-                                        fiume(filedes, TERZO_FLUSSO);
-
-                                    //ERRORE FORK FIGLIO TERZO FLUSSO
-                                    else if(pid_terzoFlusso < 0 ){
+                                    //ERRORE FORK FIGLIO SESTO FLUSSO
+                                    else if(pid_coccodrilli[5] < 0 ){
                                         perror("Errore nell'esecuzione della fork.");
                                         _exit(1);
                                     }
                                 }
 
-                                //FIGLIO SECONDO FLUSSO
-                                else if(pid_secondoFlusso == 0)
-                                    fiume(filedes, SECONDO_FLUSSO);
+                                //FIGLIO QUINTO FLUSSO
+                                else if(pid_coccodrilli[4] == 0)
+                                    coccodrillo(filedes, QUINTO_FLUSSO);
 
-                                //ERRORE FORK FIGLIO SECONDO FLUSSO
-                                else if(pid_secondoFlusso < 0 ){
+                                //ERRORE FORK FIGLIO QUINTO FLUSSO
+                                else if(pid_coccodrilli[4] < 0 ){
                                     perror("Errore nell'esecuzione della fork.");
                                     _exit(1);
                                 }
                             }
 
-                            //FIGLIO PRIMO FLUSSO
-                            else if(pid_primoFlusso == 0)
-                                fiume(filedes, PRIMO_FLUSSO);
+                            //FIGLIO QUARTO FLUSSO
+                            else if(pid_coccodrilli[3] == 0)
+                                coccodrillo(filedes, QUARTO_FLUSSO);
 
-                            //ERRORE FORK FIGLIO PRIMO FLUSSO
-                            else if(pid_primoFlusso < 0 ){
+                            //ERRORE FORK FIGLIO QUARTO FLUSSO
+                            else if(pid_coccodrilli[3] < 0 ){
                                 perror("Errore nell'esecuzione della fork.");
                                 _exit(1);
                             }
                         }
 
-                        //FIGLIO SECONDA CORSIA
-                        else if(pid_terzaCorsia == 0)
-                            autoStrada(filedes, TERZA_CORSIA);
+                        //FIGLIO TERZO FLUSSO
+                        else if(pid_coccodrilli[2] == 0)
+                            coccodrillo(filedes, TERZO_FLUSSO);
 
-                        //ERRORE FORK FIGLIO SECONDA CORSIA
-                        else if(pid_terzaCorsia < 0 ){
+                        //ERRORE FORK FIGLIO TERZO FLUSSO
+                        else if(pid_coccodrilli[2] < 0 ){
                             perror("Errore nell'esecuzione della fork.");
                             _exit(1);
                         }
                     }
 
-                    //FIGLIO SECONDA CORSIA
-                    else if(pid_secondaCorsia == 0)
-                        autoStrada(filedes, SECONDA_CORSIA);
+                    //FIGLIO SECONDO FLUSSO
+                    else if(pid_coccodrilli[1] == 0)
+                        coccodrillo(filedes, SECONDO_FLUSSO);
 
-                    //ERRORE FORK FIGLIO SECONDA CORSIA
-                    else if(pid_secondaCorsia < 0 ){
+                    //ERRORE FORK FIGLIO SECONDO FLUSSO
+                    else if(pid_coccodrilli[1] < 0 ){
                         perror("Errore nell'esecuzione della fork.");
                         _exit(1);
                     }   
                 }  
 
-                //FIGLIO PRIMA CORSIA
-                else if(pid_primaCorsia == 0)
-                    autoStrada(filedes, PRIMA_CORSIA);
+                //FIGLIO PRIMO FLUSSO
+                else if(pid_coccodrilli[0] == 0)
+                    coccodrillo(filedes, PRIMO_FLUSSO);
 
-                //ERRORE FORK FIGLIO PRIMA CORSIA
-                else if(pid_primaCorsia < 0 ){
+                //ERRORE FORK FIGLIO PRIMO FLUSSO
+                else if(pid_coccodrilli[0] < 0 ){
                     perror("Errore nell'esecuzione della fork.");
                     _exit(1);
                 }

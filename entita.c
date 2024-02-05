@@ -2,54 +2,29 @@
 
 
 /**
- * @brief CALCOLA NUOVE COORDINATE DEL VEICOLO IN UNA DELLE CORSIA LE COMUNICA AL PROCESSO PADRE (FROGGER())
- * 
- * @param filedes FILE DESCRIPTOR PIPE
- * @param flusso VALORE INTERO CHE IDENTIFICA LA CORSIA (VARIA IN BASE AL PROCESSO CHE CHIAMA LA FUNZIONE)
- */
-void autoStrada(int *filedes, int corsia){
-
-    struct posizione pos_veicolo;                                   /*STRUTTURA DATI CON LE COORDINATE DEL VEICOLO*/
-    int sensoMarcia = initVeicolo(&pos_veicolo, corsia);            /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA IL SENSO DI MARCIA*/
-    int timeout = setTimeout(corsia, AUTOSTRADA);                   /*INIZIALIZZA VALORE TIMEOUT*/
-
-    close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_veicolo,sizeof(pos_veicolo));             /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
-        
-    while(1) {
-        veicoliCorsia(&pos_veicolo, sensoMarcia);                   /*MOVIMENTO DEL VEICOLO IN FUNZIONE DEL SENSO DI MARCIA*/
-        
-        close(filedes[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_veicolo,sizeof(pos_veicolo));         /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
-    }
-}
-
-
-/**
- * @brief CALCOLA NUOVE COORDINATE DELL'ALBERO IN UNO DEI FLUSSI LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * @brief CALCOLA NUOVE COORDINATE DEL COCCODRILLO IN UNO DEI FLUSSI E LE COMUNICA AL PROCESSO PADRE (FROGGER())
  * 
  * @param filedes FILE DESCRIPTOR PIPE
  * @param flusso VALORE INTERO CHE IDENTIFICA IL FLUSSO (VARIA IN BASE AL PROCESSO CHE CHIAMA LA FUNZIONE)
  */
-void fiume(int *filedes, int flusso){
+void coccodrillo(int *filedes, int flusso){
 
-    struct posizione pos_albero;                                    /*STRUTTURA DATI CON LE COORDINATE DELL'ALBERO*/
-    int sensoMarcia=initFlusso(&pos_albero,flusso);                 /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA IL SENSO DI MARCIA*/
-    int timeout = setTimeout(flusso, FIUME);                        /*INIZIALIZZA VALORE TIMEOUT*/
+    struct posizione pos_coccodrillo;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
+    int sensoMarcia = initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA IL SENSO DI MARCIA*/
+    int timeout = setTimeout(flusso);                                   /*INIZIALIZZA VALORE TIMEOUT*/
 
-    close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_albero,sizeof(pos_albero));               /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+    close(filedes[0]);                                                  /*CHIUSURA DESCRITTORE DI LETTURA */
+    write(filedes[1],&pos_coccodrillo,sizeof(pos_coccodrillo));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
-
     while(1) {
-        sensoMarcia=alberiFlusso(&pos_albero, sensoMarcia);         /*MOVIMENTO DEL TRONCO E INVERSIONE DEL SENSO DI MARCIA (RIMBALZO)*/
+        coccodrilliFlusso(&pos_coccodrillo, sensoMarcia);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DEL SENSO DI MARCIA*/
         
-        close(filedes[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_albero,sizeof(pos_albero));           /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
+        close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
+        write(filedes[1],&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        napms(timeout);                                                 /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }
+
 
 
 /**

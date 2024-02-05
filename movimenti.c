@@ -94,129 +94,32 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
 /**
  * @brief AGGIORNA LE COORDINATE DEI VEICOLI IN FUNZIONE DEL SENSO DI MARCIA
  *
- * @param veicolo STRUTTURA DATI CONTENENTE LE COORDINATE DEL VEICOLO
+ * @param coccodrillo STRUTTURA DATI CONTENENTE LE COORDINATE DEL coccodrillo
  * @param sensoMarcia INTERO CHE DEFINISCE IL SENSO DI MARCIA (DESTRA=1, SINISTRA=1)
  */
-void veicoliCorsia(struct posizione *veicolo, int sensoMarcia)
+void coccodrilliFlusso(struct posizione *coccodrillo, int sensoMarcia)
 {
-  /*NEL CASO IL VEICOLO SIA UN AUTO*/
-  if (strcmp(veicolo->idOggetto, "automobileDx") == 0 || strcmp(veicolo->idOggetto, "automobileSx") == 0)
+  /*MARCIA A DESTRA*/
+  if (sensoMarcia == 1)
   {
-    /*MARCIA A DESTRA*/
-    if (sensoMarcia == 1)
+    /*MOVIMENTO DEL coccodrillo A DESTRA*/
+    muoviDestra(coccodrillo);
+    /*RIPRISTINO POSIZIONE coccodrillo SE BORDO RAGGIUNTO*/
+    if (coccodrillo->x + LUNGHEZZA_AUTO - PASSOX > X_PLAYGROUND)
     {
-      /*MOVIMENTO DEL VEICOLO A DESTRA*/
-      muoviDestra(veicolo);
-      /*RIPRISTINO POSIZIONE VEICOLO SE BORDO RAGGIUNTO*/
-      if (veicolo->x + LUNGHEZZA_AUTO - PASSOX > X_PLAYGROUND)
-      {
-        veicolo->x = START_X_CORSIE;
-        /*VIENE POSTO L'ID DEL CAMION*/
-        strcpy(veicolo->idOggetto, "camionDx");
-      }
-    }
-    /*IDENTICO PROCEDIMENTO MA NEL CASO DI MARCIA A SINISTRA*/
-    else if (sensoMarcia == 2)
-    {
-      muoviSinistra(veicolo);
-      if (veicolo->x <= START_X_CORSIE)
-      {
-        veicolo->x = X_PLAYGROUND - LUNGHEZZA_CAMION + PASSOX;
-        strcpy(veicolo->idOggetto, "camionSx");
-      }
+      coccodrillo->x = START_X_FLUSSI;
+      /*VIENE POSTO L'ID DEL CAMION*/
+      strcpy(coccodrillo->idOggetto, "automobileSx");
     }
   }
-  /*IDENTICO PROCEDIMENTO MA NEL CASO DEL VEICOLO CAMION. A BORDO RAGGIUNTO VIENE POSTO L'ID DELL'AUTO*/
-  else if (strcmp(veicolo->idOggetto, "camionDx") == 0 || strcmp(veicolo->idOggetto, "camionSx") == 0)
+  /*IDENTICO PROCEDIMENTO MA NEL CASO DI MARCIA A SINISTRA*/
+  else if (sensoMarcia == 2)
   {
-    if (sensoMarcia == 1)
+    muoviSinistra(coccodrillo);
+    if (coccodrillo->x <= START_X_FLUSSI)
     {
-      muoviDestra(veicolo);
-      if (veicolo->x + LUNGHEZZA_CAMION - PASSOX > X_PLAYGROUND)
-      {
-        veicolo->x = START_X_CORSIE;
-        strcpy(veicolo->idOggetto, "automobileDx");
-      }
-    }
-    else if (sensoMarcia == 2)
-    {
-      muoviSinistra(veicolo);
-      if (veicolo->x <= START_X_CORSIE)
-      {
-        veicolo->x = X_PLAYGROUND - LUNGHEZZA_AUTO + PASSOX;
-        strcpy(veicolo->idOggetto, "automobileSx");
-      }
-    }
-  }
-}
-
-/**
- * @brief AGGIORNA LE COORDINATE DEGLI ALBERI IN FUNZIONE DEL SENSO DI MARCIA E INVERTE QUEST'ULTIMO
- *        QUANDO L'ALBERO RIMBALZA
- *
- * @param albero STRUTTURA DATI CONTENENTE LE COORDINATE DELL'ALBERO
- * @param sensoMarcia VALORE INTERO DEL SENSO DI MARCIA ATTUALE
- * @return int VALORE INTERO DEL SENSO DI MARCIA (INVERTITO OPPURE NO)
- */
-int alberiFlusso(struct posizione *albero, int sensoMarcia)
-{
-  /*NEL CASO L'ALBERO SIA QUELLO DI DIMENSIONE MINORE*/
-  if ((strcmp(albero->idOggetto, "primoAlberoSx") == 0) || (strcmp(albero->idOggetto, "primoAlberoDx") == 0))
-  {
-    /*MARCIA A DESTRA*/
-    if (sensoMarcia == 1)
-    {
-      /*MOVIMENTO DELL'ALBERO A DESTRA*/
-      muoviDestra(albero);
-      /*INVERSIONE DEL SENSO DI MARCIA SE BORDO RAGGIUNTO*/
-      if (albero->x + LUNGHEZZA_ALBERO_C > X_PLAYGROUND-PASSOX)
-      {
-        strcpy(albero->idOggetto, "primoAlberoSx");
-        /*RESTITUISCE IL SENSO DI MARCIA INVERTITO*/
-        return 2;
-      }
-      /*RESTITUISCE IL SENSO DI MARCIA ATTUALE*/
-      else
-        return 1;
-    }
-    /*IDENTICO PROCEDIMENTO MA NEL CASO DI MARCIA A SINISTRA*/
-    else if (sensoMarcia == 2)
-    {
-      muoviSinistra(albero);
-      if (albero->x <= START_X_FLUSSI + PASSOX)
-      {
-        strcpy(albero->idOggetto, "primoAlberoDx");
-        return 1;
-      }
-      else
-        return 2;
-    }
-  }
-  /*IDENTICO PROCEDIMENTO MA NEL CASO DELL'ALBERO CON DIMENSIONE MAGGIORE*/
-  else if ((strcmp(albero->idOggetto, "secondoAlberoSx") == 0) || (strcmp(albero->idOggetto, "secondoAlberoDx") == 0))
-  {
-    if (sensoMarcia == 1)
-    {
-      muoviDestra(albero);
-      if (albero->x + LUNGHEZZA_ALBERO_L > X_PLAYGROUND-PASSOX)
-      {
-        strcpy(albero->idOggetto, "secondoAlberoSx");
-        return 2;
-      }
-      else
-        return 1;
-    }
-
-    else if (sensoMarcia == 2)
-    {
-      muoviSinistra(albero);
-      if (albero->x <= START_X_FLUSSI + PASSOX)
-      {
-        strcpy(albero->idOggetto, "secondoAlberoDx");
-        return 1;
-      }
-      else
-        return 2;
+      coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_CAMION + PASSOX;
+      strcpy(coccodrillo->idOggetto, "automobileDx");
     }
   }
 }
