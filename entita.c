@@ -8,19 +8,21 @@
  * @param flusso VALORE INTERO CHE IDENTIFICA IL FLUSSO (VARIA IN BASE AL PROCESSO CHE CHIAMA LA FUNZIONE)
  */
 void coccodrillo(int *filedes, int flusso){
-
+    
+    srand(getpid());                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
-    int sensoMarcia = initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA IL SENSO DI MARCIA*/
-    int timeout = setTimeout(flusso);                                   /*INIZIALIZZA VALORE TIMEOUT*/
+    int direzione = initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
+    int timeout = (rand()%300)+75;                                       /*INIZIALIZZA VALORE TIMEOUT*/
 
     close(filedes[0]);                                                  /*CHIUSURA DESCRITTORE DI LETTURA */
     write(filedes[1],&pos_coccodrillo,sizeof(pos_coccodrillo));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
     while(1) {
-        coccodrilliFlusso(&pos_coccodrillo, sensoMarcia);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DEL SENSO DI MARCIA*/
+        coccodrilliFlusso(&pos_coccodrillo, direzione);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
         
         close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
         write(filedes[1],&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        
         napms(timeout);                                                 /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }

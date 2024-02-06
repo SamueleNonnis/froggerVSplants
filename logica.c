@@ -1,11 +1,6 @@
 #include "frogger_lib.h"
 
 
-
-
-
-
-
 /**
  * @brief FUNZIONE CHE RILEVA SOVRAPPOSIZIONE TRA L'OGGETTO RANA E ALBERO
  * 
@@ -20,163 +15,197 @@ bool isSopraAlbero(struct posizione albero, struct posizione rana){
     if(((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= albero.x+LUNGHEZZA_ALBERO_C-1)) && (albero.y==rana.y))
       return true;
   }
-  else{
-    if(((albero.x<= rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= albero.x+LUNGHEZZA_ALBERO_L-1)) && (albero.y==rana.y))
-      return true;
-  }
 
   return false;
 }
 
 
 /**
- * @brief INIZIALIZZA LA POSIZIONE DEL COCCODRILLO, ED IL TIPO DI COCCODRILLO, IN BASE AL FLUSSO E RESTITUISCE IL VALORE DEL SENSO DI MARCIA
+ * @brief INIZIALIZZA LA POSIZIONE DEL COCCODRILLO, ED IL TIPO DI COCCODRILLO, IN BASE AL FLUSSO E RESTITUISCE IL VALORE DELLA DIREZIONE
  * 
  * @param coccodrillo STRUTTURA DATI CONTENENTE COORDINATE DEL COCCODRILLO
- * @return int VALORE INTERO CHE DEFINISCE IL SENSO DI MARCIA 
+ * @return int VALORE INTERO CHE DEFINISCE LA DIREZIONE 
  */
 int initCoccodrillo(struct posizione *coccodrillo, int flusso){
 
-                                                        
-  int sensoMarciaPrimaCorsia = (rand()%2)+1, sensoMarciaSecondaCorsia;
-    
-  if(sensoMarciaPrimaCorsia==1)
-    sensoMarciaSecondaCorsia=2;
-  else if(sensoMarciaPrimaCorsia==2)
-    sensoMarciaSecondaCorsia=1;
-
-
+  int direzione = (rand()%2)+1;            /*VIENE STABILITO LA DIREZIONE*/
+  int tipologiaCoccodrillo = (rand()%2)+1;   /*VIENE STABILITO LA DIREZIONE*/
 
   switch (flusso)
   {
   case PRIMO_FLUSSO:
-    if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
+    if(direzione==1){//VERSO DESTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoDx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-        strcpy(coccodrillo->idOggetto,"automobileDx");
-        coccodrillo->x=LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_PRIMOFLUSSO;
+      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_PRIMOFLUSSO;
     }
-    else if(sensoMarciaPrimaCorsia==2){//VERSO SINISTRA
-        strcpy(coccodrillo->idOggetto,"automobileSx");
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_PRIMOFLUSSO;
+    else if(direzione==2){//VERSO SINISTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoSx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoSx");
 
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_PRIMOFLUSSO;
     }
     break;
   
   case SECONDO_FLUSSO:
-    if(sensoMarciaSecondaCorsia==1){//VERSO DESTRA
+    if(direzione==1){//VERSO DESTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoDx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-        strcpy(coccodrillo->idOggetto,"automobileDx");
-        coccodrillo->x=LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_SECONDOFLUSSO;
+      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_SECONDOFLUSSO;
     }
-    else if(sensoMarciaSecondaCorsia==2){//VERSO SINISTRA
-    
-        strcpy(coccodrillo->idOggetto,"automobileSx");
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_SECONDOFLUSSO;
+    else if(direzione==2){//VERSO SINISTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoSx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoSx");
+
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_SECONDOFLUSSO;
     }
     break;
    
   case TERZO_FLUSSO:
-    if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
+    if(direzione==1){//VERSO DESTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoDx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-        strcpy(coccodrillo->idOggetto,"automobileDx");
-        coccodrillo->x=LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_TERZOFLUSSO;
+      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_TERZOFLUSSO;
     }
-    else if(sensoMarciaPrimaCorsia==2){//VERSO SINISTRA
-    
-        strcpy(coccodrillo->idOggetto,"automobileSx");
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_TERZOFLUSSO;
+    else if(direzione==2){//VERSO SINISTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoSx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoSx");
+
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_TERZOFLUSSO;
     }
     break;
   
   case QUARTO_FLUSSO:
-    if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
+    if(direzione==1){//VERSO DESTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoDx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-        strcpy(coccodrillo->idOggetto,"automobileDx");
-        coccodrillo->x=LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_QUARTOFLUSSO;
+      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_QUARTOFLUSSO;
     }
-    else if(sensoMarciaPrimaCorsia==2){//VERSO SINISTRA
-    
-        strcpy(coccodrillo->idOggetto,"automobileSx");
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_QUARTOFLUSSO;
+    else if(direzione==2){//VERSO SINISTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoSx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoSx");
+
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_QUARTOFLUSSO;
     }
     break;
 
   case QUINTO_FLUSSO:
-    if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
+    if(direzione==1){//VERSO DESTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoDx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-        strcpy(coccodrillo->idOggetto,"automobileDx");
-        coccodrillo->x=LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_QUINTOFLUSSO;
+      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_QUINTOFLUSSO;
     }
-    else if(sensoMarciaPrimaCorsia==2){//VERSO SINISTRA
-    
-        strcpy(coccodrillo->idOggetto,"automobileSx");
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_QUINTOFLUSSO;
+    else if(direzione==2){//VERSO SINISTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoSx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoSx");
+
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_QUINTOFLUSSO;
     }
     break;
 
   case SESTO_FLUSSO:
-    if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
+    if(direzione==1){//VERSO DESTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoDx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-        strcpy(coccodrillo->idOggetto,"automobileDx");
-        coccodrillo->x=LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_SESTOFLUSSO;
+      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_SESTOFLUSSO;
     }
-    else if(sensoMarciaPrimaCorsia==2){//VERSO SINISTRA
-    
-        strcpy(coccodrillo->idOggetto,"automobileSx");
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_SESTOFLUSSO;
+    else if(direzione==2){//VERSO SINISTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoSx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoSx");
+
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_SESTOFLUSSO;
     }
     break;
 
   case SETTIMO_FLUSSO:
-    if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
+    if(direzione==1){//VERSO DESTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoDx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-        strcpy(coccodrillo->idOggetto,"automobileDx");
-        coccodrillo->x=LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_SETTIMOFLUSSO;
+      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_SETTIMOFLUSSO;
     }
-    else if(sensoMarciaPrimaCorsia==2){//VERSO SINISTRA
-    
-        strcpy(coccodrillo->idOggetto,"automobileSx");
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_SETTIMOFLUSSO;
+    else if(direzione==2){//VERSO SINISTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoSx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoSx");
+
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_SETTIMOFLUSSO;
     }
     break;
 
   case OTTAVO_FLUSSO:
-    if(sensoMarciaPrimaCorsia==1){//VERSO DESTRA
+    if(direzione==1){//VERSO DESTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoDx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-        strcpy(coccodrillo->idOggetto,"automobileDx");
-        coccodrillo->x=LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_OTTAVOFLUSSO;
+      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_OTTAVOFLUSSO;
     }
-    else if(sensoMarciaPrimaCorsia==2){//VERSO SINISTRA
-    
-        strcpy(coccodrillo->idOggetto,"automobileSx");
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_AUTO;
-        coccodrillo->y=START_Y_OTTAVOFLUSSO;
+    else if(direzione==2){//VERSO SINISTRA
+      if(tipologiaCoccodrillo==1)
+        strcpy(coccodrillo->idOggetto,"buonoSx");
+      else
+        strcpy(coccodrillo->idOggetto,"cattivoSx");
+
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->y=START_Y_OTTAVOFLUSSO;
     }
     break;
 
   default:
     break;
   }
-
-  if(coccodrillo->y == START_Y_SECONDOFLUSSO)
-    return sensoMarciaSecondaCorsia;
   
-  return sensoMarciaPrimaCorsia;
+  return direzione;
 }
 
 
@@ -206,7 +235,8 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
     posizioni_entita[0].x=valore_letto.x;
     posizioni_entita[0].y=valore_letto.y;
   }
-  else if(strcmp(valore_letto.idOggetto, "automobileDx")==0 || strcmp(valore_letto.idOggetto, "automobileSx")==0){   
+  else if(strcmp(valore_letto.idOggetto, "buonoDx")==0 || strcmp(valore_letto.idOggetto, "buonoSx")==0 
+          || strcmp(valore_letto.idOggetto, "cattivoSx")==0 || strcmp(valore_letto.idOggetto, "cattivoDx")==0){   
   
     if (valore_letto.y==START_Y_PRIMOFLUSSO){
       strcpy(posizioni_entita[1].idOggetto, valore_letto.idOggetto); 
@@ -359,44 +389,7 @@ int rilevaIngressoTana(struct posizione rana){
  * @return VALORE DEL TIMEOUT RELATIVO ALLA FUNZIONE
  */
 int setTimeout(int flusso){
-
-  switch (flusso)
-  {
-    case PRIMO_FLUSSO:
-      return (rand()%600)+1;
-    break;
-
-    case SECONDO_FLUSSO:
-      return 400;
-    break;
-
-    case TERZO_FLUSSO:
-      return 400;
-    break;
-
-    case QUARTO_FLUSSO:
-      return 400;
-    break;
-
-    case QUINTO_FLUSSO:
-      return 400;
-    break;
-
-    case SESTO_FLUSSO:
-      return 400;
-    break;
-
-    case SETTIMO_FLUSSO:
-      return 400;
-    break;
-
-    case OTTAVO_FLUSSO:
-      return 400;
-    break;
-
-    default:
-      break;
-  }
+  return (rand()%600)+1;
 }
 
 

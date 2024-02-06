@@ -13,7 +13,6 @@ int main(){
 
     initscr();                      /*INIZIALIZZAZIONE SCHERMO*/
     noecho();                       /*INIBISCE VISUALIZZAZIONE SU SCHERMO DEI TASTI PREMUTI*/
-    srand((int)time(0));            /*INIZIALIZZA GENERATORE NUMERI RANDOM*/
     curs_set(0);                    /*INIBISCE VISUALIZZAZIONE DEL CURSORE*/
     refresh();                      /*AGGIORNA LA FINESTRA*/
 

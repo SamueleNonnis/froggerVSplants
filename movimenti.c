@@ -92,36 +92,36 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
 }
 
 /**
- * @brief AGGIORNA LE COORDINATE DEI VEICOLI IN FUNZIONE DEL SENSO DI MARCIA
+ * @brief AGGIORNA LE COORDINATE DEI COCCODRILLI IN FUNZIONE DELLA DIREZIONE
  *
  * @param coccodrillo STRUTTURA DATI CONTENENTE LE COORDINATE DEL coccodrillo
- * @param sensoMarcia INTERO CHE DEFINISCE IL SENSO DI MARCIA (DESTRA=1, SINISTRA=1)
+ * @param direzione INTERO CHE DEFINISCE LA DIREZIONE (DESTRA=1, SINISTRA=1)
  */
-void coccodrilliFlusso(struct posizione *coccodrillo, int sensoMarcia)
+void coccodrilliFlusso(struct posizione *coccodrillo, int direzione)
 {
-  /*MARCIA A DESTRA*/
-  if (sensoMarcia == 1)
+  /*MOVIMENTO A DESTRA*/
+  if (direzione == 1)
   {
-    /*MOVIMENTO DEL coccodrillo A DESTRA*/
+    /*MOVIMENTO DEL COCCODRILLO A DESTRA*/
     muoviDestra(coccodrillo);
-    /*RIPRISTINO POSIZIONE coccodrillo SE BORDO RAGGIUNTO*/
-    if (coccodrillo->x + LUNGHEZZA_AUTO - PASSOX > X_PLAYGROUND)
-    {
+    /*RIPRISTINO POSIZIONE COCCODRILLO SE BORDO RAGGIUNTO*/
+    if (coccodrillo->x + LUNGHEZZA_COCCODRILLO - PASSOX > X_PLAYGROUND)
+    { 
       coccodrillo->x = START_X_FLUSSI;
-      /*VIENE POSTO L'ID DEL CAMION*/
-      strcpy(coccodrillo->idOggetto, "automobileSx");
+      /*ATTESA DI UN TEMPO CASUALE PRIMA DI GENERARE UN NUOVO COCCODRILLO*/
+      napms((rand()%1000)+100);
     }
   }
-  /*IDENTICO PROCEDIMENTO MA NEL CASO DI MARCIA A SINISTRA*/
-  else if (sensoMarcia == 2)
+  /*MOVIMENTO A SINISTRA*/
+  else if (direzione == 2)
   {
     muoviSinistra(coccodrillo);
     if (coccodrillo->x <= START_X_FLUSSI)
     {
-      coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_CAMION + PASSOX;
-      strcpy(coccodrillo->idOggetto, "automobileDx");
+      coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO + PASSOX;
+      napms((rand()%1000)+100);
     }
-  }
+  } 
 }
 
 /**
@@ -203,7 +203,7 @@ void muoviSotto(struct posizione *posizioneOggetto)
 
   // verifica se l'oggetto si trova al di fuori del bordo INFERIORE della finestra
   if (posizioneOggetto->y + ALTEZZA_OGGETTO + PASSOY > Y_PLAYGROUND)
-    posizioneOggetto->y = Y_PLAYGROUND - ALTEZZA_OGGETTO + 1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+    posizioneOggetto->y = Y_PLAYGROUND - ALTEZZA_OGGETTO; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
 
   // previene eventuali overflow del bordo INFERIORE
   else if (posizioneOggetto->y < MAXY - 3 && posizioneOggetto->y + 1 != MAXY - 3)

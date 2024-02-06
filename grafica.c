@@ -162,20 +162,39 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
-  else if (strcmp(entita.idOggetto, "automobileDx") == 0){
+  else if (strcmp(entita.idOggetto, "buonoDx") == 0){
 
-    char *riga1="  __  ", 
-         *riga2="_/|_\\_", 
-         *riga3="o----o";
+    char *riga1=" \\  \\       ", 
+         *riga2="-{###}=(8)::", 
+         *riga3=" /  /       ";
 
     mvwprintw(finestra, y, x, riga1);
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
-  else if (strcmp(entita.idOggetto, "automobileSx") == 0){
-    char *riga1="  __  ", 
-         *riga2="_/_|\\_", 
-         *riga3="o----o";
+  else if (strcmp(entita.idOggetto, "buonoSx") == 0){
+    char *riga1="       /  / ", 
+         *riga2="::(8)={###}-", 
+         *riga3="       \\  \\ ";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
+  }
+  else if (strcmp(entita.idOggetto, "cattivoDx") == 0){
+
+    char *riga1=" \\  \\       ", 
+         *riga2="-{XXX}=(*)::", 
+         *riga3=" /  /       ";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
+  }
+  else if (strcmp(entita.idOggetto, "cattivoSx") == 0){
+    char *riga1="       /  / ", 
+         *riga2="::(*)={XXX}-", 
+         *riga3="       \\  \\ ";
 
     mvwprintw(finestra, y, x, riga1);
     mvwprintw(finestra, y+1, x, riga2);
@@ -183,9 +202,6 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
   }
 }
     
-    /*char *riga1="=-=-=,,==,,,00__,__",
-         *riga2="-=-=//==//-----,-,-", 
-         *riga3="~~~//~~//~~~~~~~~~~"*/
 
 /*---------------INIZIALIZZAZIONE DELLE SPRITE---------------*/
 
@@ -197,10 +213,10 @@ char playGround[Y_PLAYGROUND][X_PLAYGROUND]={   "     ______      ______      __
                                                 "____|      |____|      |____|      |____|      |____|      |____",//3
                                                 "                                                                ",//4
                                                 "                                                                ",//5
-                                                "________________________________________________________________",//6
+                                                "                                                                ",//6
                                                 "                                                                ",//7
                                                 "                                                                ",//8
-                                                "                                                                ",//9
+                                                "________________________________________________________________",//9
                                                 "                                                                ",//10
                                                 "                                                                ",//11
                                                 "                                                                ",//12
@@ -222,9 +238,12 @@ char playGround[Y_PLAYGROUND][X_PLAYGROUND]={   "     ______      ______      __
                                                 "                                                                ",//28
                                                 "                                                                ",//29
                                                 "                                                                ",//30
-                                                "________________________________________________________________",//31
+                                                "                                                                ",//31
                                                 "                                                                ",//32
-                                                "                                                                " //33
+                                                "                                                                ",//33
+                                                "________________________________________________________________",//34
+                                                "                                                                ",//35
+                                                "                                                                " //36
                                             };
 
 
@@ -262,7 +281,10 @@ char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    "                               
                                                 "                                                                ",//30
                                                 "                                                                ",//31
                                                 "                                                                ",//32
-                                                "                                                                " //33
+                                                "                                                                ",//33
+                                                "                                                                ",//34
+                                                "                                                                ",//35
+                                                "                                                                " //36
                                             };
 
 
@@ -300,7 +322,10 @@ char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND]={ "                               
                                                 "                                                    ",//30
                                                 "                                                    ",//31
                                                 "                                                    ",//32
-                                                "                                                    " //33
+                                                "                                                    ",//33
+                                                "                                                                ",//34
+                                                "                                                                ",//35
+                                                "                                                                " //36
                                             };
 
 
@@ -338,7 +363,10 @@ char partitaPersa[Y_PLAYGROUND][X_PLAYGROUND]={ "                               
                                                 "                                                    ",//30
                                                 "                                                    ",//31
                                                 "                                                    ",//32
-                                                "                                                    " //33
+                                                "                                                    ",//33
+                                                "                                                                ",//34
+                                                "                                                                ",//35
+                                                "                                                                " //36
                                             };         
 
 

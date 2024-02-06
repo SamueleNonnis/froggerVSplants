@@ -23,16 +23,14 @@
 
 
 /*--- SCHERMO ---*/
-#define MAXY 40                 /* RIGHE SCHERMO INIZIALE - STDSCR*/
+#define MAXY 43                 /* RIGHE SCHERMO INIZIALE - STDSCR*/
 #define MAXX 66                 /* COLONNE SCHERMO INIZIALE - STDSCR */
 #define ALTEZZA_OGGETTO 3       /* ALTEZZA DEGLI OGGETTI SPRITE*/
 #define LUNGHEZZA_RANA 4        /* LUNGHEZZA IN CARATTERI SPRITE RANA*/
-#define LUNGHEZZA_AUTO 6        /* LUNGHEZZA IN CARATTERI SPRITE AUTO*/
-#define LUNGHEZZA_CAMION 10     /* LUNGHEZZA IN CARATTERI SPRITE CAMION*/
-#define LUNGHEZZA_ALBERO_L 12   /* LUNGHEZZA IN CARATTERI SPRITE ALBERO SECONDO*/
+#define LUNGHEZZA_COCCODRILLO 12       /* LUNGHEZZA IN CARATTERI SPRITE COCCODRILLO*/
 #define LUNGHEZZA_ALBERO_C 10   /* LUNGHEZZA IN CARATTERI SPRITE ALBERO PRIMO*/
 #define LUNGHEZZA_VITA 2        /* LUNGHEZZA IN CARATTERI SPRITE VITA*/
-#define Y_PLAYGROUND 34         /* DIMENSIONE VERTICALE AREA DI GIOCO*/
+#define Y_PLAYGROUND 38         /* DIMENSIONE VERTICALE AREA DI GIOCO*/
 #define X_PLAYGROUND 64         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
 #define ID_OGGETTO 13           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
@@ -59,17 +57,17 @@
 #define QUINTA_TANA_X 46        /*COORDINATE QUINTA TANA*/
 
 #define START_X_RANA 31         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
-#define START_Y_RANA 32         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
+#define START_Y_RANA 35         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
 
-#define START_X_FLUSSI 1        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA AUTOMOBILE*/
-#define START_Y_PRIMOFLUSSO 29 
-#define START_Y_SECONDOFLUSSO 26
-#define START_Y_TERZOFLUSSO 23
-#define START_Y_QUARTOFLUSSO 20
-#define START_Y_QUINTOFLUSSO 17
-#define START_Y_SESTOFLUSSO 14
-#define START_Y_SETTIMOFLUSSO 11
-#define START_Y_OTTAVOFLUSSO 8
+#define START_X_FLUSSI 1        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA COCCODRILLO*/
+#define START_Y_PRIMOFLUSSO 32 
+#define START_Y_SECONDOFLUSSO 29
+#define START_Y_TERZOFLUSSO 26
+#define START_Y_QUARTOFLUSSO 23
+#define START_Y_QUINTOFLUSSO 20
+#define START_Y_SESTOFLUSSO 17
+#define START_Y_SETTIMOFLUSSO 14
+#define START_Y_OTTAVOFLUSSO 11
 
 
 
@@ -127,7 +125,7 @@ void muoviSotto(struct posizione *posizioneOggetto);
 void muoviDestra(struct posizione *posizioneOggetto);
 void muoviSinistra(struct posizione *posizioneOggetto);
 void spostaOggetto(struct posizione *posizioneOggetto);
-void coccodrilliFlusso(struct posizione *coccodrillo, int sensoMarcia);
+void coccodrilliFlusso(struct posizione *coccodrillo, int direzione);
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]);
 void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo, WINDOW* finestra);
 
@@ -150,5 +148,5 @@ bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posi
 bool isSopraAlbero(struct posizione albero, struct posizione rana);
 int rilevaIngressoTana(struct posizione rana);
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA], WINDOW* finestra);
-int setTimeout(int flusso);
+int setTimeout();
 void debug(WINDOW* finestra, struct ranaInfo ranaInfo);
