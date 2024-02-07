@@ -35,7 +35,7 @@
 #define ID_OGGETTO 13           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
 /*--- LOGICA ---*/
-#define NUMERO_ENTITA 9         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
+#define NUMERO_ENTITA 10         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
 #define PRIMO_FLUSSO 1
 #define SECONDO_FLUSSO 2
 #define TERZO_FLUSSO 3
@@ -114,9 +114,10 @@ char vita[LUNGHEZZA_VITA];
 
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
-void rana(int *filedes);
-void coccodrillo(int *filedes, int flusso);
-void frogger(int *filedes, WINDOW *infoWin, WINDOW *gameBox);
+void rana(int *fd_coordinate, int *fd_proiettili);
+void coccodrillo(int *fd_coordinate, int flusso);
+void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza);
+void frogger(int *fd_coordinate, WINDOW *infoWin, WINDOW *gameBox);
 
 
 /* --- MOVIMENTI ---*/
@@ -124,7 +125,7 @@ void muoviSopra(struct posizione *posizioneOggetto);
 void muoviSotto(struct posizione *posizioneOggetto);
 void muoviDestra(struct posizione *posizioneOggetto);
 void muoviSinistra(struct posizione *posizioneOggetto);
-void spostaOggetto(struct posizione *posizioneOggetto);
+void spostaOggetto(struct posizione *posizioneOggetto, int tastoPremuto);
 void coccodrilliFlusso(struct posizione *coccodrillo, int direzione);
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]);
 void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo, WINDOW* finestra);
@@ -139,6 +140,7 @@ void animazioneRana(struct posizione *rana);
 
 
 /* --- LOGICA --- */
+void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza);
 void initRana(struct posizione *rana);
 void initRanaInfo(struct ranaInfo *ranaInfo);
 void initPlayerInfo(struct gameInfo *playerInfo);

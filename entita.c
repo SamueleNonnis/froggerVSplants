@@ -4,49 +4,96 @@
 /**
  * @brief CALCOLA NUOVE COORDINATE DEL COCCODRILLO IN UNO DEI FLUSSI E LE COMUNICA AL PROCESSO PADRE (FROGGER())
  * 
- * @param filedes FILE DESCRIPTOR PIPE
+ * @param fd_coordinate FILE DESCRIPTOR PIPE
  * @param flusso VALORE INTERO CHE IDENTIFICA IL FLUSSO (VARIA IN BASE AL PROCESSO CHE CHIAMA LA FUNZIONE)
  */
-void coccodrillo(int *filedes, int flusso){
+void coccodrillo(int *fd_coordinate, int flusso){
     
     srand(getpid());                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
     int direzione = initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
     int timeout = (rand()%300)+75;                                       /*INIZIALIZZA VALORE TIMEOUT*/
 
-    close(filedes[0]);                                                  /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_coccodrillo,sizeof(pos_coccodrillo));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+    close(fd_coordinate[0]);                                                  /*CHIUSURA DESCRITTORE DI LETTURA */
+    write(fd_coordinate[1],&pos_coccodrillo,sizeof(pos_coccodrillo));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
     while(1) {
         coccodrilliFlusso(&pos_coccodrillo, direzione);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
         
-        close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
+        write(fd_coordinate[1],&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
         
         napms(timeout);                                                 /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }
 
 
-
 /**
  * @brief RILEVA LA PRESSIONE DEI TASTI, CALCOLA NUOVE COORDINATE DELLA RANAE LE COMUNICA AL PROCESSO PADRE (FROGGER())
  * 
- * @param filedes FILE DESCRIPTOR PIPE
+ * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void rana(int *filedes){
+void rana(int *fd_coordinate, int *fd_proiettili){
 
+    int pid_proiettile;
+    int tastoPremuto;
     struct posizione pos_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/               
     initRana(&pos_rana);                                            /*INIZIALIZZA LA STRUTTURA DATI*/
     
-    close(filedes[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
-    write(filedes[1],&pos_rana,sizeof(pos_rana));                   /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+    close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
+    write(fd_coordinate[1],&pos_rana,sizeof(pos_rana));                   /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
     while(1) {
-	    spostaOggetto(&pos_rana);                                   /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
+        tastoPremuto = getch(); /* tasto scelto dall'utente*/
         
-        close(filedes[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
-        write(filedes[1],&pos_rana,sizeof(pos_rana));               /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        if(tastoPremuto==SPAZIO){
+            pid_proiettile=fork();
+
+            //FIGLIO PROIETTILE
+            if(pid_proiettile == 0)
+                proiettile(fd_coordinate, pos_rana);
+
+            //ERRORE FORK PROIETTILE
+            else if(pid_proiettile < 0 ){
+                perror("Errore nell'esecuzione della fork.");
+                _exit(1);
+            }
+        }
+	    else
+            spostaOggetto(&pos_rana, tastoPremuto);                                   /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
+
+
+        close(fd_coordinate[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
+        write(fd_coordinate[1],&pos_rana,sizeof(pos_rana));               /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+    }
+}
+
+
+/**
+ * @brief RILEVA LA PRESSIONE DEI TASTI, CALCOLA COORDINATE DEL PROIETTILE LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * 
+ * @param fd_coordinate FILE DESCRIPTOR PIPE
+ */
+void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza){
+
+    struct posizione pos_proiettile, valore_letto;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
+    int timeout = 150;   
+                
+    initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
+    
+    close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
+    write(fd_coordinate[1],&pos_proiettile,sizeof(pos_proiettile));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+        
+    while(1) {
+        if(pos_proiettile.y==5)
+            exit(1);
+
+	    muoviSopra(&pos_proiettile);                                /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
+        
+        close(fd_coordinate[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
+        write(fd_coordinate[1],&pos_proiettile,sizeof(pos_proiettile));   /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+
+        napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }
 
@@ -54,9 +101,9 @@ void rana(int *filedes){
 /**
  * @brief GESTISCE LA VISUALIZZAZIONE DELLE ENTITA', RILEVA COLLISIONI, GESTISCE IL PUNTEGGIO,TEMPISTICHE E ALTRI ASPETTI GENERALI DEL GIOCO
  * 
- * @param filedes FILE DESCRIPTOR PIPE
+ * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void frogger (int *filedes, WINDOW *infoWin, WINDOW *gameBox){
+void frogger (int *fd_coordinate, WINDOW *infoWin, WINDOW *gameBox){
 
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
     struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
@@ -71,8 +118,8 @@ void frogger (int *filedes, WINDOW *infoWin, WINDOW *gameBox){
 
 
     while(1) { 
-        close(filedes[1]);                                          /*CHIUSURA DESCRITTORE DI SCRITTURA*/
-        read(filedes[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
+        close(fd_coordinate[1]);                                          /*CHIUSURA DESCRITTORE DI SCRITTURA*/
+        read(fd_coordinate[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
         aggiornaPosizioni(valore_letto, posizioni_entita, infoWin); /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
         
         movimentoRana(posizioni_entita, &ranaInfo, infoWin);        

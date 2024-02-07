@@ -130,10 +130,8 @@ void coccodrilliFlusso(struct posizione *coccodrillo, int direzione)
  *
  * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
  */
-void spostaOggetto(struct posizione *posizioneOggetto)
+void spostaOggetto(struct posizione *posizioneOggetto, int tastoPremuto)
 {
-
-  int tastoPremuto = getch(); /* tasto scelto dall'utente*/
 
   switch (tastoPremuto)
   {
@@ -167,27 +165,38 @@ void spostaOggetto(struct posizione *posizioneOggetto)
 void muoviSopra(struct posizione *posizioneOggetto)
 {
 
-  // gestisce i bordi delle tane
-  if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 1 && posizioneOggetto->x <= 4) || (posizioneOggetto->x + 3 >= 1 && posizioneOggetto->x + 3 <= 4)))
-    posizioneOggetto->y += PASSOY;
-  if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 10 && posizioneOggetto->x <= 14) || (posizioneOggetto->x + 3 >= 10 && posizioneOggetto->x + 3 <= 14)))
-    posizioneOggetto->y += PASSOY;
-  if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 20 && posizioneOggetto->x <= 24) || (posizioneOggetto->x + 3 >= 20 && posizioneOggetto->x + 3 <= 24)))
-    posizioneOggetto->y += PASSOY;
-  if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 30 && posizioneOggetto->x <= 34) || (posizioneOggetto->x + 3 >= 30 && posizioneOggetto->x + 3 <= 34)))
-    posizioneOggetto->y += PASSOY;
-  if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 40 && posizioneOggetto->x <= 44) || (posizioneOggetto->x + 3 >= 40 && posizioneOggetto->x + 3 <= 44)))
-    posizioneOggetto->y += PASSOY;
-  if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 50 && posizioneOggetto->x <= 52) || (posizioneOggetto->x + 3 >= 50 && posizioneOggetto->x + 3 <= 52)))
-    posizioneOggetto->y += PASSOY;
+  if (strcmp(posizioneOggetto->idOggetto, "proiettile") == 0){
+    // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
+    if (posizioneOggetto->y < 5)
+      posizioneOggetto->y = 5; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
 
-  // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
-  if (posizioneOggetto->y - ALTEZZA_OGGETTO - PASSOY < 0)
-    posizioneOggetto->y = 2; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+    // previene eventuali overflow del bordo SUPERIORE
+    else if (posizioneOggetto->y > 5 && posizioneOggetto->y - 1 != 4)
+      posizioneOggetto->y -= 1; // sposta l'oggetto verso l'alto (decrementa coordinata y)
+  }
+  else{
+    // gestisce i bordi delle tane
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 1 && posizioneOggetto->x <= 4) || (posizioneOggetto->x + 3 >= 1 && posizioneOggetto->x + 3 <= 4)))
+      posizioneOggetto->y += PASSOY;
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 10 && posizioneOggetto->x <= 14) || (posizioneOggetto->x + 3 >= 10 && posizioneOggetto->x + 3 <= 14)))
+      posizioneOggetto->y += PASSOY;
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 20 && posizioneOggetto->x <= 24) || (posizioneOggetto->x + 3 >= 20 && posizioneOggetto->x + 3 <= 24)))
+      posizioneOggetto->y += PASSOY;
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 30 && posizioneOggetto->x <= 34) || (posizioneOggetto->x + 3 >= 30 && posizioneOggetto->x + 3 <= 34)))
+      posizioneOggetto->y += PASSOY;
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 40 && posizioneOggetto->x <= 44) || (posizioneOggetto->x + 3 >= 40 && posizioneOggetto->x + 3 <= 44)))
+      posizioneOggetto->y += PASSOY;
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 50 && posizioneOggetto->x <= 52) || (posizioneOggetto->x + 3 >= 50 && posizioneOggetto->x + 3 <= 52)))
+      posizioneOggetto->y += PASSOY;
 
-  // previene eventuali overflow del bordo SUPERIORE
-  else if (posizioneOggetto->y > 0 && posizioneOggetto->y - 1 != 0)
-    posizioneOggetto->y -= PASSOY; // sposta l'oggetto verso l'alto (decrementa coordinata y)
+    // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
+    if (posizioneOggetto->y - ALTEZZA_OGGETTO - PASSOY < 0)
+      posizioneOggetto->y = 2; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+
+    // previene eventuali overflow del bordo SUPERIORE
+    else if (posizioneOggetto->y > 0 && posizioneOggetto->y - 1 != 0)
+      posizioneOggetto->y -= PASSOY; // sposta l'oggetto verso l'alto (decrementa coordinata y)
+  }
 }
 
 /** ------[VERSIONE AD-HOC PER VESPA-CONTADINO (le dimensioni della finestra possono variare)]------

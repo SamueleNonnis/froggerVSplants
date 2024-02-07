@@ -162,6 +162,14 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
+  else if (strcmp(entita.idOggetto, "proiettile") == 0){
+    char *riga1="o";
+    mvwprintw(finestra, y, x, riga1);
+    if(y==5){
+      mvwprintw(finestra, y, x, " ");
+    }
+
+  }
   else if (strcmp(entita.idOggetto, "buonoDx") == 0){
 
     char *riga1=" \\  \\       ", 

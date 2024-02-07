@@ -21,6 +21,18 @@ bool isSopraAlbero(struct posizione albero, struct posizione rana){
 
 
 /**
+ * @brief 
+ * 
+ * @param proiettile 
+ */
+void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza){
+  strcpy(proiettile->idOggetto,"proiettile");
+  proiettile->x=pos_oggettoPartenza.x;
+  proiettile->y=pos_oggettoPartenza.y;
+}
+
+
+/**
  * @brief INIZIALIZZA LA POSIZIONE DEL COCCODRILLO, ED IL TIPO DI COCCODRILLO, IN BASE AL FLUSSO E RESTITUISCE IL VALORE DELLA DIREZIONE
  * 
  * @param coccodrillo STRUTTURA DATI CONTENENTE COORDINATE DEL COCCODRILLO
@@ -235,48 +247,53 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
     posizioni_entita[0].x=valore_letto.x;
     posizioni_entita[0].y=valore_letto.y;
   }
+  else if(strcmp(valore_letto.idOggetto, "proiettile")==0){
+    strcpy(posizioni_entita[1].idOggetto, valore_letto.idOggetto); 
+    posizioni_entita[1].x=valore_letto.x;
+    posizioni_entita[1].y=valore_letto.y;
+  }
   else if(strcmp(valore_letto.idOggetto, "buonoDx")==0 || strcmp(valore_letto.idOggetto, "buonoSx")==0 
           || strcmp(valore_letto.idOggetto, "cattivoSx")==0 || strcmp(valore_letto.idOggetto, "cattivoDx")==0){   
   
     if (valore_letto.y==START_Y_PRIMOFLUSSO){
-      strcpy(posizioni_entita[1].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[1].x=valore_letto.x;
-      posizioni_entita[1].y=valore_letto.y;
-    }
-    else if (valore_letto.y==START_Y_SECONDOFLUSSO){  
-      strcpy(posizioni_entita[2].idOggetto, valore_letto.idOggetto);  
+      strcpy(posizioni_entita[2].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[2].x=valore_letto.x;
       posizioni_entita[2].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_TERZOFLUSSO){  
-      strcpy(posizioni_entita[3].idOggetto, valore_letto.idOggetto); 
+    else if (valore_letto.y==START_Y_SECONDOFLUSSO){  
+      strcpy(posizioni_entita[3].idOggetto, valore_letto.idOggetto);  
       posizioni_entita[3].x=valore_letto.x;
       posizioni_entita[3].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_QUARTOFLUSSO){  
+    else if (valore_letto.y==START_Y_TERZOFLUSSO){  
       strcpy(posizioni_entita[4].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[4].x=valore_letto.x;
       posizioni_entita[4].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_QUINTOFLUSSO){  
+    else if (valore_letto.y==START_Y_QUARTOFLUSSO){  
       strcpy(posizioni_entita[5].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[5].x=valore_letto.x;
       posizioni_entita[5].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_SESTOFLUSSO){  
+    else if (valore_letto.y==START_Y_QUINTOFLUSSO){  
       strcpy(posizioni_entita[6].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[6].x=valore_letto.x;
       posizioni_entita[6].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_SETTIMOFLUSSO){  
+    else if (valore_letto.y==START_Y_SESTOFLUSSO){  
       strcpy(posizioni_entita[7].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[7].x=valore_letto.x;
       posizioni_entita[7].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_OTTAVOFLUSSO){  
+    else if (valore_letto.y==START_Y_SETTIMOFLUSSO){  
       strcpy(posizioni_entita[8].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[8].x=valore_letto.x;
       posizioni_entita[8].y=valore_letto.y;
+    }
+    else if (valore_letto.y==START_Y_OTTAVOFLUSSO){  
+      strcpy(posizioni_entita[9].idOggetto, valore_letto.idOggetto); 
+      posizioni_entita[9].x=valore_letto.x;
+      posizioni_entita[9].y=valore_letto.y;
     }
   }
 }
