@@ -37,31 +37,33 @@ void rana(int *fd_coordinate, int *fd_proiettili){
 
     int pid_proiettile;
     int tastoPremuto;
+    int statusProiettile=0;
     struct posizione pos_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/               
     initRana(&pos_rana);                                            /*INIZIALIZZA LA STRUTTURA DATI*/
     
     close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
     write(fd_coordinate[1],&pos_rana,sizeof(pos_rana));                   /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
-        
+     
+
     while(1) {
         tastoPremuto = getch(); /* tasto scelto dall'utente*/
         
-        if(tastoPremuto==SPAZIO){
+        waitpid(pid_proiettile, &statusProiettile, WNOHANG);
+        if(tastoPremuto==SPAZIO && statusProiettile==0){
             pid_proiettile=fork();
-
+            statusProiettile=1;
             //FIGLIO PROIETTILE
-            if(pid_proiettile == 0)
+            if(pid_proiettile == 0){
                 proiettile(fd_coordinate, pos_rana);
-
+            }
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
                 perror("Errore nell'esecuzione della fork.");
                 _exit(1);
             }
         }
-	    else
-            spostaOggetto(&pos_rana, tastoPremuto);                                   /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
-
+	    
+        spostaOggetto(&pos_rana, tastoPremuto);                                   /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
 
         close(fd_coordinate[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
         write(fd_coordinate[1],&pos_rana,sizeof(pos_rana));               /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
@@ -85,8 +87,12 @@ void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza){
     write(fd_coordinate[1],&pos_proiettile,sizeof(pos_proiettile));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
     while(1) {
-        if(pos_proiettile.y==5)
-            exit(1);
+        if(pos_proiettile.y==5){
+            pos_proiettile.y=-1;                                                  /*PER NON STAMPARE SU SCHERMO IL PROIETTILE DOPO LA TERMINAZIONE DEL PROCESSO*/
+            close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
+            write(fd_coordinate[1],&pos_proiettile,sizeof(pos_proiettile));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+            exit(0);
+        }
 
 	    muoviSopra(&pos_proiettile);                                /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
         
