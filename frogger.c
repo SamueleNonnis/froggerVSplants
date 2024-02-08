@@ -6,7 +6,7 @@ int main(){
     int fd_proiettili[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE PROIETTILI*/
     int pid_rana;                   /*PID PROCESSO RANA*/
     int pid_coccodrilli[8];         /*PID PROCESSI COCCODRILLO*/
-    int pid_pianta[1];
+    int pid_pianta[2];
 
     //int pid_proiettileRana;
 
@@ -75,33 +75,61 @@ int main(){
                                                 pid_pianta[0]=fork();
                                                 //PADRE
                                                 if(pid_pianta[0]>0){
-                                                    pid_frogger=fork();
+                                                    pid_pianta[1]=fork();
                                                     //PADRE
-                                                    if(pid_frogger > 0){
+                                                    if(pid_pianta[1]>0){
+                                                        pid_pianta[2]=fork();
+                                                        //PADRE
+                                                        if(pid_pianta[2]>0){
+                                                            pid_frogger=fork();
+                                                            //PADRE
+                                                            if(pid_frogger > 0){
 
-                                                        waitpid(pid_frogger, &status, 0);   /*PADRE ATTENDE LA TERMINAZIONE DEL FIGLIO CHE UTILIZZA LA PROCEDURA FROGGER*/
+                                                                waitpid(pid_frogger, &status, 0);   /*PADRE ATTENDE LA TERMINAZIONE DEL FIGLIO CHE UTILIZZA LA PROCEDURA FROGGER*/
 
-                                                        if(WIFEXITED(status)){              /* VERIFICA CHE IL FIGLIO SIA TERMINATO CORRETTAMENTE*/
-                                                            kill(pid_rana,1);               /* TERMINATO IL PROCESSO RANA*/
-                                                            kill(pid_coccodrilli[0],1);     /* TERMINATO IL PROCESSO PER COCCODRILLO PRIMO FLUSSO*/
-                                                            kill(pid_coccodrilli[1], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SECONDO FLUSSO*/
-                                                            kill(pid_coccodrilli[2], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO TERZO FLUSSO*/
-                                                            kill(pid_coccodrilli[3], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO QUARTO FLUSSO*/
-                                                            kill(pid_coccodrilli[4], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO QUINTO FLUSSO*/
-                                                            kill(pid_coccodrilli[5], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SESTO FLUSSO*/
-                                                            kill(pid_coccodrilli[6], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SETTIMO FLUSSO*/
-                                                            kill(pid_coccodrilli[7], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
-                                                            kill(pid_pianta[0], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
-                                                            endwin();                       /* ELIMINA FINESTRE CREATE */
+                                                                if(WIFEXITED(status)){              /* VERIFICA CHE IL FIGLIO SIA TERMINATO CORRETTAMENTE*/
+                                                                    kill(pid_rana,1);               /* TERMINATO IL PROCESSO RANA*/
+                                                                    kill(pid_coccodrilli[0],1);     /* TERMINATO IL PROCESSO PER COCCODRILLO PRIMO FLUSSO*/
+                                                                    kill(pid_coccodrilli[1], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SECONDO FLUSSO*/
+                                                                    kill(pid_coccodrilli[2], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO TERZO FLUSSO*/
+                                                                    kill(pid_coccodrilli[3], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO QUARTO FLUSSO*/
+                                                                    kill(pid_coccodrilli[4], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO QUINTO FLUSSO*/
+                                                                    kill(pid_coccodrilli[5], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SESTO FLUSSO*/
+                                                                    kill(pid_coccodrilli[6], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SETTIMO FLUSSO*/
+                                                                    kill(pid_coccodrilli[7], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
+                                                                    kill(pid_pianta[0], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
+                                                                    kill(pid_pianta[1], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
+                                                                    kill(pid_pianta[2], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
+                                                                    endwin();                       /* ELIMINA FINESTRE CREATE */
+                                                                }
+                                                            }
+
+                                                            //FIGLIO FROGGER
+                                                            else if(pid_frogger == 0)
+                                                                frogger(fd_coordinate, infoWin, gameBox);
+
+                                                            //ERRORE FORK FROGGER
+                                                            else if(pid_frogger < 0 ){
+                                                                perror("Errore nell'esecuzione della fork.");
+                                                                _exit(1);
+                                                            }
+                                                        }
+                                                        //FIGLIO PROIETTILE 3
+                                                        else if(pid_pianta[2] == 0)
+                                                            pianta(fd_coordinate, 3);
+
+                                                        //ERRORE FORK PROIETTILE 3
+                                                        else if(pid_pianta[2] < 0 ){
+                                                            perror("Errore nell'esecuzione della fork.");
+                                                            _exit(1);
                                                         }
                                                     }
+                                                    //FIGLIO PROIETTILE 2
+                                                    else if(pid_pianta[1] == 0)
+                                                        pianta(fd_coordinate, 2);
 
-                                                    //FIGLIO FROGGER
-                                                    else if(pid_frogger == 0)
-                                                        frogger(fd_coordinate, infoWin, gameBox);
-
-                                                    //ERRORE FORK FROGGER
-                                                    else if(pid_frogger < 0 ){
+                                                    //ERRORE FORK PROIETTILE 2
+                                                    else if(pid_pianta[1] < 0 ){
                                                         perror("Errore nell'esecuzione della fork.");
                                                         _exit(1);
                                                     }

@@ -252,54 +252,64 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
     posizioni_entita[1].x=valore_letto.x;
     posizioni_entita[1].y=valore_letto.y;
   }
+  else if(strcmp(valore_letto.idOggetto, "pianta-1")==0){
+      strcpy(posizioni_entita[2].idOggetto, valore_letto.idOggetto); 
+      posizioni_entita[2].x=valore_letto.x;
+      posizioni_entita[2].y=valore_letto.y;
+  }
+  else if(strcmp(valore_letto.idOggetto, "pianta-2")==0){
+      strcpy(posizioni_entita[3].idOggetto, valore_letto.idOggetto); 
+      posizioni_entita[3].x=valore_letto.x;
+      posizioni_entita[3].y=valore_letto.y;
+  }
+  else if(strcmp(valore_letto.idOggetto, "pianta-3")==0){
+      strcpy(posizioni_entita[4].idOggetto, valore_letto.idOggetto); 
+      posizioni_entita[4].x=valore_letto.x;
+      posizioni_entita[4].y=valore_letto.y;
+  }
   else if(strcmp(valore_letto.idOggetto, "buonoDx")==0 || strcmp(valore_letto.idOggetto, "buonoSx")==0 
           || strcmp(valore_letto.idOggetto, "cattivoSx")==0 || strcmp(valore_letto.idOggetto, "cattivoDx")==0){   
   
     if (valore_letto.y==START_Y_PRIMOFLUSSO){
-      strcpy(posizioni_entita[2].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[2].x=valore_letto.x;
-      posizioni_entita[2].y=valore_letto.y;
-    }
-    else if (valore_letto.y==START_Y_SECONDOFLUSSO){  
-      strcpy(posizioni_entita[3].idOggetto, valore_letto.idOggetto);  
-      posizioni_entita[3].x=valore_letto.x;
-      posizioni_entita[3].y=valore_letto.y;
-    }
-    else if (valore_letto.y==START_Y_TERZOFLUSSO){  
-      strcpy(posizioni_entita[4].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[4].x=valore_letto.x;
-      posizioni_entita[4].y=valore_letto.y;
-    }
-    else if (valore_letto.y==START_Y_QUARTOFLUSSO){  
       strcpy(posizioni_entita[5].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[5].x=valore_letto.x;
       posizioni_entita[5].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_QUINTOFLUSSO){  
-      strcpy(posizioni_entita[6].idOggetto, valore_letto.idOggetto); 
+    else if (valore_letto.y==START_Y_SECONDOFLUSSO){  
+      strcpy(posizioni_entita[6].idOggetto, valore_letto.idOggetto);  
       posizioni_entita[6].x=valore_letto.x;
       posizioni_entita[6].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_SESTOFLUSSO){  
+    else if (valore_letto.y==START_Y_TERZOFLUSSO){  
       strcpy(posizioni_entita[7].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[7].x=valore_letto.x;
       posizioni_entita[7].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_SETTIMOFLUSSO){  
+    else if (valore_letto.y==START_Y_QUARTOFLUSSO){  
       strcpy(posizioni_entita[8].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[8].x=valore_letto.x;
       posizioni_entita[8].y=valore_letto.y;
     }
-    else if (valore_letto.y==START_Y_OTTAVOFLUSSO){  
+    else if (valore_letto.y==START_Y_QUINTOFLUSSO){  
       strcpy(posizioni_entita[9].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[9].x=valore_letto.x;
       posizioni_entita[9].y=valore_letto.y;
     }
-  }
-  else if(strcmp(valore_letto.idOggetto, "pianta-1")==0){
+    else if (valore_letto.y==START_Y_SESTOFLUSSO){  
       strcpy(posizioni_entita[10].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[10].x=valore_letto.x;
       posizioni_entita[10].y=valore_letto.y;
+    }
+    else if (valore_letto.y==START_Y_SETTIMOFLUSSO){  
+      strcpy(posizioni_entita[11].idOggetto, valore_letto.idOggetto); 
+      posizioni_entita[11].x=valore_letto.x;
+      posizioni_entita[11].y=valore_letto.y;
+    }
+    else if (valore_letto.y==START_Y_OTTAVOFLUSSO){  
+      strcpy(posizioni_entita[12].idOggetto, valore_letto.idOggetto); 
+      posizioni_entita[12].x=valore_letto.x;
+      posizioni_entita[12].y=valore_letto.y;
+    }
   }
 }
 
@@ -443,7 +453,19 @@ void initPianta(struct posizione *pianta, int id){
   {
     case 1:
         strcpy(pianta->idOggetto,"pianta-1");
-        pianta->x=4;
+        pianta->x=12;
+        pianta->y=7;
+      break;
+
+    case 2:
+        strcpy(pianta->idOggetto,"pianta-2");
+        pianta->x=22;
+        pianta->y=7;
+      break;
+    
+    case 3:
+        strcpy(pianta->idOggetto,"pianta-3");
+        pianta->x=32;
         pianta->y=7;
       break;
 

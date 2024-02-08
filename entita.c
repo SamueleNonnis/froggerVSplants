@@ -113,7 +113,7 @@ void pianta(int *fd_coordinate, int id){
 
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     int pid_proiettile;
-    int timeout = 150;   
+    int timeout = 300;   
     bool spara=false;
                 
     initPianta(&pos_pianta, id);                                /*INIZIALIZZA LA STRUTTURA DATI*/
@@ -167,7 +167,7 @@ void frogger (int *fd_coordinate, WINDOW *infoWin, WINDOW *gameBox){
         read(fd_coordinate[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
         aggiornaPosizioni(valore_letto, posizioni_entita, infoWin); /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
         
-        movimentoRana(posizioni_entita, &ranaInfo, infoWin);        
+       // movimentoRana(posizioni_entita, &ranaInfo, infoWin);        
         //mvwprintw(infoWin, 1, 36, "pos0x-[%d ]", posizioni_entita[0].x);
         //mvwprintw(infoWin, 2, 36, "pos0y-[%d ]", posizioni_entita[0].y);
         
