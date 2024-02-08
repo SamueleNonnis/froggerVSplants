@@ -26,7 +26,7 @@ bool isSopraAlbero(struct posizione albero, struct posizione rana){
  * @param proiettile 
  */
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza){
-  strcpy(proiettile->idOggetto,"proiettile");
+  strcpy(proiettile->idOggetto,"proiettile-rana");
   proiettile->x=pos_oggettoPartenza.x;
   proiettile->y=pos_oggettoPartenza.y;
 }
@@ -247,7 +247,7 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
     posizioni_entita[0].x=valore_letto.x;
     posizioni_entita[0].y=valore_letto.y;
   }
-  else if(strcmp(valore_letto.idOggetto, "proiettile")==0){
+  else if(strcmp(valore_letto.idOggetto, "proiettile-rana")==0){
     strcpy(posizioni_entita[1].idOggetto, valore_letto.idOggetto); 
     posizioni_entita[1].x=valore_letto.x;
     posizioni_entita[1].y=valore_letto.y;
@@ -295,6 +295,11 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
       posizioni_entita[9].x=valore_letto.x;
       posizioni_entita[9].y=valore_letto.y;
     }
+  }
+  else if(strcmp(valore_letto.idOggetto, "pianta-1")==0){
+      strcpy(posizioni_entita[10].idOggetto, valore_letto.idOggetto); 
+      posizioni_entita[10].x=valore_letto.x;
+      posizioni_entita[10].y=valore_letto.y;
   }
 }
 
@@ -424,4 +429,25 @@ void debug(WINDOW* finestra,  struct ranaInfo ranaInfo){
   mvwprintw(finestra, 3, 16, "sx-[%d ]", ranaInfo.passo_sinistra);
 
   mvwprintw(finestra, 1, 24, "temp_x-[%d ]", ranaInfo.temp_x);
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param proiettile 
+ */
+void initPianta(struct posizione *pianta, int id){
+
+  switch (id)
+  {
+    case 1:
+        strcpy(pianta->idOggetto,"pianta-1");
+        pianta->x=4;
+        pianta->y=7;
+      break;
+
+    default:
+      break;
+  }
 }

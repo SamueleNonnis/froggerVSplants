@@ -165,7 +165,7 @@ void spostaOggetto(struct posizione *posizioneOggetto, int tastoPremuto)
 void muoviSopra(struct posizione *posizioneOggetto)
 {
 
-  if (strcmp(posizioneOggetto->idOggetto, "proiettile") == 0){
+  if (strcmp(posizioneOggetto->idOggetto, "proiettile-rana") == 0){
     // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
     if (posizioneOggetto->y < 5)
       posizioneOggetto->y = 5; // in caso di overflow, ricolloca l'oggetto all'interno della finestra

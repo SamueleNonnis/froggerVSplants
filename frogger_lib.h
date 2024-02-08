@@ -35,7 +35,7 @@
 #define ID_OGGETTO 13           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
 /*--- LOGICA ---*/
-#define NUMERO_ENTITA 10         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
+#define NUMERO_ENTITA 11         /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
 #define PRIMO_FLUSSO 1
 #define SECONDO_FLUSSO 2
 #define TERZO_FLUSSO 3
@@ -118,7 +118,7 @@ void rana(int *fd_coordinate, int *fd_proiettili);
 void coccodrillo(int *fd_coordinate, int flusso);
 void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza);
 void frogger(int *fd_coordinate, WINDOW *infoWin, WINDOW *gameBox);
-
+void pianta(int *fd_coordinate, int id);
 
 /* --- MOVIMENTI ---*/
 void muoviSopra(struct posizione *posizioneOggetto);
@@ -140,6 +140,7 @@ void animazioneRana(struct posizione *rana);
 
 
 /* --- LOGICA --- */
+void initPianta(struct posizione *pianta, int id);
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza);
 void initRana(struct posizione *rana);
 void initRanaInfo(struct ranaInfo *ranaInfo);

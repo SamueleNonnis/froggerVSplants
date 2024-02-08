@@ -105,6 +105,45 @@ void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza){
 
 
 /**
+ * @brief RILEVA LA PRESSIONE DEI TASTI, CALCOLA COORDINATE DEL PROIETTILE LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * 
+ * @param fd_coordinate FILE DESCRIPTOR PIPE
+ */
+void pianta(int *fd_coordinate, int id){
+
+    struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
+    int pid_proiettile;
+    int timeout = 150;   
+    bool spara=false;
+                
+    initPianta(&pos_pianta, id);                                /*INIZIALIZZA LA STRUTTURA DATI*/
+    
+    close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
+    write(fd_coordinate[1],&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+        
+    while(1) {
+        if(spara==true){
+            pid_proiettile=fork();
+
+            //FIGLIO PROIETTILE
+            if(pid_proiettile == 0)
+                proiettile(fd_coordinate, pos_pianta);
+
+            //ERRORE FORK PROIETTILE
+            else if(pid_proiettile < 0 ){
+                perror("Errore nell'esecuzione della fork.");
+                _exit(1);
+            }
+        }
+
+        close(fd_coordinate[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
+        write(fd_coordinate[1],&pos_pianta,sizeof(pos_pianta));   /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
+    }
+}
+
+
+/**
  * @brief GESTISCE LA VISUALIZZAZIONE DELLE ENTITA', RILEVA COLLISIONI, GESTISCE IL PUNTEGGIO,TEMPISTICHE E ALTRI ASPETTI GENERALI DEL GIOCO
  * 
  * @param fd_coordinate FILE DESCRIPTOR PIPE

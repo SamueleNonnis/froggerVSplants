@@ -4,9 +4,9 @@ int main(){
 
     int fd_coordinate[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE*/
     int fd_proiettili[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE PROIETTILI*/
-
     int pid_rana;                   /*PID PROCESSO RANA*/
     int pid_coccodrilli[8];         /*PID PROCESSI COCCODRILLO*/
+    int pid_pianta[1];
 
     //int pid_proiettileRana;
 
@@ -72,9 +72,9 @@ int main(){
                                             pid_coccodrilli[7]=fork();
                                             //PADRE
                                             if(pid_coccodrilli[7] > 0){
-                                                //pid_proiettileRana=fork();
+                                                pid_pianta[0]=fork();
                                                 //PADRE
-                                                //if(pid_proiettileRana>0){
+                                                if(pid_pianta[0]>0){
                                                     pid_frogger=fork();
                                                     //PADRE
                                                     if(pid_frogger > 0){
@@ -91,7 +91,7 @@ int main(){
                                                             kill(pid_coccodrilli[5], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SESTO FLUSSO*/
                                                             kill(pid_coccodrilli[6], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO SETTIMO FLUSSO*/
                                                             kill(pid_coccodrilli[7], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
-                                                            //kill(pid_proiettileRana, 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
+                                                            kill(pid_pianta[0], 1);    /* TERMINATO IL PROCESSO PER COCCODRILLO OTTAVO FLUSSO*/
                                                             endwin();                       /* ELIMINA FINESTRE CREATE */
                                                         }
                                                     }
@@ -105,16 +105,16 @@ int main(){
                                                         perror("Errore nell'esecuzione della fork.");
                                                         _exit(1);
                                                     }
-                                                //}
+                                                }
                                                 //FIGLIO PROIETTILE
-                                                //else if(pid_proiettileRana == 0)
-                                                    //proiettile(fd_coordinate, fd_proiettili);
+                                                else if(pid_pianta[0] == 0)
+                                                    pianta(fd_coordinate, 1);
 
                                                 //ERRORE FORK PROIETTILE
-                                                //else if(pid_proiettileRana < 0 ){
-                                                  //  perror("Errore nell'esecuzione della fork.");
-                                                    //_exit(1);
-                                                //}
+                                                else if(pid_pianta[0] < 0 ){
+                                                    perror("Errore nell'esecuzione della fork.");
+                                                    _exit(1);
+                                                }
                                             }
                                             //FIGLIO OTTAVO FLUSSO
                                             else if(pid_coccodrilli[7] == 0)
