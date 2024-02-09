@@ -210,13 +210,24 @@ void muoviSopra(struct posizione *posizioneOggetto)
 void muoviSotto(struct posizione *posizioneOggetto)
 {
 
-  // verifica se l'oggetto si trova al di fuori del bordo INFERIORE della finestra
-  if (posizioneOggetto->y + ALTEZZA_OGGETTO + PASSOY > Y_PLAYGROUND)
-    posizioneOggetto->y = Y_PLAYGROUND - ALTEZZA_OGGETTO; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+  if (strcmp(posizioneOggetto->idOggetto, "proiettile-pianta-1") == 0 || strcmp(posizioneOggetto->idOggetto, "proiettile-pianta-2") == 0 || strcmp(posizioneOggetto->idOggetto, "proiettile-pianta-3") == 0){
+    // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
+    if (posizioneOggetto->y > START_Y_RANA)
+      posizioneOggetto->y = START_Y_RANA+1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
 
-  // previene eventuali overflow del bordo INFERIORE
-  else if (posizioneOggetto->y < MAXY - 3 && posizioneOggetto->y + 1 != MAXY - 3)
-    posizioneOggetto->y += PASSOY; // sposta l'oggetto verso il basso (incrementa coordinata y)
+    // previene eventuali overflow del bordo SUPERIORE
+    else if (posizioneOggetto->y < MAXY-3 && posizioneOggetto->y - 1 != 4)
+      posizioneOggetto->y += 1; // sposta l'oggetto verso l'alto (decrementa coordinata y)
+  }
+  else{
+    // verifica se l'oggetto si trova al di fuori del bordo INFERIORE della finestra
+    if (posizioneOggetto->y + ALTEZZA_OGGETTO + PASSOY > Y_PLAYGROUND)
+      posizioneOggetto->y = Y_PLAYGROUND - ALTEZZA_OGGETTO; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+
+    // previene eventuali overflow del bordo INFERIORE
+    else if (posizioneOggetto->y < MAXY - 3 && posizioneOggetto->y + 1 != MAXY - 3)
+      posizioneOggetto->y += PASSOY; // sposta l'oggetto verso il basso (incrementa coordinata y)
+  }
 }
 
 /** ------[VERSIONE AD-HOC PER VESPA-CONTADINO (le dimensioni della finestra possono variare)]------

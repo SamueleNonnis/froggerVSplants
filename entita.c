@@ -87,14 +87,17 @@ void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza){
     write(fd_coordinate[1],&pos_proiettile,sizeof(pos_proiettile));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
     while(1) {
-        if(pos_proiettile.y==5){
+        if(pos_proiettile.y==5 || pos_proiettile.y>START_Y_RANA){
             pos_proiettile.y=-1;                                                  /*PER NON STAMPARE SU SCHERMO IL PROIETTILE DOPO LA TERMINAZIONE DEL PROCESSO*/
             close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
             write(fd_coordinate[1],&pos_proiettile,sizeof(pos_proiettile));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
             exit(0);
         }
 
-	    muoviSopra(&pos_proiettile);                                /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
+        if(strcmp(pos_proiettile.idOggetto, "proiettile-rana") == 0)
+	        muoviSopra(&pos_proiettile);                                /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
+        else
+            muoviSotto(&pos_proiettile); 
         
         close(fd_coordinate[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
         write(fd_coordinate[1],&pos_proiettile,sizeof(pos_proiettile));   /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
@@ -115,27 +118,30 @@ void pianta(int *fd_coordinate, int id){
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     int pid_proiettile;
     int timeout = 300;   
-    bool spara=false;
-                
+    bool spara=true;
+          int tastoPremuto;      
+    int statusProiettile=0;
     initPianta(&pos_pianta, id);                                /*INIZIALIZZA LA STRUTTURA DATI*/
     
     close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
     write(fd_coordinate[1],&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
     while(1) {
-        /*if(spara==true){
+        tastoPremuto = getch();
+        waitpid(pid_proiettile, &statusProiettile, WNOHANG);
+        if(tastoPremuto==SPAZIO && statusProiettile==0){
             pid_proiettile=fork();
-
+            statusProiettile=1;
             //FIGLIO PROIETTILE
-            if(pid_proiettile == 0)
+            if(pid_proiettile == 0){
                 proiettile(fd_coordinate, pos_pianta);
-
+            }
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
                 perror("Errore nell'esecuzione della fork.");
                 _exit(1);
             }
-        }*/
+        }
 
         close(fd_coordinate[0]);                                          /*CHIUSURA DESCRITTORE DI LETTURA */
         write(fd_coordinate[1],&pos_pianta,sizeof(pos_pianta));   /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
