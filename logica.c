@@ -453,20 +453,20 @@ void initPianta(struct posizione *pianta, int id){
   {
     case 1:
         strcpy(pianta->idOggetto,"pianta-1");
-        pianta->x=12;
-        pianta->y=7;
+        pianta->x=(rand()%19)+3;
+        pianta->y=(rand()%4)+6;
       break;
 
     case 2:
         strcpy(pianta->idOggetto,"pianta-2");
-        pianta->x=-1;
-        pianta->y=-1;
+        pianta->x=(rand()%20)+21;
+        pianta->y=(rand()%4)+6;
       break;
     
     case 3:
         strcpy(pianta->idOggetto,"pianta-3");
-        pianta->x=-1;
-        pianta->y=-1;
+        pianta->x=(rand()%20)+41;
+        pianta->y=(rand()%4)+6;
       break;
 
     default:

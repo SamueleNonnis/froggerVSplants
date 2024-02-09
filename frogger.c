@@ -6,7 +6,7 @@ int main(){
     int fd_proiettili[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE PROIETTILI*/
     int pid_rana;                   /*PID PROCESSO RANA*/
     int pid_coccodrilli[8];         /*PID PROCESSI COCCODRILLO*/
-    int pid_pianta[2];
+    int pid_pianta[3];
 
     //int pid_proiettileRana;
 
