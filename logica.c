@@ -240,7 +240,7 @@ void initRana(struct posizione *rana){
  * @param valore_letto DATI APPENA LETTI DALLA PIPE
  * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
  */
-void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA],WINDOW* finestra){
+void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   if(strcmp(valore_letto.idOggetto, "ranaFerma")==0){           /*ENTITA RANA*/
     strcpy(posizioni_entita[0].idOggetto, "ranaFerma");
@@ -459,14 +459,14 @@ void initPianta(struct posizione *pianta, int id){
 
     case 2:
         strcpy(pianta->idOggetto,"pianta-2");
-        pianta->x=22;
-        pianta->y=7;
+        pianta->x=-1;
+        pianta->y=-1;
       break;
     
     case 3:
         strcpy(pianta->idOggetto,"pianta-3");
-        pianta->x=32;
-        pianta->y=7;
+        pianta->x=-1;
+        pianta->y=-1;
       break;
 
     default:

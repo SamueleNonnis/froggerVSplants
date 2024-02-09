@@ -163,20 +163,16 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "pianta-1") == 0){
-    char *riga1="¥";
-    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y, x, "¥");
   }
   else if (strcmp(entita.idOggetto, "pianta-2") == 0){
-    char *riga1="¥";
-    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y, x, "¥");
   }
   else if (strcmp(entita.idOggetto, "pianta-3") == 0){
-    char *riga1="¥3";
-    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y, x, "¥3");
   }
   else if (strcmp(entita.idOggetto, "proiettile-rana") == 0){
-    char *riga1="o";
-    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y, x, "o");
   }
   else if (strcmp(entita.idOggetto, "buonoDx") == 0){
 

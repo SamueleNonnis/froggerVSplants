@@ -150,6 +150,6 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso);
 bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto);
 bool isSopraAlbero(struct posizione albero, struct posizione rana);
 int rilevaIngressoTana(struct posizione rana);
-void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA], WINDOW* finestra);
+void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]);
 int setTimeout();
 void debug(WINDOW* finestra, struct ranaInfo ranaInfo);
