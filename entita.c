@@ -54,7 +54,7 @@ void rana(int *fd_coordinate, int *fd_proiettili){
             statusProiettile=1;
             //FIGLIO PROIETTILE
             if(pid_proiettile == 0){
-                proiettile(fd_coordinate, pos_rana);
+                proiettile(fd_coordinate, pos_rana, 0);
             }
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
@@ -76,10 +76,12 @@ void rana(int *fd_coordinate, int *fd_proiettili){
  * 
  * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza){
+void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza, int intervalloProiettile){
 
+    napms(intervalloProiettile);
+    srand(getpid()); 
     struct posizione pos_proiettile;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
-    int timeout = 150;   
+    int timeout = (rand()%51)+100;   
                 
     initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
     
@@ -115,7 +117,8 @@ void pianta(int *fd_coordinate, int id){
 
     srand(getpid());  
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
-    int pid_proiettile, timeout = 300, statusProiettile=0;   
+    int pid_proiettile, timeout = 300,statusProiettile=0;   
+    int intervalloProiettile=(rand()%3501)+500;
     bool spara=true;
     
     initPianta(&pos_pianta, id);                                /*INIZIALIZZA LA STRUTTURA DATI*/
@@ -133,7 +136,7 @@ void pianta(int *fd_coordinate, int id){
             statusProiettile=1;
             //FIGLIO PROIETTILE
             if(pid_proiettile == 0){
-                proiettile(fd_coordinate, pos_pianta);
+                proiettile(fd_coordinate, pos_pianta, intervalloProiettile);
             }
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){

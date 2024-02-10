@@ -55,7 +55,7 @@ void animazioneRana(struct posizione *rana){
  */
 void stampaSfondo(WINDOW* finestra, char *sfondo){        
   int y=1, x=1;                                       /*COORDINATE PER STAMPA SU FINESTA*/    
-
+  
   if(strcmp(sfondo, "areaGioco")==0){
     do{
       mvwprintw(finestra,y, x, playGround[y-1]);      /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
@@ -236,7 +236,7 @@ char playGround[Y_PLAYGROUND][X_PLAYGROUND]={   "     ______      ______      __
                                                 "                                                                ",//20
                                                 "                                                                ",//21
                                                 "                                                                ",//22
-                                                "                                                                ",//23
+                                                "...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1",//23
                                                 "                                                                ",//24
                                                 "                                                                ",//25
                                                 "                                                                ",//26

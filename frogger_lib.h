@@ -19,8 +19,7 @@
 
 /*--- MOVIMENTO ---*/
 #define PASSOY 3        /* VALORE SPOSTAMENTO VERTICALE*/
-#define PASSOX 2        /* VALORE SPOSTAMENTO ORIZZONTALE */
-
+#define PASSOX 4        /* VALORE SPOSTAMENTO ORIZZONTALE */
 
 /*--- SCHERMO ---*/
 #define MAXY 43                 /* RIGHE SCHERMO INIZIALE - STDSCR*/
@@ -30,7 +29,7 @@
 #define LUNGHEZZA_COCCODRILLO 12       /* LUNGHEZZA IN CARATTERI SPRITE COCCODRILLO*/
 #define LUNGHEZZA_VITA 2        /* LUNGHEZZA IN CARATTERI SPRITE VITA*/
 #define Y_PLAYGROUND 38         /* DIMENSIONE VERTICALE AREA DI GIOCO*/
-#define X_PLAYGROUND 64         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
+#define X_PLAYGROUND 65         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
 #define ID_OGGETTO 20           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
 /*--- LOGICA ---*/
@@ -58,7 +57,7 @@
 #define START_X_RANA 31         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
 #define START_Y_RANA 35         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
 
-#define START_X_FLUSSI 1        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA COCCODRILLO*/
+#define START_X_FLUSSI 0        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA COCCODRILLO*/
 #define START_Y_PRIMOFLUSSO 32 
 #define START_Y_SECONDOFLUSSO 29
 #define START_Y_TERZOFLUSSO 26
@@ -115,7 +114,7 @@ char vita[LUNGHEZZA_VITA];
 /* --- ENTITA' ---*/
 void rana(int *fd_coordinate, int *fd_proiettili);
 void coccodrillo(int *fd_coordinate, int flusso);
-void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza);
+void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza, int intervalloProiettile);
 void frogger(int *fd_coordinate, WINDOW *infoWin, WINDOW *gameBox);
 void pianta(int *fd_coordinate, int id);
 

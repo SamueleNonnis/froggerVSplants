@@ -62,7 +62,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=START_X_FLUSSI-1;
       coccodrillo->y=START_Y_PRIMOFLUSSO;
     }
     else if(direzione==2){//VERSO SINISTRA
@@ -83,7 +83,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=START_X_FLUSSI-1;
       coccodrillo->y=START_Y_SECONDOFLUSSO;
     }
     else if(direzione==2){//VERSO SINISTRA
@@ -104,7 +104,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=START_X_FLUSSI-1;
       coccodrillo->y=START_Y_TERZOFLUSSO;
     }
     else if(direzione==2){//VERSO SINISTRA
@@ -125,7 +125,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=START_X_FLUSSI-1;
       coccodrillo->y=START_Y_QUARTOFLUSSO;
     }
     else if(direzione==2){//VERSO SINISTRA
@@ -146,7 +146,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=START_X_FLUSSI-1;
       coccodrillo->y=START_Y_QUINTOFLUSSO;
     }
     else if(direzione==2){//VERSO SINISTRA
@@ -167,7 +167,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=START_X_FLUSSI-1;
       coccodrillo->y=START_Y_SESTOFLUSSO;
     }
     else if(direzione==2){//VERSO SINISTRA
@@ -188,7 +188,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=START_X_FLUSSI-1;
       coccodrillo->y=START_Y_SETTIMOFLUSSO;
     }
     else if(direzione==2){//VERSO SINISTRA
@@ -209,7 +209,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoDx");
 
-      coccodrillo->x=LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=START_X_FLUSSI-1;
       coccodrillo->y=START_Y_OTTAVOFLUSSO;
     }
     else if(direzione==2){//VERSO SINISTRA

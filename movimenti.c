@@ -105,9 +105,9 @@ void coccodrilliFlusso(struct posizione *coccodrillo, int direzione)
     /*MOVIMENTO DEL COCCODRILLO A DESTRA*/
     muoviDestra(coccodrillo);
     /*RIPRISTINO POSIZIONE COCCODRILLO SE BORDO RAGGIUNTO*/
-    if (coccodrillo->x + LUNGHEZZA_COCCODRILLO - PASSOX > X_PLAYGROUND)
+    if (coccodrillo->x + LUNGHEZZA_COCCODRILLO > X_PLAYGROUND)
     { 
-      coccodrillo->x = START_X_FLUSSI;
+      coccodrillo->x = -1;
       /*ATTESA DI UN TEMPO CASUALE PRIMA DI GENERARE UN NUOVO COCCODRILLO*/
       napms((rand()%1000)+100);
     }
@@ -118,7 +118,7 @@ void coccodrilliFlusso(struct posizione *coccodrillo, int direzione)
     muoviSinistra(coccodrillo);
     if (coccodrillo->x <= START_X_FLUSSI)
     {
-      coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO + PASSOX;
+      coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO;
       napms((rand()%1000)+100);
     }
   } 
@@ -258,10 +258,6 @@ void muoviDestra(struct posizione *posizioneOggetto)
     if (posizioneOggetto->x + LUNGHEZZA_RANA + PASSOX > X_PLAYGROUND-PASSOX)
       posizioneOggetto->x = X_PLAYGROUND - LUNGHEZZA_RANA; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
   }
-  // verifica se l'oggetto si trova al di fuori del bordo DESTRO della finestra PER GLI ALTRI OGGETTI
-  else if (posizioneOggetto->x + LUNGHEZZA_RANA + PASSOX > X_PLAYGROUND)
-    posizioneOggetto->x = X_PLAYGROUND - LUNGHEZZA_RANA; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
-
 
   // previene eventuali overflow del bordo DESTRO PER LA RANA
   if (strcmp(posizioneOggetto->idOggetto, "ranaFerma")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoDx")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoSx")==0){
@@ -269,8 +265,8 @@ void muoviDestra(struct posizione *posizioneOggetto)
       posizioneOggetto->x += PASSOX; // sposta l'oggetto verso destra (incrementa coordinata x)
   }
   // previene eventuali overflow del bordo DESTRO PER GLI ALTRI OGGETTI
-  else if (posizioneOggetto->x < MAXX - 1 && posizioneOggetto->x + 1 != MAXX - 1)
-    posizioneOggetto->x += PASSOX; // sposta l'oggetto verso destra (incrementa coordinata x)
+  else if (posizioneOggetto->x < X_PLAYGROUND)
+    posizioneOggetto->x += 2; // sposta l'oggetto verso destra (incrementa coordinata x)
 }
 
 /** ------[VERSIONE AD-HOC PER VESPA-CONTADINO (le dimensioni della finestra possono variare)]------
@@ -295,17 +291,13 @@ void muoviSinistra(struct posizione *posizioneOggetto)
   if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 45 && posizioneOggetto->x - PASSOX < 44) || (posizioneOggetto->x == 46 && posizioneOggetto->x - PASSOX < 45)))
     posizioneOggetto->x += PASSOX;
 
-  // verifica se l'oggetto si trova al di fuori del bordo SINISTRO della finestra
-  if (posizioneOggetto->x < 2)
-    posizioneOggetto->x = 2; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
-
   // previene eventuali overflow del bordo SINISTRO PER LA RANA
   else if (strcmp(posizioneOggetto->idOggetto, "ranaFerma")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoDx")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoSx")==0){
-    if (posizioneOggetto->idOggetto,(posizioneOggetto->x > 1 && posizioneOggetto->x - 2 != 0))
+    if (posizioneOggetto->x > 1 && posizioneOggetto->x - PASSOX != 2)
       posizioneOggetto->x -= PASSOX; // sposta l'oggetto verso sinistra (decrementa coordinata x)
   }
 
   // previene eventuali overflow del bordo SINISTRO PER GLI ALTRI OGGETTI
-  else if (posizioneOggetto->x > 0 && posizioneOggetto->x - 1 != 0)
-    posizioneOggetto->x -= PASSOX; // sposta l'oggetto verso sinistra (decrementa coordinata x)
+  else if (posizioneOggetto->x > START_X_FLUSSI)
+    posizioneOggetto->x -= 2; // sposta l'oggetto verso sinistra (decrementa coordinata x)
 }
