@@ -206,6 +206,15 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
+  else if (strcmp(entita.idOggetto, "vuoto-coccodrillo") == 0){
+    char *riga1="            ", 
+         *riga2="            ", 
+         *riga3="            ";
+
+    mvwprintw(finestra, y, x, riga1);
+    mvwprintw(finestra, y+1, x, riga2);
+    mvwprintw(finestra, y+2, x, riga3);
+  }
 }
     
 

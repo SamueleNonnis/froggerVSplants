@@ -101,27 +101,11 @@ void coccodrilliFlusso(struct posizione *coccodrillo, int direzione)
 {
   /*MOVIMENTO A DESTRA*/
   if (direzione == 1)
-  {
-    /*MOVIMENTO DEL COCCODRILLO A DESTRA*/
-    muoviDestra(coccodrillo);
-    /*RIPRISTINO POSIZIONE COCCODRILLO SE BORDO RAGGIUNTO*/
-    if (coccodrillo->x + LUNGHEZZA_COCCODRILLO > X_PLAYGROUND)
-    { 
-      coccodrillo->x = -1;
-      /*ATTESA DI UN TEMPO CASUALE PRIMA DI GENERARE UN NUOVO COCCODRILLO*/
-      napms((rand()%1000)+100);
-    }
-  }
+    muoviDestra(coccodrillo); /*MOVIMENTO DEL COCCODRILLO A DESTRA*/
+
   /*MOVIMENTO A SINISTRA*/
   else if (direzione == 2)
-  {
     muoviSinistra(coccodrillo);
-    if (coccodrillo->x <= START_X_FLUSSI)
-    {
-      coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO;
-      napms((rand()%1000)+100);
-    }
-  } 
 }
 
 /**

@@ -71,7 +71,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoSx");
 
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
       coccodrillo->y=START_Y_PRIMOFLUSSO;
     }
     break;
@@ -92,7 +92,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoSx");
 
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
       coccodrillo->y=START_Y_SECONDOFLUSSO;
     }
     break;
@@ -113,7 +113,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoSx");
 
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
       coccodrillo->y=START_Y_TERZOFLUSSO;
     }
     break;
@@ -134,7 +134,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoSx");
 
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
       coccodrillo->y=START_Y_QUARTOFLUSSO;
     }
     break;
@@ -155,7 +155,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoSx");
 
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
       coccodrillo->y=START_Y_QUINTOFLUSSO;
     }
     break;
@@ -176,7 +176,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoSx");
 
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
       coccodrillo->y=START_Y_SESTOFLUSSO;
     }
     break;
@@ -197,7 +197,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoSx");
 
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
       coccodrillo->y=START_Y_SETTIMOFLUSSO;
     }
     break;
@@ -218,7 +218,7 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
       else
         strcpy(coccodrillo->idOggetto,"cattivoSx");
 
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO;
+      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
       coccodrillo->y=START_Y_OTTAVOFLUSSO;
     }
     break;
@@ -293,7 +293,7 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
       posizioni_entita[7].y=valore_letto.y;
   }
   else if(strcmp(valore_letto.idOggetto, "buonoDx")==0 || strcmp(valore_letto.idOggetto, "buonoSx")==0 
-          || strcmp(valore_letto.idOggetto, "cattivoSx")==0 || strcmp(valore_letto.idOggetto, "cattivoDx")==0){   
+          || strcmp(valore_letto.idOggetto, "cattivoSx")==0 || strcmp(valore_letto.idOggetto, "cattivoDx")==0 || strcmp(valore_letto.idOggetto, "vuoto-coccodrillo")==0){   
   
     if (valore_letto.y==START_Y_PRIMOFLUSSO){
       strcpy(posizioni_entita[8].idOggetto, valore_letto.idOggetto); 
