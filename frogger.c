@@ -5,12 +5,10 @@ int main(){
     int fd_coordinate[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE*/
     int fd_proiettili[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE PROIETTILI*/
     int pid_rana;                   /*PID PROCESSO RANA*/
+    int pid_frogger;                /*PID PROCESSO FROGGER*/    
     int pid_coccodrilli[8];         /*PID PROCESSI COCCODRILLO*/
     int pid_pianta[3];
 
-    //int pid_proiettileRana;
-
-    int pid_frogger;                /*PID PROCESSO FROGGER*/    
 
     int tastoPremuto;               /*VALORE DEL TASTO PREMUTO DALL'UTENTE PER EFFETTUARE SCELTE*/
     int status;                     /*STATO DEL PROCESSO ALLA SUA TERMINAZIONE*/

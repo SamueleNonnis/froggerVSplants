@@ -12,7 +12,7 @@
 bool isSopraAlbero(struct posizione albero, struct posizione rana){
 
   if((strcmp(albero.idOggetto, "primoAlberoSx")==0) || (strcmp(albero.idOggetto, "primoAlberoDx")==0)){
-    if(((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= albero.x+LUNGHEZZA_ALBERO_C-1)) && (albero.y==rana.y))
+    if(((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= albero.x+LUNGHEZZA_COCCODRILLO-1)) && (albero.y==rana.y))
       return true;
   }
 

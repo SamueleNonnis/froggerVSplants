@@ -167,8 +167,8 @@ void muoviSopra(struct posizione *posizioneOggetto)
 
   if (strcmp(posizioneOggetto->idOggetto, "proiettile-rana") == 0){
     // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
-    if (posizioneOggetto->y < 5)
-      posizioneOggetto->y = 5; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+    if (posizioneOggetto->y == 5)
+      posizioneOggetto->y = -1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
 
     // previene eventuali overflow del bordo SUPERIORE
     else if (posizioneOggetto->y > 5 && posizioneOggetto->y - 1 != 4)
@@ -212,11 +212,11 @@ void muoviSotto(struct posizione *posizioneOggetto)
 
   if (strcmp(posizioneOggetto->idOggetto, "proiettile-pianta-1") == 0 || strcmp(posizioneOggetto->idOggetto, "proiettile-pianta-2") == 0 || strcmp(posizioneOggetto->idOggetto, "proiettile-pianta-3") == 0){
     // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
-    if (posizioneOggetto->y > START_Y_RANA)
-      posizioneOggetto->y = START_Y_RANA+1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+    if (posizioneOggetto->y == Y_PLAYGROUND)
+      posizioneOggetto->y = -1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
 
     // previene eventuali overflow del bordo SUPERIORE
-    else if (posizioneOggetto->y < MAXY-3 && posizioneOggetto->y - 1 != 4)
+    else if (posizioneOggetto->y < Y_PLAYGROUND+1 && posizioneOggetto->y + 1 != Y_PLAYGROUND+1)
       posizioneOggetto->y += 1; // sposta l'oggetto verso l'alto (decrementa coordinata y)
   }
   else{
