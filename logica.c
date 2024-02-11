@@ -51,183 +51,90 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
 int initCoccodrillo(struct posizione *coccodrillo, int flusso){
 
   int direzione = (rand()%2)+1;            /*VIENE STABILITO LA DIREZIONE*/
-  int tipologiaCoccodrillo = (rand()%2)+1;   /*VIENE STABILITO LA DIREZIONE*/
 
-  switch (flusso)
+  setTipoCoccodrillo(coccodrillo, direzione);
+  
+  for (int i = PRIMO_FLUSSO, y = START_Y_PRIMOFLUSSO; i <= OTTAVO_FLUSSO; i++, y-=3)
   {
-  case PRIMO_FLUSSO:
-    if(direzione==1){//VERSO DESTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoDx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoDx");
-
-      coccodrillo->x=START_X_FLUSSI-1;
-      coccodrillo->y=START_Y_PRIMOFLUSSO;
+    if(i == flusso){
+      coccodrillo->y=y;
+      if(direzione==1)//VERSO DESTRA
+        coccodrillo->x=START_X_FLUSSI-1;
+      else if(direzione==2)//VERSO SINISTRA
+        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
+    
+      return direzione;
     }
-    else if(direzione==2){//VERSO SINISTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoSx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoSx");
-
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
-      coccodrillo->y=START_Y_PRIMOFLUSSO;
-    }
-    break;
-  
-  case SECONDO_FLUSSO:
-    if(direzione==1){//VERSO DESTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoDx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoDx");
-
-      coccodrillo->x=START_X_FLUSSI-1;
-      coccodrillo->y=START_Y_SECONDOFLUSSO;
-    }
-    else if(direzione==2){//VERSO SINISTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoSx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoSx");
-
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
-      coccodrillo->y=START_Y_SECONDOFLUSSO;
-    }
-    break;
-   
-  case TERZO_FLUSSO:
-    if(direzione==1){//VERSO DESTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoDx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoDx");
-
-      coccodrillo->x=START_X_FLUSSI-1;
-      coccodrillo->y=START_Y_TERZOFLUSSO;
-    }
-    else if(direzione==2){//VERSO SINISTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoSx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoSx");
-
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
-      coccodrillo->y=START_Y_TERZOFLUSSO;
-    }
-    break;
-  
-  case QUARTO_FLUSSO:
-    if(direzione==1){//VERSO DESTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoDx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoDx");
-
-      coccodrillo->x=START_X_FLUSSI-1;
-      coccodrillo->y=START_Y_QUARTOFLUSSO;
-    }
-    else if(direzione==2){//VERSO SINISTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoSx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoSx");
-
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
-      coccodrillo->y=START_Y_QUARTOFLUSSO;
-    }
-    break;
-
-  case QUINTO_FLUSSO:
-    if(direzione==1){//VERSO DESTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoDx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoDx");
-
-      coccodrillo->x=START_X_FLUSSI-1;
-      coccodrillo->y=START_Y_QUINTOFLUSSO;
-    }
-    else if(direzione==2){//VERSO SINISTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoSx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoSx");
-
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
-      coccodrillo->y=START_Y_QUINTOFLUSSO;
-    }
-    break;
-
-  case SESTO_FLUSSO:
-    if(direzione==1){//VERSO DESTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoDx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoDx");
-
-      coccodrillo->x=START_X_FLUSSI-1;
-      coccodrillo->y=START_Y_SESTOFLUSSO;
-    }
-    else if(direzione==2){//VERSO SINISTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoSx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoSx");
-
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
-      coccodrillo->y=START_Y_SESTOFLUSSO;
-    }
-    break;
-
-  case SETTIMO_FLUSSO:
-    if(direzione==1){//VERSO DESTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoDx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoDx");
-
-      coccodrillo->x=START_X_FLUSSI-1;
-      coccodrillo->y=START_Y_SETTIMOFLUSSO;
-    }
-    else if(direzione==2){//VERSO SINISTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoSx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoSx");
-
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
-      coccodrillo->y=START_Y_SETTIMOFLUSSO;
-    }
-    break;
-
-  case OTTAVO_FLUSSO:
-    if(direzione==1){//VERSO DESTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoDx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoDx");
-
-      coccodrillo->x=START_X_FLUSSI-1;
-      coccodrillo->y=START_Y_OTTAVOFLUSSO;
-    }
-    else if(direzione==2){//VERSO SINISTRA
-      if(tipologiaCoccodrillo==1)
-        strcpy(coccodrillo->idOggetto,"buonoSx");
-      else
-        strcpy(coccodrillo->idOggetto,"cattivoSx");
-
-      coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
-      coccodrillo->y=START_Y_OTTAVOFLUSSO;
-    }
-    break;
-
-  default:
-    break;
   }
-  
-  return direzione;
+}
+
+
+/**
+ * @brief Set the Tipo Coccodrillo object
+ * 
+ * @param coccodrillo 
+ * @param tipo 
+ */
+void setTipoCoccodrillo(struct posizione *coccodrillo, int direzione){
+
+  int tipo = (rand()%2)+1;   /*VIENE STABILIO IN MODO CASUALE*/
+
+  if(tipo==1){
+    if(direzione==1)
+      strcpy(coccodrillo->idOggetto,"buonoDx");
+    else
+      strcpy(coccodrillo->idOggetto,"buonoSx");
+  }
+  else{
+    if(direzione==1)
+      strcpy(coccodrillo->idOggetto,"cattivoDx");
+    else
+      strcpy(coccodrillo->idOggetto,"cattivoSx");
+  }
+}
+
+
+bool animazioneCoccodrilloBuono(int direzione, int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]){
+
+  bool animazione = false;
+
+        if(direzione == 1 && pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO+2 > X_PLAYGROUND)
+        { 
+            animazione=true;
+            
+            if(i==0 || i==2 || i==4 || i==6 || i==8)
+                strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
+            if(i==1 || i==3 || i==5 || i==7)
+                strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
+            if(i>8){
+                pos_coccodrillo->x = -1;
+                animazione=false;
+                i=0;
+                 setTipoCoccodrillo(pos_coccodrillo, direzione);
+                 strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
+                napms((rand()%1000)+100); /*ATTESA TEMPO CASUALE PRIMA DI RIGENERARE NUOVO COCCODRILLO*/
+            }
+        }
+
+        else if(direzione == 2 && pos_coccodrillo->x-1 <= START_X_FLUSSI)
+        {
+            animazione=true;
+            
+            if(i==0 || i==2 || i==4 || i==6 || i==8)
+                strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
+            if(i==1 || i==3 || i==5 || i==7)
+                strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
+            if(i>8){
+                pos_coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO+2;
+                animazione=false;
+                i=0;
+                 setTipoCoccodrillo(pos_coccodrillo, direzione);
+                 strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
+                napms((rand()%1000)+100);
+            }
+        }
+
+  return animazione;
 }
 
 

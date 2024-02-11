@@ -97,7 +97,7 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
  * @param coccodrillo STRUTTURA DATI CONTENENTE LE COORDINATE DEL coccodrillo
  * @param direzione INTERO CHE DEFINISCE LA DIREZIONE (DESTRA=1, SINISTRA=1)
  */
-void coccodrilliFlusso(struct posizione *coccodrillo, int direzione)
+void muoviCoccodrillo(struct posizione *coccodrillo, int direzione)
 {
   /*MOVIMENTO A DESTRA*/
   if (direzione == 1)

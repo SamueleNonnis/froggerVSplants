@@ -124,7 +124,7 @@ void muoviSotto(struct posizione *posizioneOggetto);
 void muoviDestra(struct posizione *posizioneOggetto);
 void muoviSinistra(struct posizione *posizioneOggetto);
 void spostaOggetto(struct posizione *posizioneOggetto, int tastoPremuto);
-void coccodrilliFlusso(struct posizione *coccodrillo, int direzione);
+void muoviCoccodrillo(struct posizione *coccodrillo, int direzione);
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[3]);
 void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct ranaInfo *ranaInfo, WINDOW* finestra);
 
@@ -139,12 +139,19 @@ void animazioneRana(struct posizione *rana);
 
 /* --- LOGICA --- */
 void initPianta(struct posizione *pianta, int id);
+
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza);
+
 void initRana(struct posizione *rana);
 void initRanaInfo(struct ranaInfo *ranaInfo);
+
 void initPlayerInfo(struct gameInfo *playerInfo);
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
+
 int initCoccodrillo(struct posizione *coccodrillo, int flusso);
+void setTipoCoccodrillo(struct posizione *coccodrillo, int direzione);
+bool animazioneCoccodrilloBuono(int direzione, int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]);
+
 bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto);
 bool isSopraAlbero(struct posizione albero, struct posizione rana);
 int rilevaIngressoTana(struct posizione rana);

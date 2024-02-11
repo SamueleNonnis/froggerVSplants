@@ -11,62 +11,33 @@ void coccodrillo(int *fd_coordinate, int flusso){
     
     srand(getpid());                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
+    char idCoccodrillo[9];    
+    bool animazione=false;
+    int i;
+    int timeout = (rand()%621)+80;                                       /*INIZIALIZZA VALORE TIMEOUT*/
     int direzione = initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
-    int timeout = (rand()%501)+100;                                       /*INIZIALIZZA VALORE TIMEOUT*/
+    
+    strcpy(idCoccodrillo, pos_coccodrillo.idOggetto);
 
     close(fd_coordinate[0]);                                                  /*CHIUSURA DESCRITTORE DI LETTURA */
     write(fd_coordinate[1],&pos_coccodrillo,sizeof(pos_coccodrillo));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
         
-    char idCoccodrillo[9];    
-    strcpy(idCoccodrillo, pos_coccodrillo.idOggetto);
-    int i=0;
-    bool effetto=false;
     while(1) {
 
-        if(!effetto)
-            coccodrilliFlusso(&pos_coccodrillo, direzione);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
-        
+        if(!animazione){
+            i=0;
+            muoviCoccodrillo(&pos_coccodrillo, direzione);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
+        }
         
         close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
         write(fd_coordinate[1],&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+
+        animazione = animazioneCoccodrilloBuono(direzione, i, &pos_coccodrillo, idCoccodrillo);
+
+
+        if (animazione)
+            i++;
     
-
-        if(direzione == 1 && pos_coccodrillo.x + LUNGHEZZA_COCCODRILLO+2 > X_PLAYGROUND)
-        { 
-            effetto=true;
-            
-            if(i==0 || i==2 || i==4 || i==6 || i==8)
-                strcpy(pos_coccodrillo.idOggetto, "vuoto-coccodrillo");
-            if(i==1 || i==3 || i==5 || i==7)
-                strcpy(pos_coccodrillo.idOggetto, idCoccodrillo);
-            if(i>8){
-                pos_coccodrillo.x = -1;
-                effetto=false;
-                i=0;
-                strcpy(pos_coccodrillo.idOggetto, idCoccodrillo);
-                napms((rand()%1000)+100); /*ATTESA TEMPO CASUALE PRIMA DI RIGENERARE NUOVO COCCODRILLO*/
-            }
-            i++;
-        }
-
-        else if(direzione == 2 && pos_coccodrillo.x-1 <= START_X_FLUSSI)
-        {
-            effetto=true;
-            
-            if(i==0 || i==2 || i==4 || i==6 || i==8)
-                strcpy(pos_coccodrillo.idOggetto, "vuoto-coccodrillo");
-            if(i==1 || i==3 || i==5 || i==7)
-                strcpy(pos_coccodrillo.idOggetto, idCoccodrillo);
-            if(i>8){
-                pos_coccodrillo.x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO+2;
-                effetto=false;
-                i=0;
-                strcpy(pos_coccodrillo.idOggetto, idCoccodrillo);
-                napms((rand()%1000)+100);
-            }
-            i++;
-        }
-
         napms(timeout);                                                 /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }
