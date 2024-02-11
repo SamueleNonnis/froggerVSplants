@@ -94,45 +94,93 @@ void setTipoCoccodrillo(struct posizione *coccodrillo, int direzione){
 }
 
 
+/**
+ * 
+*/
+bool animazioneCoccodrilloCattivo(int direzione, int x_immersione, int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]){
+  bool immersione = false;
+  bool azzera=false;
+
+  if(pos_coccodrillo->x == x_immersione)
+  { 
+    immersione=true;
+            
+    if(i==0 || i==2 || i==4 || i==6 || i==8)
+      strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
+    if(i==1 || i==3 || i==5 || i==7)
+      strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
+    if(i>8){
+        immersione=false;
+        i=0;
+        setTipoCoccodrillo(pos_coccodrillo, direzione);
+        strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
+        napms((rand()%1000)+100); /*ATTESA TEMPO CASUALE PRIMA DI RIGENERARE NUOVO COCCODRILLO*/
+        azzera=true;
+      }
+    }
+
+  if(azzera){
+    if(direzione==1)
+      pos_coccodrillo->x = -1;
+    else if(direzione==2)
+      pos_coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO+2;
+
+    azzera=false;
+  }
+
+  return immersione;
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param direzione 
+ * @param i 
+ * @param pos_coccodrillo 
+ * @param idCoccodrillo 
+ * @return true 
+ * @return false 
+ */
 bool animazioneCoccodrilloBuono(int direzione, int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]){
 
   bool animazione = false;
-
-        if(direzione == 1 && pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO+2 > X_PLAYGROUND)
-        { 
-            animazione=true;
+  
+  if(direzione == 1 && pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO+2 > X_PLAYGROUND)
+  { 
+    animazione=true;
             
-            if(i==0 || i==2 || i==4 || i==6 || i==8)
-                strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
-            if(i==1 || i==3 || i==5 || i==7)
-                strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
-            if(i>8){
-                pos_coccodrillo->x = -1;
-                animazione=false;
-                i=0;
-                 setTipoCoccodrillo(pos_coccodrillo, direzione);
-                 strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
-                napms((rand()%1000)+100); /*ATTESA TEMPO CASUALE PRIMA DI RIGENERARE NUOVO COCCODRILLO*/
-            }
-        }
+    if(i==0 || i==2 || i==4 || i==6 || i==8)
+      strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
+    if(i==1 || i==3 || i==5 || i==7)
+      strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
+    if(i>8){
+        pos_coccodrillo->x = -1;
+        animazione=false;
+        i=0;
+        setTipoCoccodrillo(pos_coccodrillo, direzione);
+        strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
+        napms((rand()%1000)+100); /*ATTESA TEMPO CASUALE PRIMA DI RIGENERARE NUOVO COCCODRILLO*/
+      }
+    }
 
-        else if(direzione == 2 && pos_coccodrillo->x-1 <= START_X_FLUSSI)
-        {
-            animazione=true;
+  else if(direzione == 2 && pos_coccodrillo->x-1 <= START_X_FLUSSI)
+  {
+      animazione=true;
             
-            if(i==0 || i==2 || i==4 || i==6 || i==8)
-                strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
-            if(i==1 || i==3 || i==5 || i==7)
-                strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
-            if(i>8){
-                pos_coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO+2;
-                animazione=false;
-                i=0;
-                 setTipoCoccodrillo(pos_coccodrillo, direzione);
-                 strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
-                napms((rand()%1000)+100);
-            }
-        }
+      if(i==0 || i==2 || i==4 || i==6 || i==8)
+        strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
+      if(i==1 || i==3 || i==5 || i==7)
+        strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
+      if(i>8){
+        pos_coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO+2;
+        animazione=false;
+        i=0;
+        setTipoCoccodrillo(pos_coccodrillo, direzione);
+        strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
+        napms((rand()%1000)+100);
+      }
+    }
 
   return animazione;
 }

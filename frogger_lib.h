@@ -23,13 +23,13 @@
 
 /*--- SCHERMO ---*/
 #define MAXY 43                 /* RIGHE SCHERMO INIZIALE - STDSCR*/
-#define MAXX 66                 /* COLONNE SCHERMO INIZIALE - STDSCR */
+#define MAXX 130                 /* COLONNE SCHERMO INIZIALE - STDSCR */
 #define ALTEZZA_OGGETTO 3       /* ALTEZZA DEGLI OGGETTI SPRITE*/
 #define LUNGHEZZA_RANA 4        /* LUNGHEZZA IN CARATTERI SPRITE RANA*/
 #define LUNGHEZZA_COCCODRILLO 12       /* LUNGHEZZA IN CARATTERI SPRITE COCCODRILLO*/
 #define LUNGHEZZA_VITA 2        /* LUNGHEZZA IN CARATTERI SPRITE VITA*/
 #define Y_PLAYGROUND 38         /* DIMENSIONE VERTICALE AREA DI GIOCO*/
-#define X_PLAYGROUND 65         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
+#define X_PLAYGROUND 129         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
 #define ID_OGGETTO 20           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
 /*--- LOGICA ---*/
@@ -151,6 +151,7 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
 int initCoccodrillo(struct posizione *coccodrillo, int flusso);
 void setTipoCoccodrillo(struct posizione *coccodrillo, int direzione);
 bool animazioneCoccodrilloBuono(int direzione, int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]);
+bool animazioneCoccodrilloCattivo(int direzione, int x_immersione, int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]);
 
 bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto);
 bool isSopraAlbero(struct posizione albero, struct posizione rana);
