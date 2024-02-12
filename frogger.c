@@ -20,8 +20,9 @@ int main(){
 
     while (1){
         
-        WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
-        WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
+
+        WINDOW *infoWin=newwin(MAXY, getmaxx(stdscr), 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
+        WINDOW *gameBox=subwin(infoWin, MAXY-4, getmaxx(stdscr)-4, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
         
         stampaSfondo(gameBox, "benvenuto");                             /* STAMPA SCHERMATA DI BENVENUTO AL GIOCO*/
 

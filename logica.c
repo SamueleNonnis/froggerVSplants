@@ -48,22 +48,20 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
  * @param coccodrillo STRUTTURA DATI CONTENENTE COORDINATE DEL COCCODRILLO
  * @return int VALORE INTERO CHE DEFINISCE LA DIREZIONE 
  */
-int initCoccodrillo(struct posizione *coccodrillo, int flusso){
+void initCoccodrillo(struct posizione *coccodrillo, int flusso){
 
-  int direzione = (rand()%2)+1;            /*VIENE STABILITO LA DIREZIONE*/
+  coccodrillo->direzione = (rand()%2)+1;            /*VIENE STABILITO LA DIREZIONE*/
 
-  setTipoCoccodrillo(coccodrillo, direzione);
+  setTipoCoccodrillo(coccodrillo);
   
   for (int i = PRIMO_FLUSSO, y = START_Y_PRIMOFLUSSO; i <= OTTAVO_FLUSSO; i++, y-=3)
   {
     if(i == flusso){
       coccodrillo->y=y;
-      if(direzione==1)//VERSO DESTRA
+      if(coccodrillo->direzione==1)//VERSO DESTRA
         coccodrillo->x=START_X_FLUSSI-1;
-      else if(direzione==2)//VERSO SINISTRA
+      else if(coccodrillo->direzione==2)//VERSO SINISTRA
         coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
-    
-      return direzione;
     }
   }
 }
@@ -75,21 +73,26 @@ int initCoccodrillo(struct posizione *coccodrillo, int flusso){
  * @param coccodrillo 
  * @param tipo 
  */
-void setTipoCoccodrillo(struct posizione *coccodrillo, int direzione){
+void setTipoCoccodrillo(struct posizione *coccodrillo){
 
-  int tipo = (rand()%2)+1;   /*VIENE STABILIO IN MODO CASUALE*/
+  coccodrillo->tipo = (rand()%2)+1;   /*VIENE STABILIO IN MODO CASUALE*/
 
-  if(tipo==1){
-    if(direzione==1)
+  if(coccodrillo->tipo==1){
+    if(coccodrillo->direzione==1)
       strcpy(coccodrillo->idOggetto,"buonoDx");
     else
       strcpy(coccodrillo->idOggetto,"buonoSx");
   }
   else{
-    if(direzione==1)
+    if(coccodrillo->direzione==1)
       strcpy(coccodrillo->idOggetto,"cattivoDx");
     else
       strcpy(coccodrillo->idOggetto,"cattivoSx");
+
+    do{
+      coccodrillo->x_immersione = (rand()%81)+32;
+    }while(coccodrillo->x_immersione%2==0);
+    
   }
 }
 
@@ -97,11 +100,11 @@ void setTipoCoccodrillo(struct posizione *coccodrillo, int direzione){
 /**
  * 
 */
-bool animazioneCoccodrilloCattivo(int direzione, int x_immersione, int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]){
+bool animazioneCoccodrilloCattivo(int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]){
   bool immersione = false;
   bool azzera=false;
 
-  if(pos_coccodrillo->x == x_immersione)
+  if(pos_coccodrillo->x == pos_coccodrillo->x_immersione)
   { 
     immersione=true;
             
@@ -112,7 +115,7 @@ bool animazioneCoccodrilloCattivo(int direzione, int x_immersione, int i, struct
     if(i>8){
         immersione=false;
         i=0;
-        setTipoCoccodrillo(pos_coccodrillo, direzione);
+        setTipoCoccodrillo(pos_coccodrillo);
         strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
         napms((rand()%1000)+100); /*ATTESA TEMPO CASUALE PRIMA DI RIGENERARE NUOVO COCCODRILLO*/
         azzera=true;
@@ -120,9 +123,9 @@ bool animazioneCoccodrilloCattivo(int direzione, int x_immersione, int i, struct
     }
 
   if(azzera){
-    if(direzione==1)
+    if(pos_coccodrillo->direzione==1)
       pos_coccodrillo->x = -1;
-    else if(direzione==2)
+    else if(pos_coccodrillo->direzione==2)
       pos_coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO+2;
 
     azzera=false;
@@ -142,11 +145,11 @@ bool animazioneCoccodrilloCattivo(int direzione, int x_immersione, int i, struct
  * @return true 
  * @return false 
  */
-bool animazioneCoccodrilloBuono(int direzione, int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]){
+bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]){
 
   bool animazione = false;
   
-  if(direzione == 1 && pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO+2 > X_PLAYGROUND)
+  if(pos_coccodrillo->direzione == 1 && pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO+2 > X_PLAYGROUND)
   { 
     animazione=true;
             
@@ -158,13 +161,13 @@ bool animazioneCoccodrilloBuono(int direzione, int i, struct posizione *pos_cocc
         pos_coccodrillo->x = -1;
         animazione=false;
         i=0;
-        setTipoCoccodrillo(pos_coccodrillo, direzione);
+        setTipoCoccodrillo(pos_coccodrillo);
         strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
         napms((rand()%1000)+100); /*ATTESA TEMPO CASUALE PRIMA DI RIGENERARE NUOVO COCCODRILLO*/
       }
     }
 
-  else if(direzione == 2 && pos_coccodrillo->x-1 <= START_X_FLUSSI)
+  else if(pos_coccodrillo->direzione == 2 && pos_coccodrillo->x-1 <= START_X_FLUSSI)
   {
       animazione=true;
             
@@ -176,7 +179,7 @@ bool animazioneCoccodrilloBuono(int direzione, int i, struct posizione *pos_cocc
         pos_coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO+2;
         animazione=false;
         i=0;
-        setTipoCoccodrillo(pos_coccodrillo, direzione);
+        setTipoCoccodrillo(pos_coccodrillo);
         strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
         napms((rand()%1000)+100);
       }

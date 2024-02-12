@@ -16,12 +16,7 @@ void coccodrillo(int *fd_coordinate, int flusso){
     int i, j;
     int timeout = (rand()%621)+80;
 
-    int x_immersione;                                      /*INIZIALIZZA VALORE TIMEOUT*/
-    do{
-        x_immersione = (rand()%65)+32;
-    }while(x_immersione%2==0);
-
-    int direzione = initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
+    initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
     
     strcpy(idCoccodrillo, pos_coccodrillo.idOggetto);
 
@@ -33,22 +28,18 @@ void coccodrillo(int *fd_coordinate, int flusso){
         if(!animazione && !immersione){
             i=0;
             j=0;
-            do{
-                x_immersione = (rand()%65)+32;
-            }while(x_immersione%2==0);
-            muoviCoccodrillo(&pos_coccodrillo, direzione);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
+            muoviCoccodrillo(&pos_coccodrillo);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
         }
         
         close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
         write(fd_coordinate[1],&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
 
-        if(strcmp(pos_coccodrillo.idOggetto, "buonoSx")==0 || strcmp(pos_coccodrillo.idOggetto, "buonoDx")==0 || strcmp(pos_coccodrillo.idOggetto, "vuoto-coccodrillo")==0)
-            animazione = animazioneCoccodrilloBuono(direzione, i, &pos_coccodrillo, idCoccodrillo);
+        if(pos_coccodrillo.tipo == 1)
+            animazione = animazioneCoccodrilloBuono(i, &pos_coccodrillo, idCoccodrillo);
 
-        if(strcmp(pos_coccodrillo.idOggetto, "cattivoSx")==0 || strcmp(pos_coccodrillo.idOggetto, "cattivoDx")==0 || strcmp(pos_coccodrillo.idOggetto, "vuoto-coccodrillo")==0)
-       {     immersione = animazioneCoccodrilloCattivo(direzione, x_immersione, j, &pos_coccodrillo, idCoccodrillo);
+        else if(pos_coccodrillo.tipo == 2)
+            immersione = animazioneCoccodrilloCattivo(j, &pos_coccodrillo, idCoccodrillo);
             
-    }
         if (animazione)
             i++;
         if (immersione)
@@ -150,7 +141,6 @@ void pianta(int *fd_coordinate, int id){
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     int pid_proiettile, timeout = 300,statusProiettile=0;   
     int intervalloProiettile=(rand()%3501)+500;
-    bool spara=true;
     
     initPianta(&pos_pianta, id);                                /*INIZIALIZZA LA STRUTTURA DATI*/
     
@@ -159,10 +149,8 @@ void pianta(int *fd_coordinate, int id){
         
     while(1) {
 
-        
-
         waitpid(pid_proiettile, &statusProiettile, WNOHANG);
-        if(spara==TRUE && statusProiettile==0){
+        if(statusProiettile==0){
             pid_proiettile=fork();
             statusProiettile=1;
             //FIGLIO PROIETTILE

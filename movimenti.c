@@ -97,14 +97,14 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
  * @param coccodrillo STRUTTURA DATI CONTENENTE LE COORDINATE DEL coccodrillo
  * @param direzione INTERO CHE DEFINISCE LA DIREZIONE (DESTRA=1, SINISTRA=1)
  */
-void muoviCoccodrillo(struct posizione *coccodrillo, int direzione)
+void muoviCoccodrillo(struct posizione *coccodrillo)
 {
   /*MOVIMENTO A DESTRA*/
-  if (direzione == 1)
+  if (coccodrillo->direzione == 1)
     muoviDestra(coccodrillo); /*MOVIMENTO DEL COCCODRILLO A DESTRA*/
 
   /*MOVIMENTO A SINISTRA*/
-  else if (direzione == 2)
+  else
     muoviSinistra(coccodrillo);
 }
 
@@ -143,8 +143,6 @@ void spostaOggetto(struct posizione *posizioneOggetto, int tastoPremuto)
  *        SIMULANDO UNO SPOSTAMENTO VERSO L'ALTO DI UN OGGETTO
  *
  * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
- * @param maxx NUMERO DI COLONNE DELLO STDSCR O FINESTRA IN CUI SI MUOVE L'OGGETTO
- * @param maxy NUMERO DI RIGHE DELLO STDSCR O FINESTRA IN CUI SI MUOVE L'OGGETTO
  */
 void muoviSopra(struct posizione *posizioneOggetto)
 {
@@ -188,8 +186,6 @@ void muoviSopra(struct posizione *posizioneOggetto)
  *        SIMULANDO UNO SPOSTAMENTO VERSO IL BASSO DI UN OGGETTO
  *
  * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
- * @param maxx NUMERO DI COLONNE DELLO STDSCR O FINESTRA IN CUI SI MUOVE L'OGGETTO
- * @param maxy NUMERO DI RIGHE DELLO STDSCR O FINESTRA IN CUI SI MUOVE L'OGGETTO
  */
 void muoviSotto(struct posizione *posizioneOggetto)
 {
@@ -219,8 +215,6 @@ void muoviSotto(struct posizione *posizioneOggetto)
  *        SIMULANDO UNO SPOSTAMENTO VERSO DESTRA DI UN OGGETTO
  *
  * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
- * @param maxx NUMERO DI COLONNE DELLO STDSCR O FINESTRA IN CUI SI MUOVE L'OGGETTO
- * @param maxy NUMERO DI RIGHE DELLO STDSCR O FINESTRA IN CUI SI MUOVE L'OGGETTO
  */
 void muoviDestra(struct posizione *posizioneOggetto)
 {
@@ -258,8 +252,6 @@ void muoviDestra(struct posizione *posizioneOggetto)
  *        SIMULANDO UNO SPOSTAMENTO VERSO SINISTRA DI UN OGGETTO
  *
  * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
- * @param maxx NUMERO DI COLONNE DELLO STDSCR O FINESTRA IN CUI SI MUOVE L'OGGETTO
- * @param maxy NUMERO DI RIGHE DELLO STDSCR O FINESTRA IN CUI SI MUOVE L'OGGETTO
  */
 void muoviSinistra(struct posizione *posizioneOggetto)
 {
