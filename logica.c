@@ -37,7 +37,7 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
     strcpy(proiettile->idOggetto,"proiettile-pianta-3");
   
   
-  proiettile->x=pos_oggettoPartenza.x;
+  proiettile->x=pos_oggettoPartenza.x+2;
   proiettile->y=pos_oggettoPartenza.y;
 }
 
@@ -376,19 +376,34 @@ int rilevaIngressoTana(struct posizione rana){
 
     switch (rana.x)         /*RILEVA SE LA RANA SI TROVA IN UNA DELLE COORDINATE ORIZZONTALI DELLE 5 TANE*/
     {
-    case PRIMA_TANA_X:
+    case PRIMA_TANA_X1:
       return 1;
       break;
-    case SECONDA_TANA_X:
+    case PRIMA_TANA_X2:
+      return 1;
+      break;
+    case SECONDA_TANA_X1:
       return 2;
       break;
-    case TERZA_TANA_X:
+    case SECONDA_TANA_X2:
+      return 2;
+      break;
+    case TERZA_TANA_X1:
       return 3;
       break;
-    case QUARTA_TANA_X:
+    case TERZA_TANA_X2:
+      return 3;
+      break;
+    case QUARTA_TANA_X1:
       return 4;
       break;
-    case QUINTA_TANA_X:
+    case QUARTA_TANA_X2:
+      return 4;
+      break;
+    case QUINTA_TANA_X1:
+      return 5;
+      break;
+    case QUINTA_TANA_X2:
       return 5;
       break;
     }

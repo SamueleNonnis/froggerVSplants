@@ -158,17 +158,17 @@ void muoviSopra(struct posizione *posizioneOggetto)
   }
   else{
     // gestisce i bordi delle tane
-    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 1 && posizioneOggetto->x <= 4) || (posizioneOggetto->x + 3 >= 1 && posizioneOggetto->x + 3 <= 4)))
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 1 && posizioneOggetto->x <= 10) || (posizioneOggetto->x + 3 >= 1 && posizioneOggetto->x + 3 <= 10)))
       posizioneOggetto->y += PASSOY;
-    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 10 && posizioneOggetto->x <= 14) || (posizioneOggetto->x + 3 >= 10 && posizioneOggetto->x + 3 <= 14)))
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 21 && posizioneOggetto->x <= 35) || (posizioneOggetto->x + 3 >= 21 && posizioneOggetto->x + 3 <= 35)))
       posizioneOggetto->y += PASSOY;
-    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 20 && posizioneOggetto->x <= 24) || (posizioneOggetto->x + 3 >= 20 && posizioneOggetto->x + 3 <= 24)))
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 46 && posizioneOggetto->x <= 60) || (posizioneOggetto->x + 3 >= 46 && posizioneOggetto->x + 3 <= 60)))
       posizioneOggetto->y += PASSOY;
-    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 30 && posizioneOggetto->x <= 34) || (posizioneOggetto->x + 3 >= 30 && posizioneOggetto->x + 3 <= 34)))
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 71 && posizioneOggetto->x <= 85) || (posizioneOggetto->x + 3 >= 71 && posizioneOggetto->x + 3 <= 85)))
       posizioneOggetto->y += PASSOY;
-    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 40 && posizioneOggetto->x <= 44) || (posizioneOggetto->x + 3 >= 40 && posizioneOggetto->x + 3 <= 44)))
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 96 && posizioneOggetto->x <= 110) || (posizioneOggetto->x + 3 >= 96 && posizioneOggetto->x + 3 <= 110)))
       posizioneOggetto->y += PASSOY;
-    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 50 && posizioneOggetto->x <= 52) || (posizioneOggetto->x + 3 >= 50 && posizioneOggetto->x + 3 <= 52)))
+    if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 121 && posizioneOggetto->x <= 130) || (posizioneOggetto->x + 3 >= 121 && posizioneOggetto->x + 3 <= 130)))
       posizioneOggetto->y += PASSOY;
 
     // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
@@ -218,19 +218,6 @@ void muoviSotto(struct posizione *posizioneOggetto)
  */
 void muoviDestra(struct posizione *posizioneOggetto)
 {
-
-  // gestisce i bordi delle tane
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 5 && posizioneOggetto->x + PASSOX >= 7) || (posizioneOggetto->x ==6 && posizioneOggetto->x + PASSOX >= 8)))
-    posizioneOggetto->x -= PASSOX;
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 15 && posizioneOggetto->x + PASSOX >= 17) || (posizioneOggetto->x ==16 && posizioneOggetto->x + PASSOX >= 18)))
-    posizioneOggetto->x -= PASSOX;
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 25 && posizioneOggetto->x + PASSOX >= 27) || (posizioneOggetto->x ==26 && posizioneOggetto->x + PASSOX >= 28)))
-    posizioneOggetto->x -= PASSOX;
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 35 && posizioneOggetto->x + PASSOX >= 37) || (posizioneOggetto->x ==36 && posizioneOggetto->x + PASSOX >= 38)))
-    posizioneOggetto->x -= PASSOX;
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 45 && posizioneOggetto->x + PASSOX >= 47) || (posizioneOggetto->x ==46 && posizioneOggetto->x + PASSOX >= 48)))
-    posizioneOggetto->x -= PASSOX;
-
   // verifica se l'oggetto si trova al di fuori del bordo DESTRO della finestra PER LA RANA
   if (strcmp(posizioneOggetto->idOggetto, "ranaFerma")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoDx")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoSx")==0){
     if (posizioneOggetto->x + LUNGHEZZA_RANA + PASSOX > X_PLAYGROUND-PASSOX)
@@ -255,20 +242,8 @@ void muoviDestra(struct posizione *posizioneOggetto)
  */
 void muoviSinistra(struct posizione *posizioneOggetto)
 {
-  // gestisce i bordi delle tane
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 5 && posizioneOggetto->x - PASSOX < 4) || (posizioneOggetto->x == 6 && posizioneOggetto->x - PASSOX < 5)))
-    posizioneOggetto->x += PASSOX;
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 15 && posizioneOggetto->x - PASSOX < 14) || (posizioneOggetto->x == 16 && posizioneOggetto->x - PASSOX < 15)))
-    posizioneOggetto->x += PASSOX;
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 25 && posizioneOggetto->x - PASSOX < 24) || (posizioneOggetto->x == 26 && posizioneOggetto->x - PASSOX < 25)))
-    posizioneOggetto->x += PASSOX;
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 35 && posizioneOggetto->x - PASSOX < 34) || (posizioneOggetto->x == 36 && posizioneOggetto->x - PASSOX < 35)))
-    posizioneOggetto->x += PASSOX;
-  if (posizioneOggetto->y == 2 && ((posizioneOggetto->x == 45 && posizioneOggetto->x - PASSOX < 44) || (posizioneOggetto->x == 46 && posizioneOggetto->x - PASSOX < 45)))
-    posizioneOggetto->x += PASSOX;
-
   // previene eventuali overflow del bordo SINISTRO PER LA RANA
-  else if (strcmp(posizioneOggetto->idOggetto, "ranaFerma")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoDx")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoSx")==0){
+  if (strcmp(posizioneOggetto->idOggetto, "ranaFerma")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoDx")==0 || strcmp(posizioneOggetto->idOggetto, "ranaSaltoSx")==0){
     if (posizioneOggetto->x > 1 && posizioneOggetto->x - PASSOX != 2)
       posizioneOggetto->x -= PASSOX; // sposta l'oggetto verso sinistra (decrementa coordinata x)
   }

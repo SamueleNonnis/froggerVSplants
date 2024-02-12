@@ -57,11 +57,57 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
   int y=1, x=1;                                       /*COORDINATE PER STAMPA SU FINESTA*/    
   
   if(strcmp(sfondo, "areaGioco")==0){
-    do{
-      mvwprintw(finestra,y, x, playGround[y-1]);      /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
-      mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
-      y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
-    } while (y<=Y_PLAYGROUND);                        /*ITERAZIONE FINO AD ESAURIMENTO COORDINATE DELLA FINESTRA*/
+
+    for (int y= 1; y <= Y_PLAYGROUND; y++)
+    {
+      for (int x = 1; x <= X_PLAYGROUND; x++)
+      {
+        if(y==35 || y== 10)
+          mvwprintw(finestra,y, x, "_");
+        else
+          mvwprintw(finestra,y, x, " ");
+      }
+
+      if(y==1){
+        for (int x = 1; x <= X_PLAYGROUND; x++)
+        {
+          if((x>=10 && x<22) || (x>=35 && x<47) || (x>=60 && x<72) || (x>=85 && x<97) || (x>=110 && x< 122))
+            mvwprintw(finestra,y, x, "_");
+        }
+      }
+      if(y>1 && y<5){
+        for (int x = 1; x <= X_PLAYGROUND; x++)
+        {
+          if(x==10 || x==21 || x==35 || x==46 || x==60 || x==71 || x==85 || x==96 || x==110 || x==121)
+            mvwprintw(finestra,y, x, "|");
+          else
+            mvwprintw(finestra,y, x, " ");
+        }        
+      }
+
+      if(y==4){
+        for (int x = 1; x <= X_PLAYGROUND; x++)
+        {
+          if((x<10) || (x>=22 && x<35) || (x>=47 && x<60) || (x>=72 && x<85) || (x>=97 && x<110) || (x>=122 && x<=130))
+            mvwprintw(finestra,y, x, "_");
+          if((x>=11 && x<21) || (x>=36 && x<46) || (x>=61 && x<71) || (x>=86 && x<96) || (x>=111 && x< 121))
+            mvwprintw(finestra,y, x, " ");
+        }
+      }
+
+      if(y==24){
+        for (int x = 1; x <= X_PLAYGROUND; x+=5)
+        {
+          mvwprintw(finestra,y, x, "....1");
+        }
+      }
+      
+      mvwprintw(finestra,y, X_PLAYGROUND+1, "\n");
+    }
+    
+
+
+                     /*ITERAZIONE FINO AD ESAURIMENTO COORDINATE DELLA FINESTRA*/
   }
   else if(strcmp(sfondo, "benvenuto")==0){
     do{
@@ -131,39 +177,38 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
   int y = entita.y;                       /*COORDINATA Y POSIZIONE ENTITA*/
   int x = entita.x;                       /*COORDINATA X POSIZIONE ENTITA*/
   int i=0;                                /*INDICE PER SCANSIONE RIGHE SPRITE*/                              
-  char rigaPlayground[X_PLAYGROUND];      /*STRINGA CHE CONTIENE UNA RIGA DELLA SPRITE PLAYGROUND*/
 
   //VIENE COMMENTATO SOLO IL PRIMO CASO, SONO PRESENTI 9 SPRITE CIASCUNA IDENTIFICATA DA UNA STRINGA DIFFERENTE
 
   if(strcmp(entita.idOggetto, "ranaFerma") == 0){     /*SI IDENTIFICA L'ID DELL'ENTITA' DA STAMPARE*/
-    char *riga1="\\oo/",                              /*LE VARIE PARTI DELLA SPRITER VENGONO ALLOCATE E DEFINITE SU STRINGHE DIVERSE*/
-         *riga2="()()", 
-         *riga3="^  ^";
+    char *riga1="\\o o/",                              /*LE VARIE PARTI DELLA SPRITER VENGONO ALLOCATE E DEFINITE SU STRINGHE DIVERSE*/
+         *riga2="(###)", 
+         *riga3="^   ^";
 
     mvwprintw(finestra, y, x, riga1);                 /*VIENE STAMPATA OGNI STRINGA IN CORRISPONDENZA DELLA RIGA DELLA FINESTRA*/
     mvwprintw(finestra, y+1, x, riga2);               /*LA STAMPA AVVIENE IN FUNZIONE DELLE COORDINATE DELL'ENTITA*/
     mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "ranaSaltoDx") == 0){
-    char *riga1=" /O)", 
-         *riga2="( )\\", 
-         *riga3="//  ";
+    char *riga1="  /0)", 
+         *riga2="(  )\\", 
+         *riga3="/ /  ";
 
     mvwprintw(finestra, y, x, riga1);
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
   else if(strcmp(entita.idOggetto, "ranaSaltoSx") == 0){
-    char *riga1="(O\\ ", 
-         *riga2="/( )", 
-         *riga3="  \\\\";
+    char *riga1="(0\\  ", 
+         *riga2="/(  )", 
+         *riga3="  \\ \\";
 
     mvwprintw(finestra, y, x, riga1);
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "pianta-1") == 0 || strcmp(entita.idOggetto, "pianta-2") == 0 || strcmp(entita.idOggetto, "pianta-3") == 0){
-    mvwprintw(finestra, y, x, "$");
+    mvwprintw(finestra, y, x, "  $  ");
   }
   else if (strcmp(entita.idOggetto, "proiettile-rana") == 0 || strcmp(entita.idOggetto, "proiettile-pianta-1") == 0 || strcmp(entita.idOggetto, "proiettile-pianta-2") == 0 || strcmp(entita.idOggetto, "proiettile-pianta-3") == 0){  
     mvwprintw(finestra, y, x, "o");
