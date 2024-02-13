@@ -7,14 +7,14 @@
  * @param fd_coordinate FILE DESCRIPTOR PIPE
  * @param flusso VALORE INTERO CHE IDENTIFICA IL FLUSSO (VARIA IN BASE AL PROCESSO CHE CHIAMA LA FUNZIONE)
  */
-void coccodrillo(int *fd_coordinate, int flusso){
+void coccodrillo(int *fd_coordinate, int *fd_segnali, int flusso){
     
     srand(getpid());                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
     char idCoccodrillo[9];    
     bool animazione=false, immersione = false;
     int i, j;
-    int timeout = (rand()%621)+80;
+    int timeout = (rand()%1000)+300;
 
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
     
@@ -55,7 +55,7 @@ void coccodrillo(int *fd_coordinate, int flusso){
  * 
  * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void rana(int *fd_coordinate, int *fd_proiettili){
+void rana(int *fd_coordinate, int *fd_segnali, int *fd_trasporto){
 
     int pid_proiettile;
     int tastoPremuto;
@@ -76,7 +76,7 @@ void rana(int *fd_coordinate, int *fd_proiettili){
             statusProiettile=1;
             //FIGLIO PROIETTILE
             if(pid_proiettile == 0){
-                proiettile(fd_coordinate, pos_rana, 0);
+                proiettile(fd_coordinate, fd_segnali, pos_rana, 0);
             }
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
@@ -98,7 +98,7 @@ void rana(int *fd_coordinate, int *fd_proiettili){
  * 
  * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza, int intervalloProiettile){
+void proiettile(int *fd_coordinate, int *fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile){
 
     napms(intervalloProiettile);
     srand(getpid()); 
@@ -135,7 +135,7 @@ void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza, int in
  * 
  * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void pianta(int *fd_coordinate, int id){
+void pianta(int *fd_coordinate,int *fd_segnali, int id){
 
     srand(getpid());  
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
@@ -155,7 +155,7 @@ void pianta(int *fd_coordinate, int id){
             statusProiettile=1;
             //FIGLIO PROIETTILE
             if(pid_proiettile == 0){
-                proiettile(fd_coordinate, pos_pianta, intervalloProiettile);
+                proiettile(fd_coordinate, fd_segnali, pos_pianta, intervalloProiettile);
             }
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
@@ -176,16 +176,13 @@ void pianta(int *fd_coordinate, int id){
  * 
  * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void frogger (int *fd_coordinate, WINDOW *infoWin, WINDOW *gameBox){
+void frogger (int *fd_coordinate, int *fd_segnali, int *fd_trasporto, WINDOW *infoWin, WINDOW *gameBox){
 
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
     struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
     struct ranaInfo ranaInfo;                                       /*STRUTTURA DATI PER INFORMAZIONI SULLO SPOSTAMENTO DELLA RANA*/
 
-    bool exit=false, sconfitta=false;
-
-
-    initPosizioniEntita(posizioni_entita);                          /*INIZIALIZZAZIONE STRUTTURA PER LE POSIZIONI DELLE ENTITA*/
+    //initPosizioniEntita(posizioni_entita);                          /*INIZIALIZZAZIONE STRUTTURA PER LE POSIZIONI DELLE ENTITA*/
     initPlayerInfo(&playerInfo);                                    /*INIZIALIZZAZIONE INFORMAZIONI DELLA PARTITA*/
     initRanaInfo(&ranaInfo);                                        /*INIZIALIZZAZIONE INFORMAZIONI SUL MOVIMENTO DELLA RANA*/
 
@@ -195,7 +192,7 @@ void frogger (int *fd_coordinate, WINDOW *infoWin, WINDOW *gameBox){
         read(fd_coordinate[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
         aggiornaPosizioni(valore_letto, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
         
-       // movimentoRana(posizioni_entita, &ranaInfo, infoWin);        
+        //movimentoRana(posizioni_entita, &ranaInfo, infoWin);        
         //mvwprintw(infoWin, 1, 36, "pos0x-[%d ]", posizioni_entita[0].x);
         //mvwprintw(infoWin, 2, 36, "pos0y-[%d ]", posizioni_entita[0].y);
         
@@ -204,12 +201,12 @@ void frogger (int *fd_coordinate, WINDOW *infoWin, WINDOW *gameBox){
         stampaEntita(gameBox, posizioni_entita);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
         //stampaInfo(infoWin, playerInfo);                          /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
 
-        if (rilevaIngressoTana(posizioni_entita[0])!=0)
+        /*if (rilevaIngressoTana(posizioni_entita[0])!=0)
         {
             stampaSfondo(gameBox, "vittoria");
             napms(1500);
             _exit(1);
-        }
+        }*/
         
         
         box(infoWin, 0, 0);                                         /*DISEGNA I BORDI DELLE FINESTRE*/                    

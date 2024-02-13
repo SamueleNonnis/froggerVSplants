@@ -215,18 +215,18 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
   }
   else if (strcmp(entita.idOggetto, "buonoDx") == 0){
 
-    char *riga1=" \\  \\       ", 
-         *riga2="-(OOO)=(0)::", 
-         *riga3=" /  /       ";
+    char *riga1=" \\     \\       ", 
+         *riga2="-(OOOOOO)=(0)::", 
+         *riga3=" /     /       ";
 
     mvwprintw(finestra, y, x, riga1);
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "buonoSx") == 0){
-    char *riga1="       /  / ", 
-         *riga2="::(0)=(OOO)-", 
-         *riga3="       \\  \\ ";
+    char *riga1="       /     / ", 
+         *riga2="::(0)=(OOOOOO)-", 
+         *riga3="       \\     \\ ";
 
     mvwprintw(finestra, y, x, riga1);
     mvwprintw(finestra, y+1, x, riga2);
@@ -234,18 +234,18 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
   }
   else if (strcmp(entita.idOggetto, "cattivoDx") == 0){
 
-    char *riga1=" \\  \\       ", 
-         *riga2="-{XXX}=[+]::", 
-         *riga3=" /  /       ";
+    char *riga1=" \\     \\       ", 
+         *riga2="-{XXXXXX}=[+]::", 
+         *riga3=" /     /       ";
 
     mvwprintw(finestra, y, x, riga1);
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
   else if (strcmp(entita.idOggetto, "cattivoSx") == 0){
-    char *riga1="       /  / ", 
-         *riga2="::[+]={XXX}-", 
-         *riga3="       \\  \\ ";
+    char *riga1="       /     / ", 
+         *riga2="::[+]={XXXXXX}-", 
+         *riga3="       \\     \\";
 
     mvwprintw(finestra, y, x, riga1);
     mvwprintw(finestra, y+1, x, riga2);

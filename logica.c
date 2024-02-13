@@ -2,21 +2,14 @@
 
 
 /**
- * @brief FUNZIONE CHE RILEVA SOVRAPPOSIZIONE TRA L'OGGETTO RANA E ALBERO
+ * @brief INIZIALIZZA LA STRUTTURA DATI CHE CONTIENE LE COORDINATE DELLA RANA CON LE COORDINATE E L'ID
  * 
- * @param albero STRUTTURA DATI CONTENENTE LA POSIZIONE DELL'ALBERO
- * @param rana STRUTTURA DATI CONTENENTE LA POSIZIONE DELLA RANA
- * @return TRUE SE RANA SOPRA ALBERO 
- * @return FALSE SE RANA FUORI DALL'ALBERO 
+ * @param rana STRUTTURA DATI DA INIZIALIZZARE
  */
-bool isSopraAlbero(struct posizione albero, struct posizione rana){
-
-  if((strcmp(albero.idOggetto, "primoAlberoSx")==0) || (strcmp(albero.idOggetto, "primoAlberoDx")==0)){
-    if(((albero.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= albero.x+LUNGHEZZA_COCCODRILLO-1)) && (albero.y==rana.y))
-      return true;
-  }
-
-  return false;
+void initRana(struct posizione *rana){
+  strcpy(rana->idOggetto,"ranaFerma");
+  rana->x=START_X_RANA;
+  rana->y=START_Y_RANA;
 }
 
 
@@ -59,9 +52,9 @@ void initCoccodrillo(struct posizione *coccodrillo, int flusso){
     if(i == flusso){
       coccodrillo->y=y;
       if(coccodrillo->direzione==1)//VERSO DESTRA
-        coccodrillo->x=START_X_FLUSSI-1;
+        coccodrillo->x=START_X_FLUSSI-PASSOX+1;
       else if(coccodrillo->direzione==2)//VERSO SINISTRA
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+2;
+        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+PASSOX;
     }
   }
 }
@@ -76,6 +69,9 @@ void initCoccodrillo(struct posizione *coccodrillo, int flusso){
 void setTipoCoccodrillo(struct posizione *coccodrillo){
 
   coccodrillo->tipo = (rand()%2)+1;   /*VIENE STABILIO IN MODO CASUALE*/
+  int coordinateImmersione[16];
+  for (int i = 0, x=31; i < 16; i++, x+=5)
+    coordinateImmersione[i]=x;
 
   if(coccodrillo->tipo==1){
     if(coccodrillo->direzione==1)
@@ -90,10 +86,98 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
       strcpy(coccodrillo->idOggetto,"cattivoSx");
 
     do{
-      coccodrillo->x_immersione = (rand()%81)+32;
+      coccodrillo->x_immersione = coordinateImmersione[(rand()%16)+0];
     }while(coccodrillo->x_immersione%2==0);
     
   }
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param proiettile 
+ */
+void initPianta(struct posizione *pianta, int id){
+
+  int coordinatePiante[24];
+  for (int i = 0, x=6; i < 24; i++, x+=5)
+    coordinatePiante[i]=x;
+
+  switch (id)
+  {
+    case 1:
+        strcpy(pianta->idOggetto,"pianta-1");
+        pianta->x=coordinatePiante[(rand()%8)+0];  
+        pianta->y=(rand()%4)+6;
+      break;
+
+    case 2:
+        strcpy(pianta->idOggetto,"pianta-2");
+        pianta->x=coordinatePiante[(rand()%8)+8];
+        pianta->y=(rand()%4)+6;
+      break;
+    
+    case 3:
+        strcpy(pianta->idOggetto,"pianta-3");
+        pianta->x=coordinatePiante[(rand()%8)+16];  
+        pianta->y=(rand()%4)+6;
+      break;
+
+    default:
+      break;
+  }
+}
+
+
+/**
+ * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI SPOSTAMENTO
+ *        E TRASPORTO DELLA RANA
+ * 
+ * @param ranaInfo STRUTTURA DATI PER LE INFORMAZIONI DELLA RANA
+ */
+void initRanaInfo(struct ranaInfo *ranaInfo){
+
+  ranaInfo->x_rana_trasportata=0;
+  ranaInfo->differenza_trasporto=0;
+  ranaInfo->temp_x=0;
+
+  memset(ranaInfo->temp_x_alberi, 0, sizeof(ranaInfo->temp_x_alberi));
+  ranaInfo->temp_x_alberi[0]=START_X_RANA;
+  
+  ranaInfo->passo_destra=false;
+  ranaInfo->passo_sinistra=false;
+  ranaInfo->trasportata=false;
+}
+
+
+/**
+ * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI GIOCO
+ *        CON LE INFORMAZIONI DI GIOCO INIZIALI
+ * 
+ * @param playerInfo STRUTTURA DATI PER LE INFORMAZIONI DI GIOCO
+ */
+void initPlayerInfo(struct gameInfo *playerInfo){
+  playerInfo->vite=4;
+  playerInfo->tempoResiduo=60;
+  playerInfo->punteggio=0;
+  playerInfo->manche=1;
+  playerInfo->bonusPoints=0;
+  playerInfo->puntiPenalita=0;
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param ranaInfo 
+ */
+void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
+
+  memset(posizioni_entita, 0, sizeof(struct posizione)*NUMERO_ENTITA);
+
+  posizioni_entita[0].x=START_X_RANA;
+  posizioni_entita[0].y=START_Y_RANA;
 }
 
 
@@ -124,9 +208,9 @@ bool animazioneCoccodrilloCattivo(int i, struct posizione *pos_coccodrillo, char
 
   if(azzera){
     if(pos_coccodrillo->direzione==1)
-      pos_coccodrillo->x = -1;
+      pos_coccodrillo->x = START_X_FLUSSI-PASSOX+1;
     else if(pos_coccodrillo->direzione==2)
-      pos_coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO+2;
+      pos_coccodrillo->x = X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+PASSOX;
 
     azzera=false;
   }
@@ -149,7 +233,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
 
   bool animazione = false;
   
-  if(pos_coccodrillo->direzione == 1 && pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO+2 > X_PLAYGROUND)
+  if(pos_coccodrillo->direzione == 1 && pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO >= X_PLAYGROUND)
   { 
     animazione=true;
             
@@ -158,7 +242,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
     if(i==1 || i==3 || i==5 || i==7)
       strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
     if(i>8){
-        pos_coccodrillo->x = -1;
+        pos_coccodrillo->x = START_X_FLUSSI-PASSOX+1;
         animazione=false;
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
@@ -167,7 +251,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
       }
     }
 
-  else if(pos_coccodrillo->direzione == 2 && pos_coccodrillo->x-1 <= START_X_FLUSSI)
+  else if(pos_coccodrillo->direzione == 2 && pos_coccodrillo->x <= START_X_FLUSSI+1)
   {
       animazione=true;
             
@@ -176,7 +260,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
       if(i==1 || i==3 || i==5 || i==7)
         strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
       if(i>8){
-        pos_coccodrillo->x = X_PLAYGROUND - LUNGHEZZA_COCCODRILLO+2;
+        pos_coccodrillo->x = X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+PASSOX;
         animazione=false;
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
@@ -186,18 +270,6 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
     }
 
   return animazione;
-}
-
-
-/**
- * @brief INIZIALIZZA LA STRUTTURA DATI CHE CONTIENE LE COORDINATE DELLA RANA CON LE COORDINATE E L'ID
- * 
- * @param rana STRUTTURA DATI DA INIZIALIZZARE
- */
-void initRana(struct posizione *rana){
-  strcpy(rana->idOggetto,"ranaFerma");
-  rana->x=START_X_RANA;
-  rana->y=START_Y_RANA;
 }
 
 
@@ -298,55 +370,32 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
 
 
 /**
- * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI GIOCO
- *        CON LE INFORMAZIONI DI GIOCO INIZIALI
- * 
- * @param playerInfo STRUTTURA DATI PER LE INFORMAZIONI DI GIOCO
- */
-void initPlayerInfo(struct gameInfo *playerInfo){
-  playerInfo->vite=4;
-  playerInfo->tempoResiduo=60;
-  playerInfo->punteggio=0;
-  playerInfo->manche=1;
-  playerInfo->bonusPoints=0;
-  playerInfo->puntiPenalita=0;
-}
-
-
-
-/**
- * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI SPOSTAMENTO
- *        E TRASPORTO DELLA RANA
- * 
- * @param ranaInfo STRUTTURA DATI PER LE INFORMAZIONI DELLA RANA
- */
-void initRanaInfo(struct ranaInfo *ranaInfo){
-
-  ranaInfo->x_rana_trasportata=0;
-  ranaInfo->differenza_trasporto=0;
-  ranaInfo->temp_x=0;
-
-  memset(ranaInfo->temp_x_alberi, 0, sizeof(ranaInfo->temp_x_alberi));
-  ranaInfo->temp_x_alberi[0]=START_X_RANA;
-  
-  ranaInfo->passo_destra=false;
-  ranaInfo->passo_sinistra=false;
-  ranaInfo->trasportata=false;
-}
-
-
-
-/**
  * @brief 
  * 
- * @param ranaInfo 
+ * @param posizioni_entita 
+ * @param fd_segnali 
  */
-void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd_segnali, int *fd_trasporto){
 
-  memset(posizioni_entita, 0, sizeof(struct posizione)*NUMERO_ENTITA);
+}
 
-  posizioni_entita[0].x=START_X_RANA;
-  posizioni_entita[0].y=START_Y_RANA;
+
+/**
+ * @brief FUNZIONE CHE RILEVA SOVRAPPOSIZIONE TRA L'OGGETTO RANA E ALBERO
+ * 
+ * @param albero STRUTTURA DATI CONTENENTE LA POSIZIONE DELL'ALBERO
+ * @param rana STRUTTURA DATI CONTENENTE LA POSIZIONE DELLA RANA
+ * @return TRUE SE RANA SOPRA ALBERO 
+ * @return FALSE SE RANA FUORI DALL'ALBERO 
+ */
+bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana){
+
+  if((strcmp(coccodrillo.tipo, "BuonoDx")==0) || (strcmp(coccodrillo.idOggetto, "cattivoDx")==0)){
+    if(((coccodrillo.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= coccodrillo.x+LUNGHEZZA_COCCODRILLO-1)) && (coccodrillo.y==rana.y))
+      return true;
+  }
+
+  return false;
 }
 
 
@@ -423,8 +472,6 @@ int setTimeout(int flusso){
 }
 
 
-
-
 void debug(WINDOW* finestra,  struct ranaInfo ranaInfo){
   wrefresh(finestra);
   
@@ -439,35 +486,3 @@ void debug(WINDOW* finestra,  struct ranaInfo ranaInfo){
   mvwprintw(finestra, 1, 24, "temp_x-[%d ]", ranaInfo.temp_x);
 }
 
-
-/**
- * @brief 
- * 
- * @param proiettile 
- */
-void initPianta(struct posizione *pianta, int id){
-
-  switch (id)
-  {
-    case 1:
-        strcpy(pianta->idOggetto,"pianta-1");
-        pianta->x=(rand()%19)+3;
-        pianta->y=(rand()%4)+6;
-      break;
-
-    case 2:
-        strcpy(pianta->idOggetto,"pianta-2");
-        pianta->x=(rand()%20)+21;
-        pianta->y=(rand()%4)+6;
-      break;
-    
-    case 3:
-        strcpy(pianta->idOggetto,"pianta-3");
-        pianta->x=(rand()%20)+41;
-        pianta->y=(rand()%4)+6;
-      break;
-
-    default:
-      break;
-  }
-}

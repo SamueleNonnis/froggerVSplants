@@ -28,7 +28,7 @@
 #define X_PLAYGROUND 131         /* DIMENSIONE ORIZZONTALE AREA DI GIOCO*/
 #define ALTEZZA_OGGETTO 3       /* ALTEZZA DEGLI OGGETTI SPRITE*/
 #define LUNGHEZZA_RANA 5        /* LUNGHEZZA IN CARATTERI SPRITE RANA*/
-#define LUNGHEZZA_COCCODRILLO 12       /* LUNGHEZZA IN CARATTERI SPRITE COCCODRILLO*/
+#define LUNGHEZZA_COCCODRILLO 15       /* LUNGHEZZA IN CARATTERI SPRITE COCCODRILLO*/
 #define LUNGHEZZA_VITA 2        /* LUNGHEZZA IN CARATTERI SPRITE VITA*/
 #define ID_OGGETTO 20           /* DIMENSIONE IDENTIFICATIVO SPRITE*/
 
@@ -59,7 +59,7 @@
 #define QUINTA_TANA_X1 111        /*COORDINATE QUINTA TANA*/
 #define QUINTA_TANA_X2 116        /*COORDINATE QUINTA TANA*/
 
-#define START_X_RANA 31         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
+#define START_X_RANA 61         /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
 #define START_Y_RANA 35         /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
 
 #define START_X_FLUSSI 0        /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA COCCODRILLO*/
@@ -120,11 +120,11 @@ char vita[LUNGHEZZA_VITA];
 
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
-void rana(int *fd_coordinate, int *fd_proiettili);
-void coccodrillo(int *fd_coordinate, int flusso);
-void proiettile(int *fd_coordinate, struct posizione pos_oggettoPartenza, int intervalloProiettile);
-void frogger(int *fd_coordinate, WINDOW *infoWin, WINDOW *gameBox);
-void pianta(int *fd_coordinate, int id);
+void rana(int *fd_coordinate, int *fd_segnali,int *fd_trasporto);
+void coccodrillo(int *fd_coordinate, int *fd_segnali, int flusso);
+void proiettile(int *fd_coordinate, int *fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
+void frogger(int *fd_coordinate, int *fd_segnali, int *fd_trasporto, WINDOW *infoWin, WINDOW *gameBox);
+void pianta(int *fd_coordinate, int *fd_segnali, int id);
 
 /* --- MOVIMENTI ---*/
 void muoviSopra(struct posizione *posizioneOggetto);
@@ -161,8 +161,10 @@ void setTipoCoccodrillo(struct posizione *coccodrillo);
 bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]);
 bool animazioneCoccodrilloCattivo(int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]);
 
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd_segnali, int *fd_trasporto);
+
 bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto);
-bool isSopraAlbero(struct posizione albero, struct posizione rana);
+bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);
 int rilevaIngressoTana(struct posizione rana);
 void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]);
 int setTimeout();

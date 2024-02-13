@@ -3,7 +3,9 @@
 int main(){
 
     int fd_coordinate[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE*/
-    int fd_proiettili[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE PROIETTILI*/
+    int fd_segnali[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE PROIETTILI*/
+    int fd_trasporto[2];
+
     int pid_rana;                   /*PID PROCESSO RANA*/
     int pid_frogger;                /*PID PROCESSO FROGGER*/    
     int pid_coccodrilli[8];         /*PID PROCESSI COCCODRILLO*/
@@ -40,7 +42,11 @@ int main(){
                 perror("Errore nella creazione della pipe!");
                 _exit(1);
             }
-            if(pipe(fd_proiettili) == -1){
+            if(pipe(fd_segnali) == -1){
+                perror("Errore nella creazione della pipe!");
+                _exit(1);
+            }
+            if(pipe(fd_trasporto) == -1){
                 perror("Errore nella creazione della pipe!");
                 _exit(1);
             }
@@ -106,7 +112,7 @@ int main(){
 
                                                             //FIGLIO FROGGER
                                                             else if(pid_frogger == 0)
-                                                                frogger(fd_coordinate, infoWin, gameBox);
+                                                                frogger(fd_coordinate, fd_segnali, fd_trasporto, infoWin, gameBox);
 
                                                             //ERRORE FORK FROGGER
                                                             else if(pid_frogger < 0 ){
@@ -116,7 +122,7 @@ int main(){
                                                         }
                                                         //FIGLIO PROIETTILE 3
                                                         else if(pid_pianta[2] == 0)
-                                                            pianta(fd_coordinate, 3);
+                                                            pianta(fd_coordinate, fd_segnali, 3);
 
                                                         //ERRORE FORK PROIETTILE 3
                                                         else if(pid_pianta[2] < 0 ){
@@ -126,7 +132,7 @@ int main(){
                                                     }
                                                     //FIGLIO PROIETTILE 2
                                                     else if(pid_pianta[1] == 0)
-                                                        pianta(fd_coordinate, 2);
+                                                        pianta(fd_coordinate, fd_segnali, 2);
 
                                                     //ERRORE FORK PROIETTILE 2
                                                     else if(pid_pianta[1] < 0 ){
@@ -136,7 +142,7 @@ int main(){
                                                 }
                                                 //FIGLIO PROIETTILE
                                                 else if(pid_pianta[0] == 0)
-                                                    pianta(fd_coordinate, 1);
+                                                    pianta(fd_coordinate, fd_segnali, 1);
 
                                                 //ERRORE FORK PROIETTILE
                                                 else if(pid_pianta[0] < 0 ){
@@ -146,7 +152,7 @@ int main(){
                                             }
                                             //FIGLIO OTTAVO FLUSSO
                                             else if(pid_coccodrilli[7] == 0)
-                                                coccodrillo(fd_coordinate, OTTAVO_FLUSSO);
+                                                coccodrillo(fd_coordinate, fd_segnali, OTTAVO_FLUSSO);
 
                                             //ERRORE FORK FIGLIO OTTAVO FLUSSO
                                             else if(pid_coccodrilli[7] < 0 ){
@@ -156,7 +162,7 @@ int main(){
                                         }
                                         //FIGLIO SETTIMO FLUSSO
                                         else if(pid_coccodrilli[6] == 0)
-                                            coccodrillo(fd_coordinate, SETTIMO_FLUSSO);
+                                            coccodrillo(fd_coordinate, fd_segnali, SETTIMO_FLUSSO);
 
                                         //ERRORE FORK FIGLIO SETTIMO FLUSSO
                                         else if(pid_coccodrilli[6] < 0 ){
@@ -166,7 +172,7 @@ int main(){
                                     }
                                     //FIGLIO SESTO FLUSSO
                                     else if(pid_coccodrilli[5] == 0)
-                                        coccodrillo(fd_coordinate, SESTO_FLUSSO);
+                                        coccodrillo(fd_coordinate, fd_segnali, SESTO_FLUSSO);
 
                                     //ERRORE FORK FIGLIO SESTO FLUSSO
                                     else if(pid_coccodrilli[5] < 0 ){
@@ -177,7 +183,7 @@ int main(){
 
                                 //FIGLIO QUINTO FLUSSO
                                 else if(pid_coccodrilli[4] == 0)
-                                    coccodrillo(fd_coordinate, QUINTO_FLUSSO);
+                                    coccodrillo(fd_coordinate, fd_segnali, QUINTO_FLUSSO);
 
                                 //ERRORE FORK FIGLIO QUINTO FLUSSO
                                 else if(pid_coccodrilli[4] < 0 ){
@@ -188,7 +194,7 @@ int main(){
 
                             //FIGLIO QUARTO FLUSSO
                             else if(pid_coccodrilli[3] == 0)
-                                coccodrillo(fd_coordinate, QUARTO_FLUSSO);
+                                coccodrillo(fd_coordinate, fd_segnali, QUARTO_FLUSSO);
 
                             //ERRORE FORK FIGLIO QUARTO FLUSSO
                             else if(pid_coccodrilli[3] < 0 ){
@@ -199,7 +205,7 @@ int main(){
 
                         //FIGLIO TERZO FLUSSO
                         else if(pid_coccodrilli[2] == 0)
-                            coccodrillo(fd_coordinate, TERZO_FLUSSO);
+                            coccodrillo(fd_coordinate, fd_segnali, TERZO_FLUSSO);
 
                         //ERRORE FORK FIGLIO TERZO FLUSSO
                         else if(pid_coccodrilli[2] < 0 ){
@@ -210,7 +216,7 @@ int main(){
 
                     //FIGLIO SECONDO FLUSSO
                     else if(pid_coccodrilli[1] == 0)
-                        coccodrillo(fd_coordinate, SECONDO_FLUSSO);
+                        coccodrillo(fd_coordinate, fd_segnali, SECONDO_FLUSSO);
 
                     //ERRORE FORK FIGLIO SECONDO FLUSSO
                     else if(pid_coccodrilli[1] < 0 ){
@@ -221,7 +227,7 @@ int main(){
 
                 //FIGLIO PRIMO FLUSSO
                 else if(pid_coccodrilli[0] == 0)
-                    coccodrillo(fd_coordinate, PRIMO_FLUSSO);
+                    coccodrillo(fd_coordinate, fd_segnali, PRIMO_FLUSSO);
 
                 //ERRORE FORK FIGLIO PRIMO FLUSSO
                 else if(pid_coccodrilli[0] < 0 ){
@@ -232,7 +238,7 @@ int main(){
 
             //FIGLIO RANA
             else if(pid_rana == 0)
-                rana(fd_coordinate, fd_proiettili);
+                rana(fd_coordinate, fd_segnali, fd_trasporto);
 
             //ERRORE FORK FIGLIO RANA
             else if(pid_rana < 0 ){

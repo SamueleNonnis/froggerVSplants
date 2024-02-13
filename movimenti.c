@@ -57,7 +57,7 @@ void movimentoRana(struct posizione posizioni_entita[NUMERO_ENTITA], struct rana
  */
 bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_x_alberi[4])
 {
-  if (isSopraAlbero(posizioni_entita[4], posizioni_entita[0]))
+  if (isSopraCoccodrillo(posizioni_entita[4], posizioni_entita[0]))
   {
     if ((posizioni_entita[4].x == temp_x_alberi[1]-PASSOX) && (posizioni_entita[0].x == temp_x_alberi[0]))
       muoviSinistra(&posizioni_entita[0]);
@@ -67,7 +67,7 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
 
     return true;
   }
-  else if (isSopraAlbero(posizioni_entita[5], posizioni_entita[0]))
+  else if (isSopraCoccodrillo(posizioni_entita[5], posizioni_entita[0]))
   {
     if ((posizioni_entita[5].x == temp_x_alberi[2]-PASSOX) && (posizioni_entita[0].x == temp_x_alberi[0]))
       muoviSinistra(&posizioni_entita[0]);
@@ -77,7 +77,7 @@ bool trasportoAlbero(struct posizione posizioni_entita[NUMERO_ENTITA], int temp_
 
     return true;
   }
-  else if (isSopraAlbero(posizioni_entita[6], posizioni_entita[0]))
+  else if (isSopraCoccodrillo(posizioni_entita[6], posizioni_entita[0]))
   {
     if ((posizioni_entita[6].x == temp_x_alberi[3]-PASSOX) &&  (posizioni_entita[0].x == temp_x_alberi[0]))
       muoviSinistra(&posizioni_entita[0]);
@@ -231,7 +231,7 @@ void muoviDestra(struct posizione *posizioneOggetto)
   }
   // previene eventuali overflow del bordo DESTRO PER GLI ALTRI OGGETTI
   else if (posizioneOggetto->x < X_PLAYGROUND)
-    posizioneOggetto->x += 2; // sposta l'oggetto verso destra (incrementa coordinata x)
+    posizioneOggetto->x += 5; // sposta l'oggetto verso destra (incrementa coordinata x)
 }
 
 /** ------[VERSIONE AD-HOC PER VESPA-CONTADINO (le dimensioni della finestra possono variare)]------
@@ -250,5 +250,5 @@ void muoviSinistra(struct posizione *posizioneOggetto)
 
   // previene eventuali overflow del bordo SINISTRO PER GLI ALTRI OGGETTI
   else if (posizioneOggetto->x > START_X_FLUSSI)
-    posizioneOggetto->x -= 2; // sposta l'oggetto verso sinistra (decrementa coordinata x)
+    posizioneOggetto->x -= 5; // sposta l'oggetto verso sinistra (decrementa coordinata x)
 }
