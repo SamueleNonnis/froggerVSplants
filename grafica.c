@@ -115,6 +115,8 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
       mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
       y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
+    box(finestra, 0, 0);
+    wrefresh(finestra);
   }
   else if(strcmp(sfondo, "vittoria")==0){
     do{
@@ -122,6 +124,8 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
       mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
       y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND);
+    box(finestra, 0, 0);
+    wrefresh(finestra);
   }
   else if(strcmp(sfondo, "sconfitta")==0){
     do{
@@ -129,9 +133,9 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
       mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
       y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
+    box(finestra, 0, 0);
+    wrefresh(finestra);
   }  
-  box(finestra, 0, 0);
-  wrefresh(finestra);
 }
 
 

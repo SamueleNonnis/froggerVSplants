@@ -1,4 +1,4 @@
-#include "frogger_lib.h"
+ #include "frogger_lib.h"
 
 
 /**
@@ -201,7 +201,6 @@ bool animazioneCoccodrilloCattivo(int i, struct posizione *pos_coccodrillo, char
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
         strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
-        napms((rand()%1000)+100); /*ATTESA TEMPO CASUALE PRIMA DI RIGENERARE NUOVO COCCODRILLO*/
         azzera=true;
       }
     }
@@ -247,7 +246,6 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
         strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
-        napms((rand()%1000)+100); /*ATTESA TEMPO CASUALE PRIMA DI RIGENERARE NUOVO COCCODRILLO*/
       }
     }
 
@@ -265,7 +263,6 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
         strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
-        napms((rand()%1000)+100);
       }
     }
 
@@ -329,43 +326,68 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
       strcpy(posizioni_entita[8].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[8].x=valore_letto.x;
       posizioni_entita[8].y=valore_letto.y;
+      posizioni_entita[8].direzione=valore_letto.direzione;
+      posizioni_entita[8].tipo=valore_letto.tipo;
     }
     else if (valore_letto.y==START_Y_SECONDOFLUSSO){  
       strcpy(posizioni_entita[9].idOggetto, valore_letto.idOggetto);  
       posizioni_entita[9].x=valore_letto.x;
       posizioni_entita[9].y=valore_letto.y;
+      posizioni_entita[9].direzione=valore_letto.direzione;
+      posizioni_entita[9].tipo=valore_letto.tipo;
     }
     else if (valore_letto.y==START_Y_TERZOFLUSSO){  
       strcpy(posizioni_entita[10].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[10].x=valore_letto.x;
       posizioni_entita[10].y=valore_letto.y;
+      posizioni_entita[10].direzione=valore_letto.direzione;
+      posizioni_entita[10].tipo=valore_letto.tipo;
     }
     else if (valore_letto.y==START_Y_QUARTOFLUSSO){  
       strcpy(posizioni_entita[11].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[11].x=valore_letto.x;
       posizioni_entita[11].y=valore_letto.y;
+      posizioni_entita[11].direzione=valore_letto.direzione;
+      posizioni_entita[11].tipo=valore_letto.tipo;
     }
     else if (valore_letto.y==START_Y_QUINTOFLUSSO){  
       strcpy(posizioni_entita[12].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[12].x=valore_letto.x;
       posizioni_entita[12].y=valore_letto.y;
+      posizioni_entita[12].direzione=valore_letto.direzione;
+      posizioni_entita[12].tipo=valore_letto.tipo;
     }
     else if (valore_letto.y==START_Y_SESTOFLUSSO){  
       strcpy(posizioni_entita[13].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[13].x=valore_letto.x;
       posizioni_entita[13].y=valore_letto.y;
+      posizioni_entita[13].direzione=valore_letto.direzione;
+      posizioni_entita[13].tipo=valore_letto.tipo;
     }
     else if (valore_letto.y==START_Y_SETTIMOFLUSSO){  
       strcpy(posizioni_entita[14].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[14].x=valore_letto.x;
       posizioni_entita[14].y=valore_letto.y;
+      posizioni_entita[14].direzione=valore_letto.direzione;
+      posizioni_entita[14].tipo=valore_letto.tipo;
     }
     else if (valore_letto.y==START_Y_OTTAVOFLUSSO){  
       strcpy(posizioni_entita[15].idOggetto, valore_letto.idOggetto); 
       posizioni_entita[15].x=valore_letto.x;
       posizioni_entita[15].y=valore_letto.y;
+      posizioni_entita[15].direzione=valore_letto.direzione;
+      posizioni_entita[15].tipo=valore_letto.tipo;
     }
   }
+}
+
+
+void initSegnali(struct segnali *segnaliGioco){
+  segnaliGioco->trasportoRana=false;
+  segnaliGioco->coccodrilloTrasporto=-1;
+  segnaliGioco->direzioneTrasporto=0;
+  segnaliGioco->y_ranaSalita=-1;
+  segnaliGioco->x_ranaSalita=-1;
 }
 
 
@@ -375,8 +397,23 @@ void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni
  * @param posizioni_entita 
  * @param fd_segnali 
  */
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd_segnali, int *fd_trasporto){
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd_segnali, struct segnali *segnaliGioco){
 
+  initSegnali(segnaliGioco);
+  for (int i = 8; i <= 15; i++)
+  {
+    if(posizioni_entita[i].y==posizioni_entita[0].y){
+      if(posizioni_entita[0].x>=posizioni_entita[i].x && posizioni_entita[0].x+4 <= posizioni_entita[i].x+14){
+        segnaliGioco->trasportoRana=true;
+        segnaliGioco->coccodrilloTrasporto=i-7;
+        segnaliGioco->y_ranaSalita=posizioni_entita[0].y;
+        segnaliGioco->x_ranaSalita=posizioni_entita[0].x;
+
+      }
+    }
+  }
+    segnaliGioco->y_ranaSalita=posizioni_entita[0].y;        
+    segnaliGioco->x_ranaSalita=posizioni_entita[0].x;
 }
 
 
@@ -390,7 +427,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd
  */
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana){
 
-  if((strcmp(coccodrillo.tipo, "BuonoDx")==0) || (strcmp(coccodrillo.idOggetto, "cattivoDx")==0)){
+  if((strcmp(coccodrillo.idOggetto, "BuonoDx")==0) || (strcmp(coccodrillo.idOggetto, "cattivoDx")==0)){
     if(((coccodrillo.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= coccodrillo.x+LUNGHEZZA_COCCODRILLO-1)) && (coccodrillo.y==rana.y))
       return true;
   }
@@ -473,7 +510,7 @@ int setTimeout(int flusso){
 
 
 void debug(WINDOW* finestra,  struct ranaInfo ranaInfo){
-  wrefresh(finestra);
+  //wrefresh(finestra);
   
   mvwprintw(finestra, 1, 1, "ran-tem-x-[%d]", ranaInfo.temp_x_alberi[0]);
   mvwprintw(finestra, 2, 1, "ran-tra-x-[%d ]", ranaInfo.x_rana_trasportata);

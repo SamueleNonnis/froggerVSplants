@@ -72,7 +72,7 @@
 #define START_Y_SETTIMOFLUSSO 14
 #define START_Y_OTTAVOFLUSSO 11
 
-
+#include <fcntl.h>
 
 /*--- STRUTTURE DATI ---*/
 /*UTILIZZATA PER RAPPRESENTARE ENTITA' NELL'AREA DI GIOCO*/ 
@@ -110,6 +110,16 @@ struct ranaInfo {
 };
 
 
+/*UTILIZZATA PER RAPPRESENTARE I SENGALI SCAMBIATI TRA I PROCESSI*/ 
+struct segnali {
+    bool trasportoRana;	    /* IDENTIFICATIVO DELL'ENTITA'*/
+    int coccodrilloTrasporto;
+    int direzioneTrasporto;
+    int y_ranaSalita;
+    int x_ranaSalita;
+};
+
+
 /*--- SPRITE ---*/
 char benvenuto[Y_PLAYGROUND][X_PLAYGROUND];
 char partitaPersa[Y_PLAYGROUND][X_PLAYGROUND];
@@ -120,10 +130,10 @@ char vita[LUNGHEZZA_VITA];
 
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
-void rana(int *fd_coordinate, int *fd_segnali,int *fd_trasporto);
-void coccodrillo(int *fd_coordinate, int *fd_segnali, int flusso);
+void rana(int *fd_coordinate, int *fd_segnali,int *fd_trasporto, WINDOW *infoWin);
+void coccodrillo(int *fd_coordinate, int *fd_segnali,int *fd_trasporto, int flusso);
 void proiettile(int *fd_coordinate, int *fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
-void frogger(int *fd_coordinate, int *fd_segnali, int *fd_trasporto, WINDOW *infoWin, WINDOW *gameBox);
+void frogger(int *fd_coordinate, int *fd_segnali, WINDOW *infoWin, WINDOW *gameBox);
 void pianta(int *fd_coordinate, int *fd_segnali, int id);
 
 /* --- MOVIMENTI ---*/
@@ -146,6 +156,8 @@ void animazioneRana(struct posizione *rana);
 
 
 /* --- LOGICA --- */
+void initSegnali(struct segnali *segnaliGioco);
+
 void initPianta(struct posizione *pianta, int id);
 
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza);
@@ -161,7 +173,7 @@ void setTipoCoccodrillo(struct posizione *coccodrillo);
 bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]);
 bool animazioneCoccodrilloCattivo(int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]);
 
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd_segnali, int *fd_trasporto);
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd_segnali, struct segnali *segnaliGioco);
 
 bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto);
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);
