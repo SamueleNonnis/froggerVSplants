@@ -37,15 +37,15 @@ int main(){
         else if(tastoPremuto == SPAZIO){                                /* UTENTE DECIDE DI INIZIARE UNA NUOVA PARTITA*/
     
             //ERRORE PIPE
-            if(pipe(fd_coordinate) == -1 && fcntl(fd_coordinate[0], F_SETFL, O_NONBLOCK)<0){
+            if(pipe(fd_coordinate) == -1){
                 perror("Errore nella creazione della pipe!");
                 _exit(1);
             }
-            if(pipe(fd_segnali) == -1 && fcntl(fd_segnali[0], F_SETFL, O_NONBLOCK)<0){
+            if(pipe(fd_segnali) == -1 ){
                 perror("Errore nella creazione della pipe!");
                 _exit(1);
             }
-            if(pipe(fd_trasporto)<0 && fcntl(fd_trasporto[0], F_SETFL, O_NONBLOCK)<0){
+            if(pipe(fd_trasporto)<0 ){
                 perror("Errore nella creazione della pipe!");
                 _exit(1);
             }
@@ -121,7 +121,7 @@ int main(){
                                                         }
                                                         //FIGLIO PROIETTILE 3
                                                         else if(pid_pianta[2] == 0)
-                                                            pianta(fd_coordinate, fd_segnali, 3);
+                                                            pianta(fd_coordinate, fd_segnali, ID_PIANTA_3);
 
                                                         //ERRORE FORK PROIETTILE 3
                                                         else if(pid_pianta[2] < 0 ){
@@ -131,7 +131,7 @@ int main(){
                                                     }
                                                     //FIGLIO PROIETTILE 2
                                                     else if(pid_pianta[1] == 0)
-                                                        pianta(fd_coordinate, fd_segnali, 2);
+                                                        pianta(fd_coordinate, fd_segnali, ID_PIANTA_2);
 
                                                     //ERRORE FORK PROIETTILE 2
                                                     else if(pid_pianta[1] < 0 ){
@@ -141,7 +141,7 @@ int main(){
                                                 }
                                                 //FIGLIO PROIETTILE
                                                 else if(pid_pianta[0] == 0)
-                                                    pianta(fd_coordinate, fd_segnali, 1);
+                                                    pianta(fd_coordinate, fd_segnali, ID_PIANTA_1);
 
                                                 //ERRORE FORK PROIETTILE
                                                 else if(pid_pianta[0] < 0 ){

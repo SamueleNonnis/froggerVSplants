@@ -7,7 +7,7 @@
  * @param rana STRUTTURA DATI DA INIZIALIZZARE
  */
 void initRana(struct posizione *rana){
-  strcpy(rana->idOggetto,"ranaFerma");
+  rana->idOggetto=-1;
   rana->x=START_X_RANA;
   rana->y=START_Y_RANA;
 }
@@ -20,14 +20,10 @@ void initRana(struct posizione *rana){
  */
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza){
 
-  if(strcmp(pos_oggettoPartenza.idOggetto, "ranaFerma")==0 || strcmp(pos_oggettoPartenza.idOggetto, "ranaSaltoDx")==0 || strcmp(pos_oggettoPartenza.idOggetto, "ranaSaltoSx")==0)
-    strcpy(proiettile->idOggetto,"proiettile-rana");
-  else if(strcmp(pos_oggettoPartenza.idOggetto, "pianta-1") == 0)
-    strcpy(proiettile->idOggetto,"proiettile-pianta-1");
-  else if(strcmp(pos_oggettoPartenza.idOggetto, "pianta-2") == 0)
-    strcpy(proiettile->idOggetto,"proiettile-pianta-2");
-  else if(strcmp(pos_oggettoPartenza.idOggetto, "pianta-3") == 0)
-    strcpy(proiettile->idOggetto,"proiettile-pianta-3");
+  if(pos_oggettoPartenza.idOggetto==ID_RANA)
+    proiettile->idOggetto=ID_PROIETTILE_RANA;
+  else if(pos_oggettoPartenza.idOggetto>=ID_PIANTA_1 && pos_oggettoPartenza.idOggetto<=ID_PIANTA_3)
+    proiettile->idOggetto=pos_oggettoPartenza.idOggetto+10;                                           /*L'ID DEL PROIETTILE RELATIVO ALLA PIANTA È UGUALE ALL'ID DELLA PIANTA+10*/
   
   
   proiettile->x=pos_oggettoPartenza.x+2;
@@ -52,9 +48,9 @@ void initCoccodrillo(struct posizione *coccodrillo, int flusso){
     if(i == flusso){
       coccodrillo->y=y;
       if(coccodrillo->direzione==1)//VERSO DESTRA
-        coccodrillo->x=START_X_FLUSSI-PASSOX+1;
+        coccodrillo->x=COCCODRILLO_START_DX;
       else if(coccodrillo->direzione==2)//VERSO SINISTRA
-        coccodrillo->x=X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+PASSOX;
+        coccodrillo->x=COCCODRILLO_START_SX;
     }
   }
 }
@@ -75,15 +71,17 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
 
   if(coccodrillo->tipo==1){
     if(coccodrillo->direzione==1)
-      strcpy(coccodrillo->idOggetto,"buonoDx");
+      coccodrillo->idOggetto=1;
     else
-      strcpy(coccodrillo->idOggetto,"buonoSx");
+      coccodrillo->idOggetto=2;
+
   }
   else{
     if(coccodrillo->direzione==1)
-      strcpy(coccodrillo->idOggetto,"cattivoDx");
+      coccodrillo->idOggetto=3;
+
     else
-      strcpy(coccodrillo->idOggetto,"cattivoSx");
+      coccodrillo->idOggetto=4;
 
     do{
       coccodrillo->x_immersione = coordinateImmersione[(rand()%16)+0];
@@ -104,22 +102,20 @@ void initPianta(struct posizione *pianta, int id){
   for (int i = 0, x=6; i < 24; i++, x+=5)
     coordinatePiante[i]=x;
 
+  pianta->idOggetto=id;
   switch (id)
   {
-    case 1:
-        strcpy(pianta->idOggetto,"pianta-1");
+    case ID_PIANTA_1:
         pianta->x=coordinatePiante[(rand()%8)+0];  
         pianta->y=(rand()%4)+6;
       break;
 
-    case 2:
-        strcpy(pianta->idOggetto,"pianta-2");
+    case ID_PIANTA_2:
         pianta->x=coordinatePiante[(rand()%8)+8];
         pianta->y=(rand()%4)+6;
       break;
     
-    case 3:
-        strcpy(pianta->idOggetto,"pianta-3");
+    case ID_PIANTA_3:
         pianta->x=coordinatePiante[(rand()%8)+16];  
         pianta->y=(rand()%4)+6;
       break;
@@ -127,27 +123,6 @@ void initPianta(struct posizione *pianta, int id){
     default:
       break;
   }
-}
-
-
-/**
- * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI SPOSTAMENTO
- *        E TRASPORTO DELLA RANA
- * 
- * @param ranaInfo STRUTTURA DATI PER LE INFORMAZIONI DELLA RANA
- */
-void initRanaInfo(struct ranaInfo *ranaInfo){
-
-  ranaInfo->x_rana_trasportata=0;
-  ranaInfo->differenza_trasporto=0;
-  ranaInfo->temp_x=0;
-
-  memset(ranaInfo->temp_x_alberi, 0, sizeof(ranaInfo->temp_x_alberi));
-  ranaInfo->temp_x_alberi[0]=START_X_RANA;
-  
-  ranaInfo->passo_destra=false;
-  ranaInfo->passo_sinistra=false;
-  ranaInfo->trasportata=false;
 }
 
 
@@ -163,14 +138,13 @@ void initPlayerInfo(struct gameInfo *playerInfo){
   playerInfo->punteggio=0;
   playerInfo->manche=1;
   playerInfo->bonusPoints=0;
-  playerInfo->puntiPenalita=0;
 }
 
 
 /**
  * @brief 
  * 
- * @param ranaInfo 
+ * @param posizioni_entita 
  */
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
@@ -184,7 +158,7 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
 /**
  * 
 */
-bool animazioneCoccodrilloCattivo(int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]){
+bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int idCoccodrillo){
   bool immersione = false;
   bool azzera=false;
 
@@ -193,25 +167,26 @@ bool animazioneCoccodrilloCattivo(int i, struct posizione *pos_coccodrillo, char
     immersione=true;
             
     if(i==0 || i==2 || i==4 || i==6 || i==8)
-      strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
+      pos_coccodrillo->idOggetto=0;
     if(i==1 || i==3 || i==5 || i==7)
-      strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
+      pos_coccodrillo->idOggetto=idCoccodrillo;
     if(i>8){
         immersione=false;
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
-        strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
+        idCoccodrillo=pos_coccodrillo->idOggetto;
         azzera=true;
       }
     }
 
   if(azzera){
     if(pos_coccodrillo->direzione==1)
-      pos_coccodrillo->x = START_X_FLUSSI-PASSOX+1;
+      pos_coccodrillo->x = COCCODRILLO_START_DX;
     else if(pos_coccodrillo->direzione==2)
-      pos_coccodrillo->x = X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+PASSOX;
+      pos_coccodrillo->x = COCCODRILLO_START_SX;
 
     azzera=false;
+    napms((rand()%400)+200);
   }
 
   return immersione;
@@ -228,7 +203,7 @@ bool animazioneCoccodrilloCattivo(int i, struct posizione *pos_coccodrillo, char
  * @return true 
  * @return false 
  */
-bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char idCoccodrillo[9]){
+bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int idCoccodrillo){
 
   bool animazione = false;
   
@@ -237,15 +212,16 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
     animazione=true;
             
     if(i==0 || i==2 || i==4 || i==6 || i==8)
-      strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
+      pos_coccodrillo->idOggetto=0;
     if(i==1 || i==3 || i==5 || i==7)
-      strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
+      pos_coccodrillo->idOggetto=idCoccodrillo;
     if(i>8){
-        pos_coccodrillo->x = START_X_FLUSSI-PASSOX+1;
+        pos_coccodrillo->x = COCCODRILLO_START_DX;
         animazione=false;
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
-        strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
+        idCoccodrillo=pos_coccodrillo->idOggetto;
+        napms((rand()%400)+200);
       }
     }
 
@@ -254,15 +230,17 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
       animazione=true;
             
       if(i==0 || i==2 || i==4 || i==6 || i==8)
-        strcpy(pos_coccodrillo->idOggetto, "vuoto-coccodrillo");
+        pos_coccodrillo->idOggetto=0;
       if(i==1 || i==3 || i==5 || i==7)
-        strcpy(pos_coccodrillo->idOggetto, idCoccodrillo);
+        pos_coccodrillo->idOggetto=idCoccodrillo;
       if(i>8){
-        pos_coccodrillo->x = X_PLAYGROUND-LUNGHEZZA_COCCODRILLO+PASSOX;
+        pos_coccodrillo->x = COCCODRILLO_START_SX;
         animazione=false;
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
-        strcpy(idCoccodrillo, pos_coccodrillo->idOggetto);
+        idCoccodrillo=pos_coccodrillo->idOggetto;
+        napms((rand()%400)+200);
+
       }
     }
 
@@ -277,112 +255,56 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, char i
  * @param valore_letto DATI APPENA LETTI DALLA PIPE
  * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
  */
-void aggiornaPosizioni(struct posizione valore_letto, struct posizione posizioni_entita[NUMERO_ENTITA]){
+void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
 
-  if(strcmp(valore_letto.idOggetto, "ranaFerma")==0){           /*ENTITA RANA*/
-    strcpy(posizioni_entita[0].idOggetto, "ranaFerma");
+  struct posizione valore_letto;
+  read(fd_coordinate[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
+
+  if(valore_letto.idOggetto==ID_RANA){           /*ENTITA RANA*/
+    posizioni_entita[0].idOggetto=valore_letto.idOggetto;
     posizioni_entita[0].x=valore_letto.x;
     posizioni_entita[0].y=valore_letto.y;
   }
-  else if(strcmp(valore_letto.idOggetto, "proiettile-rana")==0){
-    strcpy(posizioni_entita[1].idOggetto, valore_letto.idOggetto); 
+  else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
+    posizioni_entita[1].idOggetto=valore_letto.idOggetto; 
     posizioni_entita[1].x=valore_letto.x;
     posizioni_entita[1].y=valore_letto.y;
   }
-  else if(strcmp(valore_letto.idOggetto, "proiettile-pianta-1")==0){
-    strcpy(posizioni_entita[2].idOggetto, valore_letto.idOggetto); 
-    posizioni_entita[2].x=valore_letto.x;
-    posizioni_entita[2].y=valore_letto.y;
+  else if(valore_letto.idOggetto>=ID_PROIETTILE_PIANTA_1 && valore_letto.idOggetto<=ID_PROIETTILE_PIANTA_3){
+    for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+      if (valore_letto.idOggetto==id){
+        posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
+        posizioni_entita[indice].x=valore_letto.x;
+        posizioni_entita[indice].y=valore_letto.y;
+      }
+    }
   }
-  else if(strcmp(valore_letto.idOggetto, "proiettile-pianta-2")==0){
-    strcpy(posizioni_entita[3].idOggetto, valore_letto.idOggetto); 
-    posizioni_entita[3].x=valore_letto.x;
-    posizioni_entita[3].y=valore_letto.y;
+
+  else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
+    for (int id=ID_PIANTA_3, indice=5; id >= ID_PIANTA_1; id--, indice++){
+      if (valore_letto.idOggetto==id){
+        posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
+        posizioni_entita[indice].x=valore_letto.x;
+        posizioni_entita[indice].y=valore_letto.y;
+      }
+    }
   }
-  else if(strcmp(valore_letto.idOggetto, "proiettile-pianta-3")==0){
-    strcpy(posizioni_entita[4].idOggetto, valore_letto.idOggetto); 
-    posizioni_entita[4].x=valore_letto.x;
-    posizioni_entita[4].y=valore_letto.y;
-  }
-  else if(strcmp(valore_letto.idOggetto, "pianta-1")==0){
-      strcpy(posizioni_entita[5].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[5].x=valore_letto.x;
-      posizioni_entita[5].y=valore_letto.y;
-  }
-  else if(strcmp(valore_letto.idOggetto, "pianta-2")==0){
-      strcpy(posizioni_entita[6].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[6].x=valore_letto.x;
-      posizioni_entita[6].y=valore_letto.y;
-  }
-  else if(strcmp(valore_letto.idOggetto, "pianta-3")==0){
-      strcpy(posizioni_entita[7].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[7].x=valore_letto.x;
-      posizioni_entita[7].y=valore_letto.y;
-  }
-  else if(strcmp(valore_letto.idOggetto, "buonoDx")==0 || strcmp(valore_letto.idOggetto, "buonoSx")==0 
-          || strcmp(valore_letto.idOggetto, "cattivoSx")==0 || strcmp(valore_letto.idOggetto, "cattivoDx")==0 || strcmp(valore_letto.idOggetto, "vuoto-coccodrillo")==0){   
-  
-    if (valore_letto.y==START_Y_PRIMOFLUSSO){
-      strcpy(posizioni_entita[8].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[8].x=valore_letto.x;
-      posizioni_entita[8].y=valore_letto.y;
-      posizioni_entita[8].direzione=valore_letto.direzione;
-      posizioni_entita[8].tipo=valore_letto.tipo;
-    }
-    else if (valore_letto.y==START_Y_SECONDOFLUSSO){  
-      strcpy(posizioni_entita[9].idOggetto, valore_letto.idOggetto);  
-      posizioni_entita[9].x=valore_letto.x;
-      posizioni_entita[9].y=valore_letto.y;
-      posizioni_entita[9].direzione=valore_letto.direzione;
-      posizioni_entita[9].tipo=valore_letto.tipo;
-    }
-    else if (valore_letto.y==START_Y_TERZOFLUSSO){  
-      strcpy(posizioni_entita[10].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[10].x=valore_letto.x;
-      posizioni_entita[10].y=valore_letto.y;
-      posizioni_entita[10].direzione=valore_letto.direzione;
-      posizioni_entita[10].tipo=valore_letto.tipo;
-    }
-    else if (valore_letto.y==START_Y_QUARTOFLUSSO){  
-      strcpy(posizioni_entita[11].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[11].x=valore_letto.x;
-      posizioni_entita[11].y=valore_letto.y;
-      posizioni_entita[11].direzione=valore_letto.direzione;
-      posizioni_entita[11].tipo=valore_letto.tipo;
-    }
-    else if (valore_letto.y==START_Y_QUINTOFLUSSO){  
-      strcpy(posizioni_entita[12].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[12].x=valore_letto.x;
-      posizioni_entita[12].y=valore_letto.y;
-      posizioni_entita[12].direzione=valore_letto.direzione;
-      posizioni_entita[12].tipo=valore_letto.tipo;
-    }
-    else if (valore_letto.y==START_Y_SESTOFLUSSO){  
-      strcpy(posizioni_entita[13].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[13].x=valore_letto.x;
-      posizioni_entita[13].y=valore_letto.y;
-      posizioni_entita[13].direzione=valore_letto.direzione;
-      posizioni_entita[13].tipo=valore_letto.tipo;
-    }
-    else if (valore_letto.y==START_Y_SETTIMOFLUSSO){  
-      strcpy(posizioni_entita[14].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[14].x=valore_letto.x;
-      posizioni_entita[14].y=valore_letto.y;
-      posizioni_entita[14].direzione=valore_letto.direzione;
-      posizioni_entita[14].tipo=valore_letto.tipo;
-    }
-    else if (valore_letto.y==START_Y_OTTAVOFLUSSO){  
-      strcpy(posizioni_entita[15].idOggetto, valore_letto.idOggetto); 
-      posizioni_entita[15].x=valore_letto.x;
-      posizioni_entita[15].y=valore_letto.y;
-      posizioni_entita[15].direzione=valore_letto.direzione;
-      posizioni_entita[15].tipo=valore_letto.tipo;
+  else if(valore_letto.idOggetto>=ID_SPAZIO_VUOTO && valore_letto.idOggetto<=ID_NEMICO_SX){
+    for (int y=START_Y_PRIMOFLUSSO, indice=8; y >= START_Y_OTTAVOFLUSSO; y-=3, indice++){
+      if (valore_letto.y==y){
+        posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
+        posizioni_entita[indice].x=valore_letto.x;
+        posizioni_entita[indice].y=valore_letto.y;
+        posizioni_entita[indice].direzione=valore_letto.direzione;
+        posizioni_entita[indice].tipo=valore_letto.tipo;
+      }
     }
   }
 }
 
 
 void initSegnali(struct segnali *segnaliGioco){
+  segnaliGioco->inGioco=false;
   segnaliGioco->trasportoRana=false;
   segnaliGioco->coccodrilloTrasporto=-1;
   segnaliGioco->direzioneTrasporto=0;
@@ -397,9 +319,9 @@ void initSegnali(struct segnali *segnaliGioco){
  * @param posizioni_entita 
  * @param fd_segnali 
  */
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd_segnali, struct segnali *segnaliGioco){
+void gestoreCollisioni(int *fd_segnali, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliGioco){
 
-  initSegnali(segnaliGioco);
+  segnaliGioco->trasportoRana=false;
   for (int i = 8; i <= 15; i++)
   {
     if(posizioni_entita[i].y==posizioni_entita[0].y){
@@ -412,8 +334,6 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd
       }
     }
   }
-    segnaliGioco->y_ranaSalita=posizioni_entita[0].y;        
-    segnaliGioco->x_ranaSalita=posizioni_entita[0].x;
 }
 
 
@@ -427,22 +347,9 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], int *fd
  */
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana){
 
-  if((strcmp(coccodrillo.idOggetto, "BuonoDx")==0) || (strcmp(coccodrillo.idOggetto, "cattivoDx")==0)){
+  if(coccodrillo.idOggetto>=1 && coccodrillo.idOggetto<=4){
     if(((coccodrillo.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= coccodrillo.x+LUNGHEZZA_COCCODRILLO-1)) && (coccodrillo.y==rana.y))
       return true;
-  }
-
-  return false;
-}
-
-
-/*FUNZIONE CHE RESTITUISCE UN VALORE BOOLEANO PARI A:
-* TRUE = I DUE OGGETTI SI TROVANO NELLO STESSO PUNTO DELLO SCHERMO;
-* FALSE = I DUE OGGETTI SI TROVANO IN POSIZIONI DIFFERENTI;*/
-bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posizioneSecondoOggetto){
-
-  if (posizionePrimoOggetto.x == posizioneSecondoOggetto.x && posizionePrimoOggetto.y == posizioneSecondoOggetto.y){
-    return true;
   }
 
   return false;
@@ -455,71 +362,33 @@ bool isSovrapposto(struct posizione posizionePrimoOggetto, struct posizione posi
  * @param rana STRUTTURA DATI CHE RAPPRESENTA ENTITA RANA
  * @return int [0] SE NON RILEVA INGRESSI NELLE TANE - [1-5] SE RILEVA INGRESSO IN UNA DELLE 5 TANE
  */
-int rilevaIngressoTana(struct posizione rana){
+int rilevaTana(struct posizione rana){
 
   /*RILEVA SE LA RANA SI TROVA NELLA COORDINATA VERTICALE DELLE TANE*/
   if (rana.y == COORDINATA_TANE_Y){
 
-    switch (rana.x)         /*RILEVA SE LA RANA SI TROVA IN UNA DELLE COORDINATE ORIZZONTALI DELLE 5 TANE*/
-    {
-    case PRIMA_TANA_X1:
+    if (rana.x==PRIMA_TANA_X1 || rana.x==PRIMA_TANA_X2)
       return 1;
-      break;
-    case PRIMA_TANA_X2:
-      return 1;
-      break;
-    case SECONDA_TANA_X1:
+
+    else if (rana.x==SECONDA_TANA_X1 || rana.x==SECONDA_TANA_X2)
       return 2;
-      break;
-    case SECONDA_TANA_X2:
-      return 2;
-      break;
-    case TERZA_TANA_X1:
+    
+    else if (rana.x==TERZA_TANA_X1 || rana.x==TERZA_TANA_X2)
       return 3;
-      break;
-    case TERZA_TANA_X2:
-      return 3;
-      break;
-    case QUARTA_TANA_X1:
+    
+    else if (rana.x==QUARTA_TANA_X1 || rana.x==QUARTA_TANA_X2)
       return 4;
-      break;
-    case QUARTA_TANA_X2:
-      return 4;
-      break;
-    case QUINTA_TANA_X1:
+    
+    else if (rana.x==QUINTA_TANA_X1 || rana.x==QUINTA_TANA_X2)
       return 5;
-      break;
-    case QUINTA_TANA_X2:
-      return 5;
-      break;
-    }
   }
-
-  return 0;                 /*NESSUN INGRESSO NELLE TANE RILEVATO*/
-}
-
-/**
- * @brief DEFINISCE IL VALORE DI TIMEOUT PER I PROCESSI CHE STAMPANO COCCODRILLI
- * 
- * @param flusso INTERO UTILIZZATO PER DISTINGUERE I FLUSSI
- * @return VALORE DEL TIMEOUT RELATIVO ALLA FUNZIONE
- */
-int setTimeout(int flusso){
-  return (rand()%600)+1;
+  else  
+    return 0;
 }
 
 
-void debug(WINDOW* finestra,  struct ranaInfo ranaInfo){
-  //wrefresh(finestra);
-  
-  mvwprintw(finestra, 1, 1, "ran-tem-x-[%d]", ranaInfo.temp_x_alberi[0]);
-  mvwprintw(finestra, 2, 1, "ran-tra-x-[%d ]", ranaInfo.x_rana_trasportata);
-  mvwprintw(finestra, 3, 1, "dif-tra-[%d ]", ranaInfo.differenza_trasporto);
-
-  mvwprintw(finestra, 1, 16, "tr-[%d ]", ranaInfo.trasportata);
-  mvwprintw(finestra, 2, 16, "dx-[%d ]", ranaInfo.passo_destra);
-  mvwprintw(finestra, 3, 16, "sx-[%d ]", ranaInfo.passo_sinistra);
-
-  mvwprintw(finestra, 1, 24, "temp_x-[%d ]", ranaInfo.temp_x);
+void debug(WINDOW* finestra, int x){
+  mvwprintw(finestra, 2, 3, "x- %d", x);
+  wrefresh(finestra);
 }
 

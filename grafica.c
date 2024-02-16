@@ -1,10 +1,6 @@
 #include "frogger_lib.h"
 
 
-/* INIZIALIZZAZIONE VARIABILI TEMPORANEE UTILIZZATE NELLA FUNZIONE "animazioneRana()"*/
-int tempX=START_X_RANA, tempY=START_Y_RANA;
-
-
 /**
  * @brief UTILIZZA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA
  *        PER STAMPARE LE DIVERSE SPRITE CORRISPONDENTI SULLA FINESTRA
@@ -12,38 +8,18 @@ int tempX=START_X_RANA, tempY=START_Y_RANA;
  * @param finesta FINESTRA SULLA QUALE STAMPARE LA SPRITE
  * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA
  */
-void stampaEntita(WINDOW* finestra, struct posizione posizioni_entita[NUMERO_ENTITA]){
+void aggiornaGrafica(WINDOW* gameBox, WINDOW* infoWin, struct gameInfo playerInfo, struct posizione posizioni_entita[NUMERO_ENTITA]){
   
-  animazioneRana(&posizioni_entita[0]);                       /*CAMBIA "posizioni_entita[0].idOggetto" SE CORRISPONDE A RANA CHE EFFETTUA MOVIMENTI ORIZZONTALI*/
-
+  stampaSfondo(gameBox, "areaGioco");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
+  //stampaInfo(infoWin, playerInfo);                          /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
+  
   for (int index = NUMERO_ENTITA-1; index >= 0; index--)
-    stampaSprite(finestra, posizioni_entita[index]);          /*STAMPA SPRITE SELEZIONATA ("posizioni_entita[index].idOggetto") SULL'AREA DI GIOCO*/
-}
+    stampaSprite(gameBox, posizioni_entita[index]);          /*STAMPA SPRITE SELEZIONATA ("posizioni_entita[index].idOggetto") SULL'AREA DI GIOCO*/
 
-
-/**
- * @brief MODIFICA L'ID DELL'OGGETTO NEL CASO CORRISPONDA ALL'ENTITA RANA, PRIMA CHE ESSO
- *        VENGA PRESO COME PARAMETRO DALLA FUNZIONE "stampaSprite()".
- *        LA MODIFICA DI TALE ID SI VERIFICA NEL CASO SI RILEVINO SPOSTAMENTI LATERALI AFFINCHE'
- *        SI UTILIZZINO DUE SPRITE DIFFERENTI PER IL MOVIMENTO A DESRRA/SINISTRA DELLA RANA
- *        (DISCERNIMENTO DELLA SPRITE DA UTILIZZARE EFFETTUATO DA "stampaSprite()" ATTRAVERSO IL PARAMENTRO "idOggetto")
- * 
- * @param rana STRUTTURA DATI CHE RAPPRESENTA L'ENTITA RANA
- */
-void animazioneRana(struct posizione *rana){
-
-  /* SI VERIFICA CHE LA STRUTTURA DATI RAPPRESENTI EFFETTIVAMENTE L'ENTITA RANA*/
-  if(strcmp(rana->idOggetto, "ranaFerma")==0){
-    if(rana->x > tempX)
-      strcpy(rana->idOggetto, "ranaSaltoDx");/*SPOSTAMENTO A DESTRA, SI PONE UN ID CHE CORRISPONDE ALLA SPRITE CON RANA RIVOLTA A DESTRA*/
-     
-
-    else if(rana->x < tempX)
-      strcpy(rana->idOggetto, "ranaSaltoSx");      /*SPOSTAMENTO A SINISTRA, SI PONE UN ID CHE CORRISPONDE ALLA SPRITE CON RANA RIVOLTA A SINISTRA*/
-  }
-
-  tempX=rana->x;                          /*AGGIORNAMENTO DELLE VARIABILI TEMPORANE PER CONFRONTARE SPOSTAMENTI FUTURI*/
-  tempY=rana->y;    
+  box(infoWin, 0, 0);                                         /*DISEGNA I BORDI DELLE FINESTRE*/                    
+  box(gameBox, 0, 0);
+  wrefresh(infoWin);                                          /*REFRESH DELLE FINESTRE*/
+  wrefresh(gameBox);
 }
 
 
@@ -57,56 +33,32 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
   int y=1, x=1;                                       /*COORDINATE PER STAMPA SU FINESTA*/    
   
   if(strcmp(sfondo, "areaGioco")==0){
-
+     
     for (int y= 1; y <= Y_PLAYGROUND; y++)
     {
-      for (int x = 1; x <= X_PLAYGROUND; x++)
-      {
-        if(y==35 || y== 10)
-          mvwprintw(finestra,y, x, "_");
-        else
-          mvwprintw(finestra,y, x, " ");
-      }
-
-      if(y==1){
-        for (int x = 1; x <= X_PLAYGROUND; x++)
-        {
+      for (int x = 1; x <= X_PLAYGROUND; x++){
+        mvwprintw(finestra,y, x, " ");
+        if(y==1)
           if((x>=10 && x<22) || (x>=35 && x<47) || (x>=60 && x<72) || (x>=85 && x<97) || (x>=110 && x< 122))
             mvwprintw(finestra,y, x, "_");
-        }
-      }
-      if(y>1 && y<5){
-        for (int x = 1; x <= X_PLAYGROUND; x++)
-        {
+
+        if(y>1 && y<5)
           if(x==10 || x==21 || x==35 || x==46 || x==60 || x==71 || x==85 || x==96 || x==110 || x==121)
             mvwprintw(finestra,y, x, "|");
-          else
-            mvwprintw(finestra,y, x, " ");
-        }        
-      }
 
-      if(y==4){
-        for (int x = 1; x <= X_PLAYGROUND; x++)
-        {
+        if(y==4)
           if((x<10) || (x>=22 && x<35) || (x>=47 && x<60) || (x>=72 && x<85) || (x>=97 && x<110) || (x>=122 && x<=130))
             mvwprintw(finestra,y, x, "_");
-          if((x>=11 && x<21) || (x>=36 && x<46) || (x>=61 && x<71) || (x>=86 && x<96) || (x>=111 && x< 121))
-            mvwprintw(finestra,y, x, " ");
-        }
-      }
 
-      if(y==24){
-        for (int x = 1; x <= X_PLAYGROUND; x+=5)
-        {
-          mvwprintw(finestra,y, x, "....1");
-        }
+        if(y==24 && x%5==0)
+          mvwprintw(finestra,y, x, "#");
+
+        if(y==35 || y== 10)
+          mvwprintw(finestra,y, x, "_");
+
+        mvwprintw(finestra,y, X_PLAYGROUND, "\n");
       }
-      
-      mvwprintw(finestra,y, X_PLAYGROUND+1, "\n");
     }
-    
-
-
                      /*ITERAZIONE FINO AD ESAURIMENTO COORDINATE DELLA FINESTRA*/
   }
   else if(strcmp(sfondo, "benvenuto")==0){
@@ -178,13 +130,15 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
  */
 void stampaSprite(WINDOW* finestra, struct posizione entita){
 
-  int y = entita.y;                       /*COORDINATA Y POSIZIONE ENTITA*/
-  int x = entita.x;                       /*COORDINATA X POSIZIONE ENTITA*/
-  int i=0;                                /*INDICE PER SCANSIONE RIGHE SPRITE*/                              
+  int y = entita.y, x = entita.x;                       /*COORDINATA X POSIZIONE ENTITA*/                                                         
 
-  //VIENE COMMENTATO SOLO IL PRIMO CASO, SONO PRESENTI 9 SPRITE CIASCUNA IDENTIFICATA DA UNA STRINGA DIFFERENTE
+  if (entita.idOggetto >= ID_PIANTA_1 && entita.idOggetto<=ID_PIANTA_3)
+    mvwprintw(finestra, y, x, "  $  ");
+  
+  else if (entita.idOggetto == ID_PROIETTILE_RANA || (entita.idOggetto >= ID_PROIETTILE_PIANTA_1 && entita.idOggetto<=ID_PROIETTILE_PIANTA_3))
+    mvwprintw(finestra, y, x, "o");
 
-  if(strcmp(entita.idOggetto, "ranaFerma") == 0){     /*SI IDENTIFICA L'ID DELL'ENTITA' DA STAMPARE*/
+  else if(entita.idOggetto == ID_RANA){     /*SI IDENTIFICA L'ID DELL'ENTITA' DA STAMPARE*/
     char *riga1="\\o o/",                              /*LE VARIE PARTI DELLA SPRITER VENGONO ALLOCATE E DEFINITE SU STRINGHE DIVERSE*/
          *riga2="(###)", 
          *riga3="^   ^";
@@ -193,31 +147,8 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);               /*LA STAMPA AVVIENE IN FUNZIONE DELLE COORDINATE DELL'ENTITA*/
     mvwprintw(finestra, y+2, x, riga3);
   }
-  else if (strcmp(entita.idOggetto, "ranaSaltoDx") == 0){
-    char *riga1="  /0)", 
-         *riga2="(  )\\", 
-         *riga3="/ /  ";
-
-    mvwprintw(finestra, y, x, riga1);
-    mvwprintw(finestra, y+1, x, riga2);
-    mvwprintw(finestra, y+2, x, riga3);
-  }
-  else if(strcmp(entita.idOggetto, "ranaSaltoSx") == 0){
-    char *riga1="(0\\  ", 
-         *riga2="/(  )", 
-         *riga3="  \\ \\";
-
-    mvwprintw(finestra, y, x, riga1);
-    mvwprintw(finestra, y+1, x, riga2);
-    mvwprintw(finestra, y+2, x, riga3);
-  }
-  else if (strcmp(entita.idOggetto, "pianta-1") == 0 || strcmp(entita.idOggetto, "pianta-2") == 0 || strcmp(entita.idOggetto, "pianta-3") == 0){
-    mvwprintw(finestra, y, x, "  $  ");
-  }
-  else if (strcmp(entita.idOggetto, "proiettile-rana") == 0 || strcmp(entita.idOggetto, "proiettile-pianta-1") == 0 || strcmp(entita.idOggetto, "proiettile-pianta-2") == 0 || strcmp(entita.idOggetto, "proiettile-pianta-3") == 0){  
-    mvwprintw(finestra, y, x, "o");
-  }
-  else if (strcmp(entita.idOggetto, "buonoDx") == 0){
+  
+  else if (entita.idOggetto == ID_BUONO_DX){
 
     char *riga1=" \\     \\       ", 
          *riga2="-(OOOOOO)=(0)::", 
@@ -227,7 +158,7 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
-  else if (strcmp(entita.idOggetto, "buonoSx") == 0){
+  else if (entita.idOggetto == ID_BUONO_SX){
     char *riga1="       /     / ", 
          *riga2="::(0)=(OOOOOO)-", 
          *riga3="       \\     \\ ";
@@ -236,7 +167,7 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
-  else if (strcmp(entita.idOggetto, "cattivoDx") == 0){
+  else if (entita.idOggetto == ID_NEMICO_DX){
 
     char *riga1=" \\     \\       ", 
          *riga2="-{XXXXXX}=[+]::", 
@@ -246,7 +177,7 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
-  else if (strcmp(entita.idOggetto, "cattivoSx") == 0){
+  else if (entita.idOggetto == ID_NEMICO_SX){
     char *riga1="       /     / ", 
          *riga2="::[+]={XXXXXX}-", 
          *riga3="       \\     \\";
@@ -255,14 +186,12 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga2);
     mvwprintw(finestra, y+2, x, riga3);
   }
-  else if (strcmp(entita.idOggetto, "vuoto-coccodrillo") == 0){
-    char *riga1="            ", 
-         *riga2="            ", 
-         *riga3="            ";
+  else if (entita.idOggetto == ID_SPAZIO_VUOTO){
+    char *riga="               ";
 
-    mvwprintw(finestra, y, x, riga1);
-    mvwprintw(finestra, y+1, x, riga2);
-    mvwprintw(finestra, y+2, x, riga3);
+    mvwprintw(finestra, y, x, riga);
+    mvwprintw(finestra, y+1, x, riga);
+    mvwprintw(finestra, y+2, x, riga);
   }
 }
     
@@ -270,48 +199,7 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
 /*---------------INIZIALIZZAZIONE DELLE SPRITE---------------*/
 
 char vita[LUNGHEZZA_VITA]= "<3";                                                 
-
-char playGround[Y_PLAYGROUND][X_PLAYGROUND]={   "     ______      ______      ______      ______      ______                                                                     ",//0
-                                                "    |      |    |      |    |      |    |      |    |      |                                                                    ",//1
-                                                "    |      |    |      |    |      |    |      |    |      |                                                                    ",//2
-                                                "____|      |____|      |____|      |____|      |____|      |____                                                                ",//3
-                                                "                                                                                                                                ",//4
-                                                "                                                                                                                                ",//5
-                                                "                                                                                                                                ",//6
-                                                "                                                                                                                                ",//7
-                                                "                                                                                                                                ",//8
-                                                "________________________________________________________________________________________________________________________________",//9
-                                                "                                                                                                                                ",//10
-                                                "                                                                                                                                ",//11
-                                                "                                                                                                                                ",//12
-                                                "                                                                                                                                ",//13
-                                                "                                                                                                                                ",//14                                                  
-                                                "                                                                                                                                ",//15
-                                                "                                                                                                                                ",//16
-                                                "                                                                                                                                ",//17
-                                                "                                                                                                                                ",//18
-                                                "                                                                                                                                ",//19
-                                                "                                                                                                                                ",//20
-                                                "                                                                                                                                ",//21
-                                                "                                                                                                                                ",//22
-                                                "...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1...1",//23
-                                                "                                                                                                                                ",//24
-                                                "                                                                                                                                ",//25
-                                                "                                                                                                                                ",//26
-                                                "                                                                                                                                ",//27
-                                                "                                                                                                                                ",//28
-                                                "                                                                                                                                ",//29
-                                                "                                                                                                                                ",//30
-                                                "                                                                                                                                ",//31
-                                                "                                                                                                                                ",//32
-                                                "                                                                                                                                ",//33
-                                                "________________________________________________________________________________________________________________________________",//34
-                                                "                                                                                                                                ",//35
-                                                "                                                                                                                                " //36
-                                                
-                                            };
-
-
+                                                                                                                              
 
 char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    "                                                                ",//0             
                                                 "                                                                ",//1
