@@ -222,9 +222,8 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
         setTipoCoccodrillo(pos_coccodrillo);
         idCoccodrillo=pos_coccodrillo->idOggetto;
         napms((rand()%400)+200);
-      }
     }
-
+  }
   else if(pos_coccodrillo->direzione == 2 && pos_coccodrillo->x <= START_X_FLUSSI+1)
   {
       animazione=true;
@@ -240,10 +239,8 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
         setTipoCoccodrillo(pos_coccodrillo);
         idCoccodrillo=pos_coccodrillo->idOggetto;
         napms((rand()%400)+200);
-
       }
     }
-
   return animazione;
 }
 
@@ -258,45 +255,47 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
 void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   struct posizione valore_letto;
-  read(fd_coordinate[0],&valore_letto,sizeof(valore_letto));        /*LETTURA DA PIPE*/
+  int checkPipe;
 
-  if(valore_letto.idOggetto==ID_RANA){           /*ENTITA RANA*/
-    posizioni_entita[0].idOggetto=valore_letto.idOggetto;
-    posizioni_entita[0].x=valore_letto.x;
-    posizioni_entita[0].y=valore_letto.y;
-  }
-  else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
-    posizioni_entita[1].idOggetto=valore_letto.idOggetto; 
-    posizioni_entita[1].x=valore_letto.x;
-    posizioni_entita[1].y=valore_letto.y;
-  }
-  else if(valore_letto.idOggetto>=ID_PROIETTILE_PIANTA_1 && valore_letto.idOggetto<=ID_PROIETTILE_PIANTA_3){
-    for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
-      if (valore_letto.idOggetto==id){
-        posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
-        posizioni_entita[indice].x=valore_letto.x;
-        posizioni_entita[indice].y=valore_letto.y;
+  if(read(fd_coordinate[0],&valore_letto,sizeof(valore_letto))>0){
+
+    if(valore_letto.idOggetto==ID_RANA){         
+      posizioni_entita[0].idOggetto=valore_letto.idOggetto;
+      posizioni_entita[0].x=valore_letto.x;
+      posizioni_entita[0].y=valore_letto.y;
+    }
+    else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
+      posizioni_entita[1].idOggetto=valore_letto.idOggetto; 
+      posizioni_entita[1].x=valore_letto.x;
+      posizioni_entita[1].y=valore_letto.y;
+    }
+    else if(valore_letto.idOggetto>=ID_PROIETTILE_PIANTA_1 && valore_letto.idOggetto<=ID_PROIETTILE_PIANTA_3){
+      for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+        if (valore_letto.idOggetto==id){
+          posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
+          posizioni_entita[indice].x=valore_letto.x;
+          posizioni_entita[indice].y=valore_letto.y;
+        }
       }
     }
-  }
-
-  else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
-    for (int id=ID_PIANTA_3, indice=5; id >= ID_PIANTA_1; id--, indice++){
-      if (valore_letto.idOggetto==id){
-        posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
-        posizioni_entita[indice].x=valore_letto.x;
-        posizioni_entita[indice].y=valore_letto.y;
+    else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
+      for (int id=ID_PIANTA_3, indice=5; id >= ID_PIANTA_1; id--, indice++){
+        if (valore_letto.idOggetto==id){
+          posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
+          posizioni_entita[indice].x=valore_letto.x;
+          posizioni_entita[indice].y=valore_letto.y;
+        }
       }
     }
-  }
-  else if(valore_letto.idOggetto>=ID_SPAZIO_VUOTO && valore_letto.idOggetto<=ID_NEMICO_SX){
-    for (int y=START_Y_PRIMOFLUSSO, indice=8; y >= START_Y_OTTAVOFLUSSO; y-=3, indice++){
-      if (valore_letto.y==y){
-        posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
-        posizioni_entita[indice].x=valore_letto.x;
-        posizioni_entita[indice].y=valore_letto.y;
-        posizioni_entita[indice].direzione=valore_letto.direzione;
-        posizioni_entita[indice].tipo=valore_letto.tipo;
+    else if(valore_letto.idOggetto>=ID_SPAZIO_VUOTO && valore_letto.idOggetto<=ID_NEMICO_SX){
+      for (int y=START_Y_PRIMOFLUSSO, indice=8; y >= START_Y_OTTAVOFLUSSO; y-=3, indice++){
+        if (valore_letto.y==y){
+          posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
+          posizioni_entita[indice].x=valore_letto.x;
+          posizioni_entita[indice].y=valore_letto.y;
+          posizioni_entita[indice].direzione=valore_letto.direzione;
+          posizioni_entita[indice].tipo=valore_letto.tipo;
+        }
       }
     }
   }
