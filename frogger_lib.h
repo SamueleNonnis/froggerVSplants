@@ -62,7 +62,7 @@
 #define START_X_RANA 61             /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA RANA*/
 #define START_Y_RANA 35             /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
 
-#define COCCODRILLO_START_SX 121    /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
+#define COCCODRILLO_START_SX 116    /*COORDINATE VERTICALI POSIZIONE PARTENZA RANA*/
 #define COCCODRILLO_START_DX -4
 
 #define START_X_FLUSSI 0            /*COORDINATE ORIZZONTALI POSIZIONE PARTENZA COCCODRILLO*/
@@ -89,7 +89,7 @@
 #define ID_PROIETTILE_PIANTA_1 21
 #define ID_PROIETTILE_PIANTA_2 22
 #define ID_PROIETTILE_PIANTA_3 23
-#define ID_SPAZIO_VUOTO 0
+#define ID_SPAZIO_VUOTO 100
 
 
 
@@ -136,11 +136,11 @@ char vita[LUNGHEZZA_VITA];
 
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
-void rana(int *fd_coordinate, int *fd_segnali,int *fd_trasporto, WINDOW *infoWin);
-void coccodrillo(int *fd_coordinate, int *fd_segnali,int *fd_trasporto, int flusso);
+void rana(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali,int *fd_trasporto);
+void coccodrillo(int *fd_giocoAttivo,int *fd_coordinate, int *fd_segnali,int *fd_trasporto, int flusso);
 void proiettile(int *fd_coordinate, int *fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
-void frogger(int *fd_coordinate, int *fd_segnali, WINDOW *infoWin, WINDOW *gameBox);
-void pianta(int *fd_coordinate, int *fd_segnali, int id);
+void frogger(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, WINDOW *infoWin, WINDOW *gameBox);
+void pianta(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int id);
 
 
 /* --- MOVIMENTI ---*/

@@ -7,7 +7,7 @@
  * @param rana STRUTTURA DATI DA INIZIALIZZARE
  */
 void initRana(struct posizione *rana){
-  rana->idOggetto=-1;
+  rana->idOggetto=ID_RANA;
   rana->x=START_X_RANA;
   rana->y=START_Y_RANA;
 }
@@ -74,15 +74,12 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
       coccodrillo->idOggetto=1;
     else
       coccodrillo->idOggetto=2;
-
   }
   else{
     if(coccodrillo->direzione==1)
       coccodrillo->idOggetto=3;
-
     else
       coccodrillo->idOggetto=4;
-
     do{
       coccodrillo->x_immersione = coordinateImmersione[(rand()%16)+0];
     }while(coccodrillo->x_immersione%2==0);
@@ -149,9 +146,17 @@ void initPlayerInfo(struct gameInfo *playerInfo){
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   memset(posizioni_entita, 0, sizeof(struct posizione)*NUMERO_ENTITA);
-
-  posizioni_entita[0].x=START_X_RANA;
-  posizioni_entita[0].y=START_Y_RANA;
+/*
+  for (int i = 0; i < NUMERO_ENTITA; i++)
+  {
+    posizioni_entita->direzione=-100;
+    posizioni_entita->idOggetto=-100;
+    posizioni_entita->tipo=-100;
+    posizioni_entita->x=-100;
+    posizioni_entita->y=-100;
+    posizioni_entita->x_immersione=-100;
+  }*/
+  
 }
 
 
@@ -167,7 +172,7 @@ bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int i
     immersione=true;
             
     if(i==0 || i==2 || i==4 || i==6 || i==8)
-      pos_coccodrillo->idOggetto=0;
+      pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
     if(i==1 || i==3 || i==5 || i==7)
       pos_coccodrillo->idOggetto=idCoccodrillo;
     if(i>8){
@@ -212,7 +217,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
     animazione=true;
             
     if(i==0 || i==2 || i==4 || i==6 || i==8)
-      pos_coccodrillo->idOggetto=0;
+      pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
     if(i==1 || i==3 || i==5 || i==7)
       pos_coccodrillo->idOggetto=idCoccodrillo;
     if(i>8){
@@ -229,7 +234,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
       animazione=true;
             
       if(i==0 || i==2 || i==4 || i==6 || i==8)
-        pos_coccodrillo->idOggetto=0;
+        pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
       if(i==1 || i==3 || i==5 || i==7)
         pos_coccodrillo->idOggetto=idCoccodrillo;
       if(i>8){
@@ -255,9 +260,8 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
 void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   struct posizione valore_letto;
-  int checkPipe;
 
-  if(read(fd_coordinate[0],&valore_letto,sizeof(valore_letto))>0){
+    read(fd_coordinate[0],&valore_letto,sizeof(valore_letto));
 
     if(valore_letto.idOggetto==ID_RANA){         
       posizioni_entita[0].idOggetto=valore_letto.idOggetto;
@@ -287,7 +291,7 @@ void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUM
         }
       }
     }
-    else if(valore_letto.idOggetto>=ID_SPAZIO_VUOTO && valore_letto.idOggetto<=ID_NEMICO_SX){
+    else if(valore_letto.idOggetto==ID_SPAZIO_VUOTO || (valore_letto.idOggetto>=ID_BUONO_DX && valore_letto.idOggetto<=ID_NEMICO_SX)){
       for (int y=START_Y_PRIMOFLUSSO, indice=8; y >= START_Y_OTTAVOFLUSSO; y-=3, indice++){
         if (valore_letto.y==y){
           posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
@@ -298,7 +302,7 @@ void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUM
         }
       }
     }
-  }
+  
 }
 
 
