@@ -32,23 +32,39 @@ void coccodrillo(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int *
     
     while(giocoAttivo) {
         read(fd_giocoAttivo[0],&giocoAttivo,sizeof(giocoAttivo));
-
-        //read(fd_segnali[0],&segnaliGioco,sizeof(segnaliGioco));
-
+        read(fd_segnali[0],&segnaliGioco,sizeof(segnaliGioco));
+            
         if(!animazione && !immersione){
             i=0;
             j=0;
             muoviCoccodrillo(&pos_coccodrillo);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
+            
+            if(segnaliGioco.nemicoColpito==flusso && segnaliGioco.convertiNemico)
+            {
+                pos_coccodrillo.tipo=1;
+                if(pos_coccodrillo.direzione==1)
+                    pos_coccodrillo.idOggetto=ID_BUONO_DX;
+                else
+                    pos_coccodrillo.idOggetto=ID_BUONO_SX;
+                    
+                idCoccodrillo=pos_coccodrillo.idOggetto;
+            }
 
-            /*if(segnaliGioco.trasportoRana){
+
+            if(segnaliGioco.trasportoRana){
                 if(segnaliGioco.coccodrilloTrasporto==flusso){
                     if(segnaliGioco.y_ranaSalita==pos_coccodrillo.y){
-                        tmp_rana.x=pos_coccodrillo.x+PASSOX;
-                        tmp_rana.y=pos_coccodrillo.y;
+                        tmp_rana.y=segnaliGioco.y_ranaSalita;
+                        
+                        if(pos_coccodrillo.direzione==1)
+                            tmp_rana.x=segnaliGioco.x_ranaSalita+PASSOX;
+                        else
+                            tmp_rana.x=segnaliGioco.x_ranaSalita-PASSOX;
+                        
                         write(fd_trasporto[1],&tmp_rana,sizeof(tmp_rana));   
                     }
                 } 
-            }*/
+            }
         }
         
         if(pos_coccodrillo.tipo == 1)
@@ -61,17 +77,23 @@ void coccodrillo(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int *
         else{
             i++;
             j++;
-            /*if(segnaliGioco.coccodrilloTrasporto==flusso){
-                if(segnaliGioco.trasportoRana){
-
-                    tmp_rana.x=segnaliGioco.x_ranaSalita;
-                    tmp_rana.y=segnaliGioco.y_ranaSalita;
-                    write(fd_trasporto[1],&tmp_rana,sizeof(tmp_rana));  
-                }
-            }*/
             napms(timeoutEffetti);
+
+            if(segnaliGioco.trasportoRana){
+                if(segnaliGioco.coccodrilloTrasporto==flusso){
+                    if(segnaliGioco.y_ranaSalita!=pos_coccodrillo.y){
+                        tmp_rana.y=segnaliGioco.y_ranaSalita;
+                        tmp_rana.x=segnaliGioco.x_ranaSalita;
+                        
+                        write(fd_trasporto[1],&tmp_rana,sizeof(tmp_rana));   
+                    }
+                } 
+            }
+
         }    
+        
         write(fd_coordinate[1],&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
+    
     }
     exit(0);
 }
@@ -103,20 +125,20 @@ void rana(int *fd_giocoAttivo,  int *fd_coordinate, int *fd_segnali, int *fd_tra
 
     while(giocoAttivo) {
         read(fd_giocoAttivo[0],&giocoAttivo,sizeof(giocoAttivo));
-        /*read(fd_segnali[0],&segnaliGioco,sizeof(segnaliGioco));
+        read(fd_segnali[0],&segnaliGioco,sizeof(segnaliGioco));
 
         if(segnaliGioco.trasportoRana){
             if(segnaliGioco.y_ranaSalita==pos_rana.y && segnaliGioco.x_ranaSalita==pos_rana.x){
                 if(read(fd_trasporto[0],&temp_rana,sizeof(temp_rana))>0)
                     pos_rana.x=temp_rana.x;
             }
-        }*/
+        } 
+
         timeout(1);
         tastoPremuto = getch(); /* tasto scelto dall'utente*/
         muoviRana(&pos_rana, tastoPremuto);                                   /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
-        
         write(fd_coordinate[1],&pos_rana,sizeof(pos_rana));               /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        
+
         waitpid(pid_proiettile, &statusProiettile, WNOHANG);
         if(tastoPremuto==SPAZIO && statusProiettile==0){
             pid_proiettile=fork();
@@ -132,8 +154,7 @@ void rana(int *fd_giocoAttivo,  int *fd_coordinate, int *fd_segnali, int *fd_tra
             }
         }                                           /*INIZIALIZZA LA STRUTTURA DATI*/
     }
-
-    exit(0);
+    exit(0);   
 }
 
 
@@ -146,15 +167,22 @@ void proiettile(int *fd_coordinate, int *fd_segnali, struct posizione pos_oggett
 
     srand(getpid()); 
     struct posizione pos_proiettile;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
-    int timeout = (rand()%51)+100;   
-                
-    initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
+    struct segnali segnaliGioco;            
     
+    int timeout = (rand()%51)+100;   
+    initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
+                
     close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
-        
-    napms(intervalloProiettile);
+    close(fd_segnali[1]);
+    
+    if(pos_proiettile.idOggetto!=ID_PROIETTILE_RANA)
+        napms(intervalloProiettile);
+
     while(1) {
-        if(pos_proiettile.y==-1){
+        read(fd_segnali[0],&segnaliGioco,sizeof(segnaliGioco));
+
+        if((pos_proiettile.y==-1) || (segnaliGioco.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliGioco.idProiettilePianta == pos_proiettile.idOggetto)){
+            pos_proiettile.y=-1;
             write(fd_coordinate[1],&pos_proiettile,sizeof(pos_proiettile));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
             exit(0);
         }
@@ -198,8 +226,15 @@ void pianta(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int id){
     
     while(giocoAttivo){
         read(fd_giocoAttivo[0],&giocoAttivo,sizeof(giocoAttivo));
-        //read(fd_segnali[0],&segnaliGioco,sizeof(segnaliGioco));
+        read(fd_segnali[0],&segnaliGioco,sizeof(segnaliGioco));
         
+        if(segnaliGioco.idPiantaUccisa==id){
+            pos_pianta.x=-1;
+            write(fd_coordinate[1],&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+            initPianta(&pos_pianta, id);
+            napms((rand()%1001)+200); 
+        }
+
         waitpid(pid_proiettile, &statusProiettile, WNOHANG);
         if(statusProiettile==0){
             pid_proiettile=fork();
@@ -214,8 +249,8 @@ void pianta(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int id){
                 exit(0);
             }
         }
-
         write(fd_coordinate[1],&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+
         napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
     } 
     exit(0);
@@ -248,21 +283,27 @@ void frogger (int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, WINDOW *
     while(giocoAttivo){
 
         aggiornaPosizioni(fd_coordinate, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
-        debug(infoWin, posizioni_entita[0].x);
-        //gestoreCollisioni(fd_segnali, posizioni_entita, &segnaliGioco);
+
+        gestoreCollisioni(fd_segnali, posizioni_entita, &segnaliGioco);
         
         aggiornaGrafica(gameBox, infoWin, playerInfo, posizioni_entita);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
         
-        if (rilevaTana(posizioni_entita[0]))
+        /*if (rilevaTana(posizioni_entita[0]))
         {
             totale++;
             stampaSfondo(gameBox, "vittoria");
             giocoAttivo=false;  
 
+        }*/
+        if(segnaliGioco.ranaAnnegata){
+            stampaSfondo(gameBox, "sconfitta");
+            giocoAttivo=false;
+            napms(300);
         }
-        write(fd_giocoAttivo[1],&giocoAttivo,sizeof(giocoAttivo)); 
 
-        //write(fd_segnali[1],&segnaliGioco,sizeof(segnaliGioco));  
+        write(fd_segnali[1],&segnaliGioco,sizeof(segnaliGioco));  
+        write(fd_giocoAttivo[1],&giocoAttivo,sizeof(giocoAttivo));  
     }
+
     return;
-}
+}   

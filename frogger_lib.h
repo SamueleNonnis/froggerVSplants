@@ -75,6 +75,9 @@
 #define START_Y_SETTIMOFLUSSO 14
 #define START_Y_OTTAVOFLUSSO 11
 
+#define Y_SPONDA_INFERIORE 32
+#define Y_SPONDA_SUPERIORE 11
+
 
 /*--- ID OGGETTI ---*/
 #define ID_RANA -1
@@ -90,6 +93,7 @@
 #define ID_PROIETTILE_PIANTA_2 22
 #define ID_PROIETTILE_PIANTA_3 23
 #define ID_SPAZIO_VUOTO 100
+#define ANNEGA_RANA 200
 
 
 
@@ -117,13 +121,23 @@ struct gameInfo {
 
 /*UTILIZZATA PER CONTENERE I SENGALI SCAMBIATI TRA I PROCESSI*/ 
 struct segnali {
-    bool inGioco;	    
-    
     bool trasportoRana;	    
     int coccodrilloTrasporto;
     int direzioneTrasporto;
     int y_ranaSalita;
     int x_ranaSalita;
+
+    bool ranaAnnegata;
+    bool disattivaProiettileRana;
+
+    bool convertiNemico;
+    int nemicoColpito;
+
+    bool disattivaProiettilePianta;
+    int idProiettilePianta;
+
+    bool piantaUccisa;
+    int idPiantaUccisa;
 };
 
 

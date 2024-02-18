@@ -20,21 +20,22 @@ int main(){
         exit(0);
     }
     fcntl(fd_giocoAttivo[0], F_SETFL, O_NONBLOCK);
+    fcntl(fd_segnali[0], F_SETFL, O_NONBLOCK);
+    fcntl(fd_trasporto[0], F_SETFL, O_NONBLOCK);
     
     initscr();                     
     noecho();                       
-    curs_set(0);                   
-    refresh();                    
+    curs_set(0); 
+    refresh();
 
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
 
     while (1){
-        erase();
-        refresh();  
-        stampaSfondo(gameBox, "benvenuto");                             /* STAMPA SCHERMATA DI BENVENUTO AL GIOCO*/
-        
-        tastoPremuto = getch();   
+        refresh();
+        stampaSfondo(gameBox, "benvenuto");    
+              
+        tastoPremuto = getchar();   
                                               /* ATTENDE UNA SCELTA DELL'UTENTE*/
         if(tastoPremuto == QUIT){                                       /* UTENTE DECIDE DI TERMINARE IL GIOCO*/
             endwin();                                                   /* ELIMINA FINESTRE CREATE */
@@ -48,27 +49,30 @@ int main(){
             if (checkFork==0){
 
                 for (int idPianta = 11; idPianta<14; idPianta++){
-                    pid_coccodrilli[idPianta-11] = fork();
-                    if (pid_coccodrilli[idPianta-11] == 0)
+                    pid_pianta[idPianta-11] = fork();
+                    if (pid_pianta[idPianta-11] == 0){
                         pianta(fd_giocoAttivo, fd_coordinate, fd_segnali, idPianta);
-                }
+                    }
 
+                }
+                
                 for (int flusso = 1; flusso<9; flusso++){
                     pid_coccodrilli[flusso-1] = fork();
-                    if (pid_coccodrilli[flusso-1] == 0)
+                    if (pid_coccodrilli[flusso-1] == 0){
                         coccodrillo(fd_giocoAttivo, fd_coordinate, fd_segnali,fd_trasporto, flusso);
+                    }
+
                 }
 
                 pid_rana=fork();
-                if (pid_rana==0)
+                if (pid_rana==0){
                     rana(fd_giocoAttivo, fd_coordinate, fd_segnali, fd_trasporto);
+                }
             }
-            else{
+            else if (checkFork>0){
                 frogger(fd_giocoAttivo, fd_coordinate, fd_segnali, infoWin, gameBox);
             }
         }
-
-        wait(NULL);                    /*AGGIORNA LA FINESTRA*/
-                                                                    
-    }
+        wait(NULL);
+   }
 }

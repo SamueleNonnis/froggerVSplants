@@ -120,6 +120,9 @@ void initPianta(struct posizione *pianta, int id){
     default:
       break;
   }
+
+  if(pianta->y==8)
+    pianta->y--;
 }
 
 
@@ -146,7 +149,7 @@ void initPlayerInfo(struct gameInfo *playerInfo){
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   memset(posizioni_entita, 0, sizeof(struct posizione)*NUMERO_ENTITA);
-/*
+
   for (int i = 0; i < NUMERO_ENTITA; i++)
   {
     posizioni_entita->direzione=-100;
@@ -155,7 +158,7 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
     posizioni_entita->x=-100;
     posizioni_entita->y=-100;
     posizioni_entita->x_immersione=-100;
-  }*/
+  }
   
 }
 
@@ -175,7 +178,9 @@ bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int i
       pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
     if(i==1 || i==3 || i==5 || i==7)
       pos_coccodrillo->idOggetto=idCoccodrillo;
-    if(i>8){
+    if(i==9)
+      pos_coccodrillo->idOggetto=ANNEGA_RANA;
+    if(i>9){
         immersione=false;
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
@@ -220,7 +225,9 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
       pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
     if(i==1 || i==3 || i==5 || i==7)
       pos_coccodrillo->idOggetto=idCoccodrillo;
-    if(i>8){
+    if(i==9)
+      pos_coccodrillo->idOggetto=ANNEGA_RANA;
+    if(i>9){
         pos_coccodrillo->x = COCCODRILLO_START_DX;
         animazione=false;
         i=0;
@@ -237,7 +244,9 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
         pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
       if(i==1 || i==3 || i==5 || i==7)
         pos_coccodrillo->idOggetto=idCoccodrillo;
-      if(i>8){
+      if(i==9)
+        pos_coccodrillo->idOggetto=ANNEGA_RANA;
+      if(i>9){
         pos_coccodrillo->x = COCCODRILLO_START_SX;
         animazione=false;
         i=0;
@@ -283,7 +292,7 @@ void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUM
       }
     }
     else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
-      for (int id=ID_PIANTA_3, indice=5; id >= ID_PIANTA_1; id--, indice++){
+      for (int id=ID_PIANTA_1, indice=5; id <= ID_PIANTA_3; id++, indice++){
         if (valore_letto.idOggetto==id){
           posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
           posizioni_entita[indice].x=valore_letto.x;
@@ -307,12 +316,23 @@ void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUM
 
 
 void initSegnali(struct segnali *segnaliGioco){
-  segnaliGioco->inGioco=false;
   segnaliGioco->trasportoRana=false;
   segnaliGioco->coccodrilloTrasporto=-1;
   segnaliGioco->direzioneTrasporto=0;
   segnaliGioco->y_ranaSalita=-1;
   segnaliGioco->x_ranaSalita=-1;
+
+  segnaliGioco->ranaAnnegata=false;
+  segnaliGioco->disattivaProiettileRana=false;
+
+  segnaliGioco->convertiNemico=false;
+  segnaliGioco->nemicoColpito=-1;
+
+  segnaliGioco->disattivaProiettilePianta=false;
+  segnaliGioco->idProiettilePianta=-100;
+
+  segnaliGioco->piantaUccisa=false;
+  segnaliGioco->idPiantaUccisa=-100;
 }
 
 
@@ -324,18 +344,116 @@ void initSegnali(struct segnali *segnaliGioco){
  */
 void gestoreCollisioni(int *fd_segnali, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliGioco){
 
+
+  /*CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO*/
   segnaliGioco->trasportoRana=false;
   for (int i = 8; i <= 15; i++)
   {
-    if(posizioni_entita[i].y==posizioni_entita[0].y){
-      if(posizioni_entita[0].x>=posizioni_entita[i].x && posizioni_entita[0].x+4 <= posizioni_entita[i].x+14){
+    if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
+
+      /*RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE*/
+      if(posizioni_entita[i].idOggetto==ANNEGA_RANA)
+        segnaliGioco->ranaAnnegata=true;
+      else{
         segnaliGioco->trasportoRana=true;
         segnaliGioco->coccodrilloTrasporto=i-7;
         segnaliGioco->y_ranaSalita=posizioni_entita[0].y;
         segnaliGioco->x_ranaSalita=posizioni_entita[0].x;
-
       }
     }
+  }
+
+  /*RANA ANNEGA SE CADE IN ACQUA*/
+  if(segnaliGioco->trasportoRana==false && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11)  
+    segnaliGioco->ranaAnnegata=true;
+  
+
+
+  /*SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO*/
+  if(posizioni_entita[1].y==-1){
+    segnaliGioco->disattivaProiettileRana=false;
+  }
+    
+  /*SE PROIETTILE COLLIDE CON COCCODRILLO BUONO VIENE DISTRUTTO*/
+  for (int i = 8; i <= 15; i++)
+  {
+    if(posizioni_entita[i].idOggetto==ID_BUONO_DX || posizioni_entita[i].idOggetto==ID_BUONO_SX)
+      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
+        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14)
+          segnaliGioco->disattivaProiettileRana=true;
+  }
+
+  /*SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI*/
+  if(segnaliGioco->convertiNemico==true && posizioni_entita[segnaliGioco->nemicoColpito].tipo==1){
+    segnaliGioco->convertiNemico=false;
+    segnaliGioco->nemicoColpito=-100;
+  }
+
+  /*SE PROIETTILE COLLIDE CON COCCODRILLO NEMICO QUESTO DIVIENE BUONO*/
+  for (int i = 8; i <= 15; i++)
+  {
+    if(posizioni_entita[i].idOggetto==ID_NEMICO_DX || posizioni_entita[i].idOggetto==ID_NEMICO_SX)
+      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
+        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14){
+          segnaliGioco->disattivaProiettileRana=true;
+          segnaliGioco->convertiNemico=true;
+          segnaliGioco->nemicoColpito=i-7;
+        }
+  }
+
+  /*SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI*/
+  for (int i = 2; i < 5; i++)
+  {
+    if(posizioni_entita[i].idOggetto==segnaliGioco->idProiettilePianta && posizioni_entita[i].x==-1){
+      segnaliGioco->disattivaProiettilePianta=false;
+      segnaliGioco->idProiettilePianta=-100;
+    }
+  }
+
+  /*SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO*/
+  for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+      if(posizioni_entita[1].y == posizioni_entita[indice].y){
+        if(posizioni_entita[1].x == posizioni_entita[indice].x){
+          segnaliGioco->disattivaProiettileRana=true;
+          segnaliGioco->disattivaProiettilePianta=true;
+          segnaliGioco->idProiettilePianta=id;
+        }
+      }
+  } 
+
+  /*SE PROIETTILE DI PIANTA COLPISCE RANA, RANA ANNEGA E PROIETTILE DISTRUTTO*/
+  for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+      if(posizioni_entita[0].y == posizioni_entita[indice].y){
+        if(posizioni_entita[0].x+2 == posizioni_entita[indice].x){
+          segnaliGioco->disattivaProiettilePianta=true;
+          segnaliGioco->idProiettilePianta=id;
+          segnaliGioco->ranaAnnegata=true;
+        }
+      }
+  } 
+
+  /*SE RANA COLPISCE PIANTA RANA MUORE*/
+  for (int indice=5; indice < 8; indice++){
+      if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2)
+        if(posizioni_entita[indice].x==posizioni_entita[0].x)
+          segnaliGioco->ranaAnnegata=true;
+  } 
+
+  /*SE RANA COLPISCE PIANTA RANA MUORE*/
+  for (int indice=5; indice < 8; indice++){
+      if(posizioni_entita[indice].y == posizioni_entita[1].y){
+        if(posizioni_entita[indice].x+2==posizioni_entita[1].x){
+          segnaliGioco->idPiantaUccisa=posizioni_entita[indice].idOggetto;
+          segnaliGioco->piantaUccisa=true;
+          segnaliGioco->disattivaProiettileRana=true;
+        }
+      }
+  } 
+  
+  /*SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI*/
+  if(segnaliGioco->piantaUccisa==true && posizioni_entita[segnaliGioco->idPiantaUccisa-6].x == -1){
+    segnaliGioco->idPiantaUccisa=-100;
+    segnaliGioco->piantaUccisa=false;
   }
 }
 
@@ -350,9 +468,12 @@ void gestoreCollisioni(int *fd_segnali, struct posizione posizioni_entita[NUMERO
  */
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana){
 
-  if(coccodrillo.idOggetto>=1 && coccodrillo.idOggetto<=4){
-    if(((coccodrillo.x<=rana.x) && (rana.x+LUNGHEZZA_RANA-1 <= coccodrillo.x+LUNGHEZZA_COCCODRILLO-1)) && (coccodrillo.y==rana.y))
-      return true;
+  if((coccodrillo.idOggetto>=ID_BUONO_DX && coccodrillo.idOggetto<=ID_NEMICO_SX) || coccodrillo.idOggetto==ID_SPAZIO_VUOTO){
+    if(coccodrillo.y==rana.y){
+
+      if(rana.x>=coccodrillo.x && rana.x+4 <= coccodrillo.x+14)
+        return true;
+    }
   }
 
   return false;
