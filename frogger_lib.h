@@ -114,7 +114,7 @@ struct gameInfo {
     int vite;               /* VALORE VITE RIMASTE*/
     float tempoResiduo;     /* VALORE TEMPO RESIDUO*/
     int punteggio;          /* VALORE DEL PUNTEGGIO ACCUMULATO*/
-    int manche;             /* VALORE DELLA MANCHE ATTUALE*/
+    int mancheRimaste;             /* VALORE DELLA mancheRimaste ATTUALE*/
     int bonusPoints;        /* VALORE DEI PUNTI GUADAGNATI*/
 };
 
@@ -143,7 +143,7 @@ struct segnali {
 
 /*--- SPRITE ---*/
 char benvenuto[Y_PLAYGROUND][X_PLAYGROUND];
-char partitaPersa[Y_PLAYGROUND][X_PLAYGROUND];
+char gameOver[Y_PLAYGROUND][X_PLAYGROUND];
 char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND];
 char vita[LUNGHEZZA_VITA];
 

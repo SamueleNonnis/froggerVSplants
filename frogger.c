@@ -2,11 +2,6 @@
 
 int main(){
 
-    int fd_giocoAttivo[2];
-    int fd_coordinate[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE*/
-    int fd_segnali[2];           /*DESCRITTORE PIPE PER COMUNICAZIONE COORDINATE PROIETTILI*/
-    int fd_trasporto[2];
-
     int pid_rana;                   /*PID PROCESSO RANA*/
     int pid_frogger;                /*PID PROCESSO FROGGER*/    
     int pid_coccodrilli[8];         /*PID PROCESSI COCCODRILLO*/
@@ -15,13 +10,7 @@ int main(){
     int tastoPremuto;               /*VALORE DEL TASTO PREMUTO DALL'UTENTE PER EFFETTUARE SCELTE*/
     int checkFork;
     
-    if(pipe(fd_giocoAttivo)<0 || pipe(fd_coordinate)<0 || pipe(fd_segnali)<0 || pipe(fd_trasporto)<0 ){
-        perror("Errore nella creazione della pipe!");
-        exit(0);
-    }
-    fcntl(fd_giocoAttivo[0], F_SETFL, O_NONBLOCK);
-    fcntl(fd_segnali[0], F_SETFL, O_NONBLOCK);
-    fcntl(fd_trasporto[0], F_SETFL, O_NONBLOCK);
+    struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
     
     initscr();                     
     noecho();                       
@@ -31,48 +20,41 @@ int main(){
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
 
-    while (1){
-        refresh();
+    struct posizione tmp;
+    initRana(&tmp);
+
+    while (1)
+    {
+        initPlayerInfo(&playerInfo);
+
         stampaSfondo(gameBox, "benvenuto");    
-              
-        tastoPremuto = getchar();   
-                                              /* ATTENDE UNA SCELTA DELL'UTENTE*/
+        
+        tastoPremuto = getch();   
+        
         if(tastoPremuto == QUIT){                                       /* UTENTE DECIDE DI TERMINARE IL GIOCO*/
             endwin();                                                   /* ELIMINA FINESTRE CREATE */
             exit(0);                                                  /* TERMINA IL PROGRAMMA */
         }
+        else if(tastoPremuto == SPAZIO){  
 
-        else if(tastoPremuto == SPAZIO){                                /* UTENTE DECIDE DI INIZIARE UNA NUOVA PARTITA*/
-    
-            checkFork=fork();
+            while (playerInfo.vite>0){
+                stampaInfo(infoWin, playerInfo);
+                stampaSfondo(gameBox, "playGround"); 
+                stampaSprite(gameBox, tmp);
 
-            if (checkFork==0){
+                napms(300);
 
-                for (int idPianta = 11; idPianta<14; idPianta++){
-                    pid_pianta[idPianta-11] = fork();
-                    if (pid_pianta[idPianta-11] == 0){
-                        pianta(fd_giocoAttivo, fd_coordinate, fd_segnali, idPianta);
-                    }
+                stampaInfo(infoWin, playerInfo);
+                stampaSfondo(gameBox, "sconfitta");    
 
-                }
-                
-                for (int flusso = 1; flusso<9; flusso++){
-                    pid_coccodrilli[flusso-1] = fork();
-                    if (pid_coccodrilli[flusso-1] == 0){
-                        coccodrillo(fd_giocoAttivo, fd_coordinate, fd_segnali,fd_trasporto, flusso);
-                    }
+                playerInfo.vite--;
+                tmp.y-=3;
 
-                }
+                napms(300);
+                clear();
+                refresh(); 
+            }   
 
-                pid_rana=fork();
-                if (pid_rana==0){
-                    rana(fd_giocoAttivo, fd_coordinate, fd_segnali, fd_trasporto);
-                }
-            }
-            else if (checkFork>0){
-                frogger(fd_giocoAttivo, fd_coordinate, fd_segnali, infoWin, gameBox);
-            }
-        }
-        wait(NULL);
-   }
+        }                              /* UTENTE DECIDE DI INIZIARE UNA NUOVA PARTITA*/
+    }
 }

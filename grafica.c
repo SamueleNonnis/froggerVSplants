@@ -10,16 +10,11 @@
  */
 void aggiornaGrafica(WINDOW* gameBox, WINDOW* infoWin, struct gameInfo playerInfo, struct posizione posizioni_entita[NUMERO_ENTITA]){
   
-  stampaSfondo(gameBox, "areaGioco");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
   stampaInfo(infoWin, playerInfo);                          /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
+  stampaSfondo(gameBox, "areaGioco");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
   
   for (int index = NUMERO_ENTITA-1; index >= 0; index--)
-    stampaSprite(gameBox, posizioni_entita[index]);          /*STAMPA SPRITE SELEZIONATA ("posizioni_entita[index].idOggetto") SULL'AREA DI GIOCO*/
-
-  box(infoWin, 0, 0);
-  wrefresh(infoWin);
-  box(gameBox, 0, 0);
-  wrefresh(gameBox);
+    stampaSprite(gameBox, posizioni_entita[index]);          /*CONTROLLARE BOX E REFRESH*/
 }
 
 
@@ -30,14 +25,13 @@ void aggiornaGrafica(WINDOW* gameBox, WINDOW* infoWin, struct gameInfo playerInf
  * @param sfondo FINESTRA SULLA QUALE STAMPARE LA SPRITE
  */
 void stampaSfondo(WINDOW* finestra, char *sfondo){        
-  int y, x;                                       /*COORDINATE PER STAMPA SU FINESTA*/    
-  
+  int index=0, y=0, x=0;
+                                       
   for (int y= 1; y <= Y_PLAYGROUND; y++)
     for (int x = 1; x <= X_PLAYGROUND; x++)
       mvwprintw(finestra,y, x, " ");
 
-
-  if(strcmp(sfondo, "areaGioco")==0){
+  if(strcmp(sfondo, "playGround")==0){
      
     for (int y= 1; y <= Y_PLAYGROUND; y++)
     {
@@ -66,38 +60,35 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
     }
   }
   else if(strcmp(sfondo, "benvenuto")==0){
-    y=10; x=32;
+    y=10; x=38;
     do{
-      mvwprintw(finestra,y, x, benvenuto[y-1]);       /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
+      mvwprintw(finestra,y, x, benvenuto[index]);       /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
       mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
-      y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
+      y++; 
+      index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
-    box(finestra, 0, 0);
-    wrefresh(finestra);
   }
   else if(strcmp(sfondo, "vittoria")==0){
-
+    y=10; x=44;
     do{
-      mvwprintw(finestra,y, x, partitaVinta[y-1]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
+      mvwprintw(finestra,y, x, partitaVinta[index]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
       mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
-      y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
+      y++;   
+      index++;                                          /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND);
-    box(finestra, 0, 0);
-    wrefresh(finestra);
   }
   else if(strcmp(sfondo, "sconfitta")==0){
-
-     y=1; x=32;
-
+    y=10; x=38;
     do{
-      mvwprintw(finestra,y, x, partitaPersa[y-1]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
+      mvwprintw(finestra,y, x, gameOver[index]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
       mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
-      y++;                                            /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
+      y++; 
+      index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
 
-    box(finestra, 0, 0);
-    wrefresh(finestra);
   }  
+  box(finestra, 0, 0);
+  wrefresh(finestra);
 }
 
 
@@ -109,26 +100,31 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
  */
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
 
+  for (int y= 1; y <= 3; y++)
+    for (int x = 1; x <= X_PLAYGROUND; x++)
+      mvwprintw(finestra,y, x, " ");
 
     /*STAMPA PROGRESS BAR RELATIVA AL TEMPO RESIDUO*/
-    mvwprintw(finestra, 1, 1, "[");
-    for (int index = 0, x=2; index < playerInfo.tempoResiduo/2; index++, x++)
-      mvwprintw(finestra, 1, x, "#");
-    mvwprintw(finestra, 1, 32, "]------");
+    mvwprintw(finestra, 3, 16, "[");
+    for (int index = 0, x=17; index < playerInfo.tempoResiduo/2; index++, x++)
+      mvwprintw(finestra, 3, x, "#");
+    mvwprintw(finestra, 3, 45, "]");
 
     /*STAMPA UNA COLONNA DI CARATTERI SEPARATORI*/
-    for (int y = 1; y < 4; y++)
-      mvwprintw(finestra, y, X_PLAYGROUND-13,"|");
+    mvwprintw(finestra, 1, X_PLAYGROUND-((LUNGHEZZA_VITA+1)*playerInfo.vite)-2,"|");
 
     /*STAMPA SPRITE VITE PER UN NUMERO PARI ALLE VITE RIMASTE*/
-    for (int index = 0, x=X_PLAYGROUND-11; index < playerInfo.vite; index++, x+=LUNGHEZZA_VITA+1)
+    for (int index = 0, x=X_PLAYGROUND-((LUNGHEZZA_VITA+1)*playerInfo.vite); index < playerInfo.vite; index++, x+=LUNGHEZZA_VITA+1)
       mvwprintw(finestra, 1, x, vita);
     
     /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, MANCHE, E PUNTI*/
-    mvwprintw(finestra, 2, 1,"[TIME: %2.1fs]-------------------------", playerInfo.tempoResiduo);          
-    mvwprintw(finestra, 3, 1,"-------------[%d^ MANCHE]---[POINTS: ]-", playerInfo.manche);
-    mvwprintw(finestra, 3, X_PLAYGROUND-11,"+%d", playerInfo.bonusPoints);
-    mvwprintw(finestra, 3, X_PLAYGROUND-5,"%d", playerInfo.punteggio);
+    mvwprintw(finestra, 1, 1,"[%d^ MANCHE]---[POINTS: ]-", playerInfo.mancheRimaste);
+    mvwprintw(finestra, 3, 1,"[TIME: %2.1fs]", playerInfo.tempoResiduo);          
+    mvwprintw(finestra, 2, X_PLAYGROUND-11,"+%d", playerInfo.bonusPoints);
+    mvwprintw(finestra, 2, X_PLAYGROUND-5,"%d", playerInfo.punteggio);
+
+    box(finestra, 0, 0);
+    wrefresh(finestra);
 }
 
 
@@ -203,6 +199,8 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga);
     mvwprintw(finestra, y+2, x, riga);
   }
+  wrefresh(finestra);
+
 }
     
 
@@ -211,77 +209,63 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
 char vita[LUNGHEZZA_VITA]= "<3";                                                 
                                                                                                                               
 
-char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    "                                                                ",//0             
-                                                "                                                                ",//1
-                                                "                                                                ",//2
-                                                "              _____                                             ",//3
-                                                "             |  ___| __ ___   __ _  __ _  ___ _ __              ",//4
-                                                "             | |_ | '__/ _ \\ / _` |/ _` |/ _ \\ '__|             ",//5
-                                                "             |  _|| | | (_) | (_| | (_| |  __/ |                ",//6
-                                                "             |_|  |_|  \\___/ \\__, |\\__, |\\___|_|                ",//7
-                                                "                             |___/ |___/                        ",//8
-                                                "                                                                ",//9
-                                                "                             _   _                             ",//10
-                                                "                            (.)_(.)                             ",//11                                                  
-                                                "                         _ (   _   ) _                          ",//12
-                                                "                        / \\/`-----'\\/ \\                         ",//13
-                                                "                      __\\ ( (     ) ) /__                       ",//14
-                                                "                      )   /\\ \\._./ /\\   (                       ",//15
-                                                "                       )_/ /|\\   /|\\ \\_(                        ",//16
-                                                "                                                                ",//17
-                                                "                                                                ",//18
-                                                "                                                                ",//19
-                                                "                PRESS <SPACE> TO START A NEW GAME               ",//20
-                                                "                                                                ",//21
-                                                "                        PRESS <Q> TO QUIT                       ",//22
+char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    " _____   ____     ___     ____    ____   _____   ____",
+                                                "|  ___| |  _ \\   / _ \\   / ___|  / ___| | ____| |  _ \\",
+                                                "| |_    | |_) | | | | | | |  _  | |  _  |  _|   | |_) |",
+                                                "|  _|   |  _ <  | |_| | | |_| | | |_| | | |___  |  _ <",
+                                                "|_|     |_| \\_\\  \\___/   \\____|  \\____| |_____| |_| \\_\\",
+                                                " ",//9
+                                                "                        _   _",//10
+                                                "                       (.)_(.)",//11                                                  
+                                                "                    _ (   _   ) _",//12
+                                                "                   / \\/`-----'\\/ \\",//13
+                                                "                 __\\ ( (     ) ) /__",//14
+                                                "                 )   /\\ \\._./ /\\   (",//15
+                                                "                  )_/ /|\\   /|\\ \\_(",//16
+                                                " ",//17
+                                                " ",//18
+                                                " ",//19
+                                                "           PRESS <SPACE> TO START A NEW GAME",//20
+                                                " ",//21
+                                                "                   PRESS <Q> TO QUIT",//22
 
                                             };
+
+
 
 
 
 char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND]={ 
 
-                                                "     __   __           __        ___         _      ",//3
-                                                "     \\ \\ / /__  _   _  \\ \\      / (_)_ __   | |     ",//4
-                                                "      \\ V / _ \\| | | |  \\ \\ /\\ / /| | '_ \\  | |     ",//5
-                                                "       | | (_) | |_| |   \\ V  V / | | | | | |_|     ",//6
-                                                "       |_|\\___/ \\__,_|    \\_/\\_/  |_|_| |_| (_)     ",//7
-                                                "                                                    ",//8
-                                                "                                                    ",//9
-                                                "                       _   _                        ",//10
-                                                "                      (.)_(.)                       ",//11                                                  
-                                                "                   _ (   _   ) _                    ",//12
-                                                "                  / \\/`-----'\\/ \\                   ",//13
-                                                "                __\\ ( (     ) ) /__                 ",//14
-                                                "                )   /\\ \\._./ /\\   (                 ",//15
-                                                "                 )_/ /|\\   /|\\ \\_(                  ",//16
-                                                "                                                    ",//17
+                                                "__   _____  _   _  __        _____ _   _ _",
+                                                "\\ \\ / / _ \\| | | | \\ \\      / /_ _| \\ | | |",
+                                                " \\ V / | | | | | |  \\ \\ /\\ / / | ||  \\| | |",
+                                                "  | || |_| | |_| |   \\ V  V /  | || |\\  |_|",
+                                                "  |_| \\___/ \\___/     \\_/\\_/  |___|_| \\_(_)",
+                                                " ",//9  
+                                                "                  _   _",//10
+                                                "                 (.)_(.)",//11                                                  
+                                                "              _ (   _   ) _",//12
+                                                "             / \\/`-----'\\/ \\",//13
+                                                "           __\\ ( (     ) ) /__",//14
+                                                "           )   /\\ \\._./ /\\   (",//15
+                                                "            )_/ /|\\   /|\\ \\_(",//16
+                                            };
+       
 
+char gameOver[Y_PLAYGROUND][X_PLAYGROUND]= {
+"  ____    _    __  __ _____    _____     _______ ____  ",
+" / ___|  / \\  |  \\/  | ____|  / _ \\ \\   / / ____|  _ \\ ",
+"| |  _  / _ \\ | |\\/| |  _|   | | | \\ \\ / /|  _| | |_) |",
+"| |_| |/ ___ \\| |  | | |___  | |_| |\\ V / | |___|  _ < ",
+" \\____/_/   \\_\\_|  |_|_____|  \\___/  \\_/  |_____|_| \\_\\",
+                                                " ",//9  
+                                                "                        _   _",//10
+                                                "                       (-)_(-)",//11                                                  
+                                                "                    _ ( .---. ) _",//12
+                                                "                   / \\/`-----'\\/ \\",//13
+                                                "                 __\\ ( (     ) ) /__",//14
+                                                "                 )   /\\ \\._./ /\\   (",//15
+                                                "                  )_/ /|\\   /|\\ \\_(",//16
                                             };
 
-
-
-char partitaPersa[Y_PLAYGROUND][X_PLAYGROUND]={ 
-                                                "                    ____                                        ",//3
-                                                "                   / ___| __ _ _ __ ___   ___                   ",//4
-                                                "                  | |  _ / _` | '_ ` _ \\ / _ \\                  ",//5
-                                                "                  | |_| | (_| | | | | | |  __/                  ",//6
-                                                "                   \\____|\\__,_|_| |_| |_|\\___|                  ",//7
-                                                "                                                                ",//8
-                                                "                        ___                                     ",//9
-                                                "                       / _ \\__   _____ _ __                     ",//10                                                  
-                                                "                      | | | \\ \\ / / _ \\ '__|                    ",//11
-                                                "                      | |_| |\\ V /  __/ |                       ",//12
-                                                "                       \\___/  \\_/ \\___|_|                       ",//13
-                                                
-
-                                            };         
-
-
-
-char gameOver[Y_PLAYGROUND][X_PLAYGROUND]= {"  ____                          ___                 ",
-                                            " / ___| __ _ _ __ ___   ___    / _ \\__   _____ _ __ ",
-                                            "| |  _ / _` | '_ ` _ \\ / _ \\ | | | \\ \\ / / _ \\ '__|",
-                                            "| |_| | (_| | | | | | |  __/ | |_| |\\ V /  __/ |   ",
-                                            " \\____|\\__,_|_| |_| |_|\\___|  \\___/  \\_/ \\___|_|   "
-                                            };

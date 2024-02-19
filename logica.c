@@ -133,10 +133,10 @@ void initPianta(struct posizione *pianta, int id){
  * @param playerInfo STRUTTURA DATI PER LE INFORMAZIONI DI GIOCO
  */
 void initPlayerInfo(struct gameInfo *playerInfo){
-  playerInfo->vite=4;
+  playerInfo->vite=5;
   playerInfo->tempoResiduo=60;
   playerInfo->punteggio=0;
-  playerInfo->manche=1;
+  playerInfo->mancheRimaste=1;
   playerInfo->bonusPoints=0;
 }
 
