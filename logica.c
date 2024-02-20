@@ -134,9 +134,9 @@ void initPianta(struct posizione *pianta, int id){
  */
 void initPlayerInfo(struct gameInfo *playerInfo){
   playerInfo->vite=5;
+  playerInfo->taneRimaste=5;
   playerInfo->tempoResiduo=60;
   playerInfo->punteggio=0;
-  playerInfo->mancheRimaste=1;
   playerInfo->bonusPoints=0;
 }
 
@@ -516,3 +516,20 @@ void debug(WINDOW* finestra, int x){
   wrefresh(finestra);
 }
 
+
+/**
+ * @brief 
+ * 
+ * @param playerInfo 
+ * @return true 
+ * @return false 
+ */
+bool checkPunteggio(struct gameInfo playerInfo){
+
+  if(playerInfo.vite==0)
+    return true;
+  else if(playerInfo.taneRimaste==0)
+    return true;
+  else if(playerInfo.tempoResiduo==0)
+    return true;
+}

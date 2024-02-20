@@ -118,7 +118,7 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
       mvwprintw(finestra, 1, x, vita);
     
     /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, MANCHE, E PUNTI*/
-    mvwprintw(finestra, 1, 1,"[%d^ MANCHE]---[POINTS: ]-", playerInfo.mancheRimaste);
+    mvwprintw(finestra, 1, 1,"[%d^ MANCHE]---[POINTS: ]-", playerInfo.taneRimaste);
     mvwprintw(finestra, 3, 1,"[TIME: %2.1fs]", playerInfo.tempoResiduo);          
     mvwprintw(finestra, 2, X_PLAYGROUND-11,"+%d", playerInfo.bonusPoints);
     mvwprintw(finestra, 2, X_PLAYGROUND-5,"%d", playerInfo.punteggio);

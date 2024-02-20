@@ -112,9 +112,9 @@ struct posizione {
 /*UTILIZZATA PER RACCHIUDERE INFORMAZIONI DI GIOCO ASSIEME*/ 
 struct gameInfo {
     int vite;               /* VALORE VITE RIMASTE*/
+    int taneRimaste;             /* VALORE DELLA taneRimaste ATTUALE*/
     float tempoResiduo;     /* VALORE TEMPO RESIDUO*/
     int punteggio;          /* VALORE DEL PUNTEGGIO ACCUMULATO*/
-    int mancheRimaste;             /* VALORE DELLA mancheRimaste ATTUALE*/
     int bonusPoints;        /* VALORE DEI PUNTI GUADAGNATI*/
 };
 
@@ -193,5 +193,6 @@ void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUM
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);
 int rilevaTana(struct posizione rana);
 
+bool checkPunteggio(struct gameInfo playerInfo);
 
 void debug(WINDOW* finestra, int x);
