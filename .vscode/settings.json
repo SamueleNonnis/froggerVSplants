@@ -1,6 +1,7 @@
 {
     "files.associations": {
         "string.h": "c",
-        "types.h": "c"
+        "types.h": "c",
+        "frogger_lib.h": "c"
     }
 }

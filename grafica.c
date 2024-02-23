@@ -11,7 +11,7 @@
 void aggiornaGrafica(WINDOW* gameBox, WINDOW* infoWin, struct gameInfo playerInfo, struct posizione posizioni_entita[NUMERO_ENTITA]){
   
   stampaInfo(infoWin, playerInfo);                          /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
-  stampaSfondo(gameBox, "areaGioco");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
+  stampaSfondo(gameBox, "playGround");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
   
   for (int index = NUMERO_ENTITA-1; index >= 0; index--)
     stampaSprite(gameBox, posizioni_entita[index]);          /*CONTROLLARE BOX E REFRESH*/
