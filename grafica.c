@@ -67,6 +67,10 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
       y++; 
       index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
+
+    mvwprintw(finestra, 25, 49, "PRESS <SPACE> TO START A NEW GAME");
+    mvwprintw(finestra, 27, 57, "PRESS <Q> TO QUIT");
+
   }
   else if(strcmp(sfondo, "vittoria")==0){
     y=10; x=44;
@@ -76,6 +80,8 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
       y++;   
       index++;                                          /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND);
+    mvwprintw(finestra,25, 52, "WELL DONE! ALL DENS REACHED");
+
   }
   else if(strcmp(sfondo, "sconfitta")==0){
     y=10; x=38;
@@ -85,8 +91,36 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
       y++; 
       index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
-
+    mvwprintw(finestra,25, 49, "LIFE POINTS FINISHED! TRY AGAIN");
   }  
+  else if(strcmp(sfondo, "ranaMorta")==0){
+    y=10; x=37;
+    do{
+      mvwprintw(finestra,y, x, ranaMorta[index]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
+      mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
+      y++; 
+      index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
+    } while (y<=Y_PLAYGROUND); 
+  }  
+  else if(strcmp(sfondo, "tempoScaduto")==0){
+    y=10; x=35;
+    do{
+      mvwprintw(finestra,y, x, tempoScaduto[index]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
+      mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
+      y++; 
+      index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
+    } while (y<=Y_PLAYGROUND); 
+  }  
+  else if(strcmp(sfondo, "tanaChiusa")==0){
+    y=10; x=42;
+    do{
+      mvwprintw(finestra,y, x, tanaChiusa[index]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
+      mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
+      y++; 
+      index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
+    } while (y<=Y_PLAYGROUND); 
+  }  
+
   box(finestra, 0, 0);
   wrefresh(finestra);
 }
@@ -111,16 +145,16 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
     mvwprintw(finestra, 3, 45, "]");
 
     /*STAMPA UNA COLONNA DI CARATTERI SEPARATORI*/
-    mvwprintw(finestra, 1, X_PLAYGROUND-((LUNGHEZZA_VITA+1)*playerInfo.vite)-2,"|");
+    if(playerInfo.vite!=0)
+      mvwprintw(finestra, 1, X_PLAYGROUND-((LUNGHEZZA_VITA+1)*playerInfo.vite)-2,"|");
 
     /*STAMPA SPRITE VITE PER UN NUMERO PARI ALLE VITE RIMASTE*/
     for (int index = 0, x=X_PLAYGROUND-((LUNGHEZZA_VITA+1)*playerInfo.vite); index < playerInfo.vite; index++, x+=LUNGHEZZA_VITA+1)
       mvwprintw(finestra, 1, x, vita);
     
     /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, MANCHE, E PUNTI*/
-    mvwprintw(finestra, 1, 1,"[%d^ MANCHE]---[POINTS: ]-", playerInfo.taneRimaste);
-    mvwprintw(finestra, 3, 1,"[TIME: %2.1fs]", playerInfo.tempoResiduo);          
-    mvwprintw(finestra, 2, X_PLAYGROUND-11,"+%d", playerInfo.bonusPoints);
+    mvwprintw(finestra, 1, 1,"[%d TANE RIMASTE]---[POINTS: ]-", playerInfo.taneRimaste-1);
+    mvwprintw(finestra, 3, 1,"[TIME: %2.1fs]", playerInfo.tempoResiduo);   
     mvwprintw(finestra, 2, X_PLAYGROUND-5,"%d", playerInfo.punteggio);
 
     box(finestra, 0, 0);
@@ -202,6 +236,52 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
   wrefresh(finestra);
 
 }
+
+
+/**
+ * @brief 
+ * 
+ */
+void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerInfo){
+  
+  if(playerInfo.segnaliManche.ranaMorta==true){
+    stampaInfo(infoWin, playerInfo);
+    stampaSfondo(gameBox, "ranaMorta");    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
+  }
+  else if(playerInfo.segnaliManche.tempoScaduto==true){
+    stampaInfo(infoWin, playerInfo);
+    stampaSfondo(gameBox, "tempoScaduto");    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
+  }
+  else if(playerInfo.segnaliManche.tanaChiusa==true){
+    stampaInfo(infoWin, playerInfo);
+    stampaSfondo(gameBox, "tanaChiusa");    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
+  }
+
+  napms(500);
+  clear();
+  refresh(); 
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param finestra 
+ * @param playerInfo 
+ * @return * void 
+ */
+void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
+
+  if(playerInfo.vite==0)
+    stampaSfondo(finestra, "sconfitta");
+  else
+    stampaSfondo(finestra, "vittoria");
+
+  mvwprintw(finestra,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio);
+  wrefresh(finestra);
+  napms(3000);
+
+}
     
 
 /*---------------INIZIALIZZAZIONE DELLE SPRITE---------------*/
@@ -222,13 +302,6 @@ char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    " _____   ____     ___     ____ 
                                                 "                 __\\ ( (     ) ) /__",//14
                                                 "                 )   /\\ \\._./ /\\   (",//15
                                                 "                  )_/ /|\\   /|\\ \\_(",//16
-                                                " ",//17
-                                                " ",//18
-                                                " ",//19
-                                                "           PRESS <SPACE> TO START A NEW GAME",//20
-                                                " ",//21
-                                                "                   PRESS <Q> TO QUIT",//22
-
                                             };
 
 
@@ -254,11 +327,11 @@ char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND]={
        
 
 char gameOver[Y_PLAYGROUND][X_PLAYGROUND]= {
-"  ____    _    __  __ _____    _____     _______ ____  ",
-" / ___|  / \\  |  \\/  | ____|  / _ \\ \\   / / ____|  _ \\ ",
-"| |  _  / _ \\ | |\\/| |  _|   | | | \\ \\ / /|  _| | |_) |",
-"| |_| |/ ___ \\| |  | | |___  | |_| |\\ V / | |___|  _ < ",
-" \\____/_/   \\_\\_|  |_|_____|  \\___/  \\_/  |_____|_| \\_\\",
+                                                "  ____    _    __  __ _____    _____     _______ ____  ",
+                                                " / ___|  / \\  |  \\/  | ____|  / _ \\ \\   / / ____|  _ \\ ",
+                                                "| |  _  / _ \\ | |\\/| |  _|   | | | \\ \\ / /|  _| | |_) |",
+                                                "| |_| |/ ___ \\| |  | | |___  | |_| |\\ V / | |___|  _ < ",
+                                                " \\____/_/   \\_\\_|  |_|_____|  \\___/  \\_/  |_____|_| \\_\\",
                                                 " ",//9  
                                                 "                        _   _",//10
                                                 "                       (-)_(-)",//11                                                  
@@ -268,4 +341,33 @@ char gameOver[Y_PLAYGROUND][X_PLAYGROUND]= {
                                                 "                 )   /\\ \\._./ /\\   (",//15
                                                 "                  )_/ /|\\   /|\\ \\_(",//16
                                             };
+
+
+char tempoScaduto[Y_PLAYGROUND][X_PLAYGROUND]={
+                                                " _   _                                  _              _ _ ",
+                                                "| |_(_)_ __ ___   ___    _____  ___ __ (_)_ __ ___  __| | |",
+                                                "| __| | '_ ` _ \\ / _ \\  / _ \\ \\/ / '_ \\| | '__/ _ \\/ _` | |",
+                                                "| |_| | | | | | |  __/ |  __/>  <| |_) | | | |  __/ (_| |_|",
+                                                " \\__|_|_| |_| |_|\\___|  \\___/_/\\_\\ .__/|_|_|  \\___|\\__,_(_)",
+                                                "                                 |_|                       ",
+                                              };
+                                            
+
+char ranaMorta[Y_PLAYGROUND][X_PLAYGROUND]={   
+                                                "         _     _ _  __                    _       _   ",
+                                                "        / |   | (_)/ _| ___   _ __   ___ (_)_ __ | |_ ",
+                                                " _____  | |   | | | |_ / _ \\ | '_ \\ / _ \\| | '_ \\| __|",
+                                                "|_____| | |   | | |  _|  __/ | |_) | (_) | | | | | |_ ",
+                                                "        |_|   |_|_|_|  \\___| |  __/ \\___/|_|_| |_|\\__|",
+                                                "                             |_|                     "
+                                            };
+
+
+char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND]={   
+                                                "              _ _       _                  _ ",
+                                                "__      _____| | |   __| | ___  _ __   ___| |",
+                                                "\\ \\ /\\ / / _ \\ | |  / _` |/ _ \\| '_ \\ / _ \\ |",
+                                                " \\ V  V /  __/ | | | (_| | (_) | | | |  __/_|",
+                                                "  \\_/\\_/ \\___|_|_|  \\__,_|\\___/|_| |_|\\___(_)",
+                                              };
 

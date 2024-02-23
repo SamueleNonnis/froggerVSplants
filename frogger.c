@@ -9,7 +9,6 @@ int main(){
 
     int tastoPremuto;               /*VALORE DEL TASTO PREMUTO DALL'UTENTE PER EFFETTUARE SCELTE*/
     int checkFork;
-    bool finePartita=false;
 
     struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
     
@@ -22,13 +21,13 @@ int main(){
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
 
-    struct posizione tmp;
+    struct posizione tmp;//TEMPORANEO
 
     while (tastoPremuto != QUIT)
     {
-        initRana(&tmp);
+        initRana(&tmp);//TEMPORANEO
         initPlayerInfo(&playerInfo);
-
+        
         stampaSfondo(gameBox, "benvenuto");    
         
         tastoPremuto = getch();   
@@ -37,40 +36,24 @@ int main(){
 
             while (!checkPunteggio(playerInfo)){
 
+                initSegnaliManche(&playerInfo.segnaliManche);
+
                 //^^ SIMULA I PROCESSI CHE COMUNICANO TRA LORO E CHE STAMPANO SU SCHERMO e che decrementano vite etc^^
                 stampaInfo(infoWin, playerInfo);
                 stampaSfondo(gameBox, "playGround"); 
                 stampaSprite(gameBox, tmp);
-                //playerInfo.vite--;
-                playerInfo.taneRimaste--;
                 tmp.y-=3;
+                playerInfo.segnaliManche.tempoScaduto=true;
+                napms(700);
                 //^^ SIMULA I PROCESSI CHE COMUNICANO TRA LORO E CHE STAMPANO SU SCHERMO ^^
 
-                /*terminazione dei processi entitaà e gestione grafica ogni volta che termina una manche*/
-
-                //SIMULA QUEL CHE AVVIENE DOPO LA TERMINAZIONE DI UNA MANCHE, OPPURE QUANDO VIENE PERSA UNA VITA, OPPURE QUANDO VIENE CHIUSA UNA TANA
-                napms(500);
-
-                stampaInfo(infoWin, playerInfo);
-                stampaSfondo(gameBox, "sconfitta");    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
-
-                napms(500);
-                clear();
-                refresh(); 
-                //SIMULA QUEL CHE AVVIENE DOPO LA TERMINAZIONE DI UNA MANCHE, OPPURE QUANDO VIENE PERSA UNA VITA, OPPURE QUANDO VIENE CHIUSA UNA TANA
-
+                calcolaPunteggio(&playerInfo);
+                graficaFineManche(infoWin, gameBox, playerInfo);
             }   
 
-            /*QUANDO VITE TERMINATE O TANE CHIUSE SI DA IL PUNTEGGIO DI FINE PARTITA E IL GIOCO RESTARTA*/
-            if(playerInfo.vite<=0){
-                stampaSfondo(gameBox, "sconfitta");    
-                napms(600);
-            }
-            else{
-                stampaSfondo(gameBox, "vittoria");    
-                napms(600);
-            }
-        }                              /* UTENTE DECIDE DI INIZIARE UNA NUOVA PARTITA*/
+            /*QUANDO VITE TERMINATE, O TUTTE LE TANE CHIUSE, SI STAMPA IL PUNTEGGIO DI FINE PARTITA E IL GIOCO RIPARTE*/
+            graficaFinePartita(gameBox, playerInfo);
+        }                              
     }
 
     endwin();                                                   /* ELIMINA FINESTRE CREATE */

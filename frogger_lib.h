@@ -109,13 +109,23 @@ struct posizione {
 };
  
 
+/*UTILIZZATA PER CONTENERE I SENGALI DI FINE MANCHE*/ 
+struct segnaliManche {
+    bool tempoScaduto;
+    bool ranaMorta;
+    bool tanaChiusa;
+    int idTanaChiusa;
+};
+
+
 /*UTILIZZATA PER RACCHIUDERE INFORMAZIONI DI GIOCO ASSIEME*/ 
 struct gameInfo {
     int vite;               /* VALORE VITE RIMASTE*/
     int taneRimaste;             /* VALORE DELLA taneRimaste ATTUALE*/
     float tempoResiduo;     /* VALORE TEMPO RESIDUO*/
     int punteggio;          /* VALORE DEL PUNTEGGIO ACCUMULATO*/
-    int bonusPoints;        /* VALORE DEI PUNTI GUADAGNATI*/
+
+    struct segnaliManche segnaliManche;
 };
 
 
@@ -141,10 +151,15 @@ struct segnali {
 };
 
 
+
+
 /*--- SPRITE ---*/
 char benvenuto[Y_PLAYGROUND][X_PLAYGROUND];
 char gameOver[Y_PLAYGROUND][X_PLAYGROUND];
 char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND];
+char ranaMorta[Y_PLAYGROUND][X_PLAYGROUND];
+char tempoScaduto[Y_PLAYGROUND][X_PLAYGROUND];
+char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND];
 char vita[LUNGHEZZA_VITA];
 
 
@@ -167,11 +182,12 @@ void muoviCoccodrillo(struct posizione *coccodrillo);
 
 
 /* --- GRAFICA ---*/
+void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo);
+void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerInfo);
 void aggiornaGrafica(WINDOW* gameBox, WINDOW* infoWin, struct gameInfo playerInfo, struct posizione posizioni_entita[NUMERO_ENTITA]);
 void stampaSprite(WINDOW* finestra, struct posizione entita);
 void stampaSfondo(WINDOW* finestra, char *sfondo);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
-
 
 /* --- LOGICA --- */
 void initPianta(struct posizione *pianta, int id);
@@ -185,14 +201,17 @@ void setTipoCoccodrillo(struct posizione *coccodrillo);
 bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int idCoccodrillo);
 bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int idCoccodrillo);
 
-void initSegnali(struct segnali *segnaliGioco);
+void initSegnali(struct segnali *segnaliCollisioni);
+void initSegnaliManche(struct segnaliManche *segnaliManche);
+
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void gestoreCollisioni(int *fd_segnali, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliGioco);
+void gestoreCollisioni(int *fd_segnali, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni);
 void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]);
 
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);
 int rilevaTana(struct posizione rana);
 
 bool checkPunteggio(struct gameInfo playerInfo);
+void calcolaPunteggio(struct gameInfo *playerInfo);
 
 void debug(WINDOW* finestra, int x);
