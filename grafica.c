@@ -8,9 +8,8 @@
  * @param finesta FINESTRA SULLA QUALE STAMPARE LA SPRITE
  * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA
  */
-void aggiornaGrafica(WINDOW* gameBox, WINDOW* infoWin, struct gameInfo playerInfo, struct posizione posizioni_entita[NUMERO_ENTITA]){
+void aggiornaGrafica(WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA]){
   
-  stampaInfo(infoWin, playerInfo);                          /*STAMPA INFORMAZIONI PARTITA SU FINESTRA ADEGUATA*/
   stampaSfondo(gameBox, "playGround");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
   
   for (int index = NUMERO_ENTITA-1; index >= 0; index--)
@@ -244,6 +243,9 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
  */
 void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerInfo){
   
+  clear();
+  refresh(); 
+
   if(playerInfo.segnaliManche.ranaMorta==true){
     stampaInfo(infoWin, playerInfo);
     stampaSfondo(gameBox, "ranaMorta");    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
@@ -256,10 +258,7 @@ void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerI
     stampaInfo(infoWin, playerInfo);
     stampaSfondo(gameBox, "tanaChiusa");    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
   }
-
-  napms(500);
-  clear();
-  refresh(); 
+  napms(700);
 }
 
 
@@ -271,6 +270,9 @@ void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerI
  * @return * void 
  */
 void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
+
+  clear();
+  refresh();
 
   if(playerInfo.vite==0)
     stampaSfondo(finestra, "sconfitta");

@@ -251,11 +251,11 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
  * @param valore_letto DATI APPENA LETTI DALLA PIPE
  * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
  */
-void aggiornaPosizioni(int *fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
+void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   struct posizione valore_letto;
 
-    read(fd_coordinate[0],&valore_letto,sizeof(valore_letto));
+    read(r_fd_coordinate,&valore_letto,sizeof(valore_letto));
 
     if(valore_letto.idOggetto==ID_RANA){         
       posizioni_entita[0].idOggetto=valore_letto.idOggetto;
@@ -327,7 +327,7 @@ void initSegnali(struct segnali *segnaliCollisioni){
  * @param posizioni_entita 
  * @param fd_segnali 
  */
-void gestoreCollisioni(int *fd_segnali, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni){
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni){
 
 
   /*CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO*/
@@ -535,6 +535,11 @@ bool checkPunteggio(struct gameInfo playerInfo){
 }
 
 
+/**
+ * @brief 
+ * 
+ * @param playerInfo 
+ */
 void calcolaPunteggio(struct gameInfo *playerInfo){
   if(playerInfo->segnaliManche.ranaMorta==true)
     playerInfo->vite--;
@@ -543,4 +548,88 @@ void calcolaPunteggio(struct gameInfo *playerInfo){
   else if(playerInfo->segnaliManche.tanaChiusa==true)
     playerInfo->taneRimaste--;
 
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param infoWin 
+ * @param gameBox 
+ */
+void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox) {
+
+    int fd_coordinate[2];         // Pipe per la comunicazione dal primo figlio al padre
+    int fd_giocoAttivo[2];        // Pipe per la comunicazione dal padre al primo figlio
+    int fd_segnali[2];            // Pipe per la comunicazione dal padre al primo figlio
+    int fd_trasporto[2];            // Pipe per la comunicazione TRA FIGLIO COCCODRILLO SCRIVE A RANA CHE LEGGE
+
+    int pid1, pid2;
+
+    /*
+    int pid_rana;               
+    int pid_frogger;                
+    int pid_coccodrilli[8];         
+    int pid_pianta[3];*/
+
+    // Creo le pipe
+    if (pipe(fd_coordinate) < 0 || pipe(fd_giocoAttivo) < 0 || pipe(fd_segnali) < 0 || pipe(fd_trasporto) < 0) {
+        perror("Pipe error");
+        exit(1);
+    }
+
+    stampaInfo(infoWin, *playerInfo);
+
+    while (1) {
+        // Creo il primo processo figlio
+        pid1 = fork();
+
+        if (pid1 < 0) {
+            perror("Fork error");
+            exit(1);
+        } else if (pid1 == 0) { // Processo figlio
+            close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+            close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
+            close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
+            close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3ù
+            
+            rana(fd_coordinate[1], fd_giocoAttivo[0], fd_segnali[0], fd_trasporto[0]);
+
+        } else { // Processo padre
+            // Creo il secondo processo figlio
+            pid2 = fork();
+
+            if (pid2 < 0) {
+                perror("Fork error");
+                exit(1);
+            } else if (pid2 == 0) { // Secondo processo figlio
+                close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe1
+                close(fd_segnali[0]); // Chiudo il lato di lettura della pipe3
+                close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe3
+
+                frogger(fd_giocoAttivo[1], fd_segnali[1], fd_coordinate[0], gameBox);
+
+                exit(0);
+            } else { // Processo padre
+                close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe1 nel processo padre
+                close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe1 nel processo padre
+                close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+                close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+                close(fd_segnali[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+                close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+                close(fd_trasporto[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+                close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+
+                // Aspetto che entrambi i figli terminino
+                wait(NULL);
+                wait(NULL);
+
+                playerInfo->segnaliManche.tempoScaduto=true;
+
+                return;
+            }
+        }
+    }
+
+    return ;
 }
