@@ -564,7 +564,12 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
     int fd_segnali[2];            // Pipe per la comunicazione dal padre al primo figlio
     int fd_trasporto[2];            // Pipe per la comunicazione TRA FIGLIO COCCODRILLO SCRIVE A RANA CHE LEGGE
 
-    int pid1, pid2;
+    //int pid1, pid2;
+    //int pipes[num_figli][2]; // Array di pipe per la comunicazione con i processi figli
+    int num_figli=2;
+
+    pid_t children[num_figli]; // Array di PID dei processi figli
+    int i;
 
     /*
     int pid_rana;               
@@ -581,8 +586,71 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
     stampaInfo(infoWin, *playerInfo);
 
     while (1) {
+
+        for (i = 0; i < num_figli; i++) {
+            pid_t pid = fork();
+
+            if (pid < 0) {
+                perror("Fork error");
+                exit(1);
+            } else if (pid == 0) { // Processo figlio
+
+
+                switch (i) { 	
+		            case 0: 
+                        close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+                        close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
+                        close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
+                        close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3ù
+
+                        rana(fd_coordinate[1], fd_giocoAttivo[0], fd_segnali[0], fd_trasporto[0]);
+
+			            break;//causa l'uscita immediata dallo switch  
+		            case 1: 
+                        close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe1
+                        close(fd_segnali[0]); // Chiudo il lato di lettura della pipe3
+                        close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe3
+
+                        frogger(fd_giocoAttivo[1], fd_segnali[1], fd_coordinate[0], gameBox);
+
+                        exit(0);
+			            break; 
+    
+		            default: 
+                        //exit(0);
+			            break; 
+		        } 
+
+            } else { // Processo padre
+                children[i] = pid; // Salvo il PID del processo figlio
+            }
+        }
+
+        close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe1 nel processo padre
+        close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe1 nel processo padre
+        close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+        close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+        close(fd_segnali[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+        close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+        close(fd_trasporto[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+        close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+
+        // Aspetto che tutti i processi figli terminino
+        for (i = 0; i < num_figli; i++) {
+            waitpid(children[i], NULL, 0);
+        }
+        
+        playerInfo->segnaliManche.ranaMorta=true;
+
+        
+        break;
+    }
+}
+
+
+/*
         // Creo il primo processo figlio
-        pid1 = fork();
+       pid1 = fork();
 
         if (pid1 < 0) {
             perror("Fork error");
@@ -624,7 +692,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
                 wait(NULL);
                 wait(NULL);
 
-                playerInfo->segnaliManche.tempoScaduto=true;
+                playerInfo->segnaliManche.ranaMorta=true;
 
                 return;
             }
@@ -632,4 +700,74 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
     }
 
     return ;
-}
+}*/
+
+
+
+
+
+
+
+/*
+int main() {
+    int pipes[num_figli][2]; // Array di pipe per la comunicazione con i processi figli
+    pid_t children[num_figli]; // Array di PID dei processi figli
+    int i;
+
+    // Creo le pipe
+    for (i = 0; i < num_figli; i++) {
+        if (pipe(pipes[i]) < 0) {
+            perror("Pipe error");
+            exit(1);
+        }
+    }
+
+    while (1) {
+        // Creo i processi figli
+        for (i = 0; i < num_figli; i++) {
+            pid_t pid = fork();
+
+            if (pid < 0) {
+                perror("Fork error");
+                exit(1);
+            } else if (pid == 0) { // Processo figlio
+                int read_fd = pipes[i][0]; // Descrittore di lettura
+                int write_fd = (i == num_figli - 1) ? pipes[0][1] : pipes[i+1][1]; // Descrittore di scrittura
+
+                // Chiudo i descrittori di pipe non utilizzati nel processo figlio
+                for (int j = 0; j < num_figli; j++) {
+                    if (j != i) {
+                        close(pipes[j][0]); // Chiudo il lato di lettura
+                        close(pipes[j][1]); // Chiudo il lato di scrittura
+                    }
+                }
+
+                child_process(read_fd, write_fd); // Avvio la funzione del processo figlio
+            } else { // Processo padre
+                children[i] = pid; // Salvo il PID del processo figlio
+            }
+        }
+
+        // Chiudo i descrittori di pipe nel processo padre
+        for (i = 0; i < num_figli; i++) {
+            close(pipes[i][0]); // Chiudo il lato di lettura
+            close(pipes[i][1]); // Chiudo il lato di scrittura
+        }
+
+        // Aspetto che tutti i processi figli terminino
+        for (i = 0; i < num_figli; i++) {
+            waitpid(children[i], NULL, 0);
+        }
+
+        printf("All child processes terminated. Do you want to restart? (y/n): ");
+        char choice;
+        scanf(" %c", &choice);
+
+        if (choice != 'y' && choice != 'Y') {
+            printf("Exiting...\n");
+            break;
+        }
+    }
+
+    return 0;
+}*/
