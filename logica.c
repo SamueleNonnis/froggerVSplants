@@ -563,22 +563,13 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
     int fd_giocoAttivo[2];        // Pipe per la comunicazione dal padre al primo figlio
     int fd_segnali[2];            // Pipe per la comunicazione dal padre al primo figlio
     int fd_trasporto[2];            // Pipe per la comunicazione TRA FIGLIO COCCODRILLO SCRIVE A RANA CHE LEGGE
+    int fd_timerManche[2];            
 
-    //int pid1, pid2;
-    //int pipes[num_figli][2]; // Array di pipe per la comunicazione con i processi figli
-    int num_figli=2;
-
-    pid_t children[num_figli]; // Array di PID dei processi figli
+    pid_t children[NUMERO_PROCESSI]; // Array di PID dei processi figli
     int i;
 
-    /*
-    int pid_rana;               
-    int pid_frogger;                
-    int pid_coccodrilli[8];         
-    int pid_pianta[3];*/
-
     // Creo le pipe
-    if (pipe(fd_coordinate) < 0 || pipe(fd_giocoAttivo) < 0 || pipe(fd_segnali) < 0 || pipe(fd_trasporto) < 0) {
+    if (pipe(fd_coordinate) < 0 || pipe(fd_giocoAttivo) < 0 || pipe(fd_segnali) < 0 || pipe(fd_trasporto) < 0 || pipe(fd_timerManche) < 0) {
         perror("Pipe error");
         exit(1);
     }
@@ -587,63 +578,104 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 
     while (1) {
 
-        for (i = 0; i < num_figli; i++) {
-            pid_t pid = fork();
+      for (i = 0; i < NUMERO_PROCESSI; i++) {
+        pid_t pid = fork();
 
-            if (pid < 0) {
-                perror("Fork error");
-                exit(1);
-            } else if (pid == 0) { // Processo figlio
+        if (pid < 0) {
+            perror("Fork error");
+            exit(1);
+        } 
+        else if (pid == 0) { // Processo figlio
 
+          switch (i) { 	
+		        case 0: 
+              close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3
+              close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+              close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
+              close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
+              close(fd_timerManche[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+              close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
 
-                switch (i) { 	
-		            case 0: 
-                        close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
-                        close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
-                        close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
-                        close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3ù
+              rana(fd_coordinate[1], fd_giocoAttivo[0], fd_segnali[0], fd_trasporto[0]);
+			        break;//causa l'uscita immediata dallo switch  
 
-                        rana(fd_coordinate[1], fd_giocoAttivo[0], fd_segnali[0], fd_trasporto[0]);
+		        case 1 ... 8: 
+              close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3
+              close(fd_trasporto[0]); // Chiudo il lato di scrittura della pipe2
+              close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+              close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
+              close(fd_timerManche[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+              close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
 
-			            break;//causa l'uscita immediata dallo switch  
-		            case 1: 
-                        close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe1
-                        close(fd_segnali[0]); // Chiudo il lato di lettura della pipe3
-                        close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe3
+              coccodrillo(fd_coordinate[1], fd_trasporto[1], fd_giocoAttivo[0], fd_segnali[0], i);
+			        break;//causa l'uscita immediata dallo switch  
 
-                        frogger(fd_giocoAttivo[1], fd_segnali[1], fd_coordinate[0], gameBox);
+		        case 9 ... 11: 
+              close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3
+              close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+              close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
+              close(fd_trasporto[0]); // Chiudo il lato di scrittura della pipe2
+              close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
+              close(fd_timerManche[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+              close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
 
-                        exit(0);
-			            break; 
+              pianta(fd_coordinate[1], fd_giocoAttivo[0], fd_segnali[0], i+2);
+			        break;//causa l'uscita immediata dallo switch  
+
+		        case 12: 
+              close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3
+              close(fd_coordinate[1]); // Chiudo il lato di lettura della pipe3
+              close(fd_giocoAttivo[0]); // Chiudo il lato di scrittura della pipe1
+              close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+              close(fd_segnali[0]); // Chiudo il lato di scrittura della pipe2
+              close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
+              close(fd_trasporto[0]); // Chiudo il lato di scrittura della pipe2
+              close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
+              close(fd_timerManche[0]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+
+              timerManche(fd_timerManche[1]);
+			        break;//causa l'uscita immediata dallo switch   
+
+            case 13: 
+              close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe1
+              close(fd_segnali[0]); // Chiudo il lato di lettura della pipe3
+              close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe3
+              close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+              close(fd_trasporto[0]); // Chiudo il lato di scrittura della pipe2
+              close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
+
+              frogger(fd_giocoAttivo[1], fd_segnali[1], fd_coordinate[0], fd_timerManche[0], gameBox);
+
+              exit(0);
+			        break; 
     
-		            default: 
-                        //exit(0);
-			            break; 
-		        } 
+		        default: 
+			        break; 
+		       } 
 
-            } else { // Processo padre
-                children[i] = pid; // Salvo il PID del processo figlio
-            }
         }
+        else // Processo padre
+          children[i] = pid; // Salvo il PID del processo figlio
+      }
 
-        close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe1 nel processo padre
-        close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe1 nel processo padre
-        close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
-        close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
-        close(fd_segnali[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
-        close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
-        close(fd_trasporto[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
-        close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+      close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe1 nel processo padre
+      close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe1 nel processo padre
+      close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+      close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+      close(fd_segnali[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+      close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+      close(fd_trasporto[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+      close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+      close(fd_timerManche[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+      close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
 
-        // Aspetto che tutti i processi figli terminino
-        for (i = 0; i < num_figli; i++) {
-            waitpid(children[i], NULL, 0);
-        }
+      // Aspetto che tutti i processi figli terminino
+      for (i = 0; i < NUMERO_PROCESSI; i++)
+        waitpid(children[i], NULL, 0);
         
-        playerInfo->segnaliManche.ranaMorta=true;
+      playerInfo->segnaliManche.ranaMorta=true;
 
-        
-        break;
+      break;
     }
 }
 

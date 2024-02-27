@@ -31,9 +31,10 @@
 #define LUNGHEZZA_RANA 5            /* LUNGHEZZA IN CARATTERI SPRITE RANA*/
 #define LUNGHEZZA_COCCODRILLO 15    /* LUNGHEZZA IN CARATTERI SPRITE COCCODRILLO*/
 #define LUNGHEZZA_VITA 2            /* LUNGHEZZA IN CARATTERI SPRITE VITA*/
+#define NUMERO_ENTITA 16            /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
+#define NUMERO_PROCESSI 14
 
 /*--- LOGICA ---*/
-#define NUMERO_ENTITA 16            /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
 #define PRIMO_FLUSSO 1
 #define SECONDO_FLUSSO 2
 #define TERZO_FLUSSO 3
@@ -166,11 +167,12 @@ char vita[LUNGHEZZA_VITA];
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
 void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_trasporto);
-void coccodrillo(int *fd_giocoAttivo,int *fd_coordinate, int *fd_segnali,int *fd_trasporto, int flusso);
+void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso);
 void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
-void pianta(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int id);
-void frogger(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, WINDOW *gameBox);
+void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id);
+void frogger(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, WINDOW *gameBox);
 
+void timerManche(int w_fd_timerManche);
 
 /* --- MOVIMENTI ---*/
 void muoviSopra(struct posizione *posizioneOggetto);

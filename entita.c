@@ -4,19 +4,13 @@
 /**
  * 
  */
-void coccodrillo(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int *fd_trasporto, int flusso){
+void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso){
     
     srand(getpid());                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo, tmp_rana;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
     struct segnali segnaliCollisioni;
     int idCoccodrillo, i, j, timeout, timeoutEffetti;
-    bool animazione, immersione;
-
-
-    close(fd_segnali[1]);
-    close(fd_giocoAttivo[1]);
-    close(fd_trasporto[0]);                                            /*CHIUSURA DESCRITTORE DI LETTURA */
-    close(fd_coordinate[0]);      
+    bool animazione, immersione;     
 
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
     initSegnali(&segnaliCollisioni);
@@ -28,11 +22,11 @@ void coccodrillo(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int *
     idCoccodrillo=pos_coccodrillo.idOggetto;
     bool giocoAttivo=true;
         
-    write(fd_coordinate[1],&pos_coccodrillo,sizeof(pos_coccodrillo));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+    write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
     
     while(giocoAttivo) {
-        read(fd_giocoAttivo[0],&giocoAttivo,sizeof(giocoAttivo));
-        read(fd_segnali[0],&segnaliCollisioni,sizeof(segnaliCollisioni));
+        read(r_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));
+        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
             
         if(!animazione && !immersione){
             i=0;
@@ -61,7 +55,7 @@ void coccodrillo(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int *
                         else
                             tmp_rana.x=segnaliCollisioni.x_ranaSalita-PASSOX;
                         
-                        write(fd_trasporto[1],&tmp_rana,sizeof(tmp_rana));   
+                        write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
                     }
                 } 
             }
@@ -85,15 +79,14 @@ void coccodrillo(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int *
                         tmp_rana.y=segnaliCollisioni.y_ranaSalita;
                         tmp_rana.x=segnaliCollisioni.x_ranaSalita;
                         
-                        write(fd_trasporto[1],&tmp_rana,sizeof(tmp_rana));   
+                        write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
                     }
                 } 
             }
 
         }    
         
-        write(fd_coordinate[1],&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
-    
+        write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
     }
     exit(0);
 }
@@ -198,16 +191,13 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
  * 
  * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void pianta(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int id){
+void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id){
 
     srand(getpid());  
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     struct segnali segnaliCollisioni;
     int pid_proiettile, timeout, statusProiettile, intervalloProiettile;
     
-    close(fd_coordinate[0]);                                              /*CHIUSURA DESCRITTORE DI LETTURA */
-    close(fd_segnali[1]);  
-    close(fd_giocoAttivo[1]);
 
     initPianta(&pos_pianta, id);                                /*INIZIALIZZA LA STRUTTURA DATI*/
     initSegnali(&segnaliCollisioni);
@@ -216,15 +206,15 @@ void pianta(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int id){
     statusProiettile=0;
     intervalloProiettile=(rand()%3501)+500;
     bool giocoAttivo=true;
-    write(fd_coordinate[1],&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+    write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
     
     while(giocoAttivo){
-        read(fd_giocoAttivo[0],&giocoAttivo,sizeof(giocoAttivo));
-        read(fd_segnali[0],&segnaliCollisioni,sizeof(segnaliCollisioni));
+        read(r_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));
+        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
         
         if(segnaliCollisioni.idPiantaUccisa==id){
             pos_pianta.x=-1;
-            write(fd_coordinate[1],&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+            write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
             initPianta(&pos_pianta, id);
             napms((rand()%1001)+200); 
         }
@@ -235,7 +225,7 @@ void pianta(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int id){
             statusProiettile=1;
             //FIGLIO PROIETTILE
             if(pid_proiettile == 0)
-                proiettile(fd_coordinate, fd_segnali, pos_pianta, intervalloProiettile);
+                proiettile(w_fd_coordinate, r_fd_segnali, pos_pianta, intervalloProiettile);
 
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
@@ -243,7 +233,7 @@ void pianta(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int id){
                 exit(0);
             }
         }
-        write(fd_coordinate[1],&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
+        write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
 
         napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
     } 
@@ -257,7 +247,7 @@ void pianta(int *fd_giocoAttivo, int *fd_coordinate, int *fd_segnali, int id){
  * 
  * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void frogger (int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, WINDOW *gameBox){
+void frogger (int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate,  int r_fd_timerManche, WINDOW *gameBox){
 
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
     struct segnali segnaliCollisioni;
@@ -291,3 +281,13 @@ void frogger (int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, WINDO
     }
     return;
 }   
+
+
+/**
+ * @brief 
+ * 
+ * @param w_fd_timerManche 
+ */
+void timerManche(int w_fd_timerManche){
+    exit(0);
+}
