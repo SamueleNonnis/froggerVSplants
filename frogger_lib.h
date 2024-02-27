@@ -138,7 +138,6 @@ struct segnali {
     int y_ranaSalita;
     int x_ranaSalita;
 
-    bool ranaAnnegata;
     bool disattivaProiettileRana;
 
     bool convertiNemico;
@@ -149,6 +148,11 @@ struct segnali {
 
     bool piantaUccisa;
     int idPiantaUccisa;
+
+    bool tempoScaduto;
+    bool ranaAnnegata;
+    int idTanaChiusa;
+
 };
 
 
@@ -170,7 +174,7 @@ void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_
 void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso);
 void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
 void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id);
-void frogger(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, WINDOW *gameBox);
+int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
 
 void timerManche(int w_fd_timerManche);
 

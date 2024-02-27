@@ -247,7 +247,7 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
  * 
  * @param fd_coordinate FILE DESCRIPTOR PIPE
  */
-void frogger (int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate,  int r_fd_timerManche, WINDOW *gameBox){
+int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox){
 
     struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
     struct segnali segnaliCollisioni;
@@ -257,6 +257,10 @@ void frogger (int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate,  int 
 
     int totale=0;
     bool giocoAttivo=true;
+    int status=-1;
+
+    /*temporaneo, simula un timer*/
+    playerInfo->tempoResiduo=100000;
 
     while(giocoAttivo){
 
@@ -266,20 +270,32 @@ void frogger (int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate,  int 
         
         aggiornaGrafica(gameBox, posizioni_entita);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
         
-        /*if (rilevaTana(posizioni_entita[0]))
-        {
-            totale++;
-            giocoAttivo=false;  
+        /* SIMULA UN TIMER
+        playerInfo->tempoResiduo-=1000;
+        stampaInfo(infoWin, *playerInfo);
+        if(playerInfo->tempoResiduo==0)
+            segnaliCollisioni.tempoScaduto=true;
+        */
 
-        }*/
-        if(segnaliCollisioni.ranaAnnegata){
+        if (segnaliCollisioni.tempoScaduto)
+        {
+            giocoAttivo=false;  
+            status=0;
+        }
+        else if (segnaliCollisioni.idTanaChiusa>0)
+        {
+            giocoAttivo=false;  
+            status=segnaliCollisioni.idTanaChiusa;
+        }
+        else if(segnaliCollisioni.ranaAnnegata){
             giocoAttivo=false;
+            status=6;
         }
 
         write(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));  
         write(w_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));  
     }
-    return;
+    return status;
 }   
 
 
