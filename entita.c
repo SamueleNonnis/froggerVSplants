@@ -249,49 +249,27 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
  */
 int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox){
 
-    struct posizione valore_letto, posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
+    struct posizione posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
     struct segnali segnaliCollisioni;
 
     initPosizioniEntita(posizioni_entita);                          /*INIZIALIZZAZIONE STRUTTURA PER LE POSIZIONI DELLE ENTITA*/
     initSegnali(&segnaliCollisioni);
 
-    int totale=0;
     bool giocoAttivo=true;
     int status=-1;
-
-    /*temporaneo, simula un timer*/
-    playerInfo->tempoResiduo=100000;
 
     while(giocoAttivo){
 
         aggiornaPosizioni(r_fd_coordinate, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
 
         gestoreCollisioni(posizioni_entita, &segnaliCollisioni, *playerInfo);
+           
+        aggiornaPunteggio(r_fd_timerManche, posizioni_entita[0], playerInfo);
         
-        aggiornaGrafica(gameBox, posizioni_entita, playerInfo->schemaTane);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
+        aggiornaGrafica(infoWin, gameBox, posizioni_entita, *playerInfo);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
+
+        giocoAttivo=controlloFineManche(*playerInfo, segnaliCollisioni, &status);
         
-        /* SIMULA UN TIMER
-        playerInfo->tempoResiduo-=1000;
-        stampaInfo(infoWin, *playerInfo);
-        if(playerInfo->tempoResiduo==0)
-            segnaliCollisioni.tempoScaduto=true;
-        */
-
-        if(segnaliCollisioni.ranaAnnegata){
-            giocoAttivo=false;
-            status=6;
-        }
-        else if (segnaliCollisioni.idTanaChiusa>0)
-        {
-            giocoAttivo=false;  
-            status=segnaliCollisioni.idTanaChiusa;
-        }
-        else if (segnaliCollisioni.tempoScaduto)
-        {
-            giocoAttivo=false;  
-            status=0;
-        }
-
         write(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));  
         write(w_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));  
     }
@@ -305,5 +283,17 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
  * @param w_fd_timerManche 
  */
 void timerManche(int w_fd_timerManche){
+
+    int tempoGioco=200000;
+
+    while (tempoGioco>0)
+    {
+        write(w_fd_timerManche,&tempoGioco,sizeof(tempoGioco));
+        napms(1000);
+        tempoGioco-=10000;
+    }
+    write(w_fd_timerManche,&tempoGioco,sizeof(tempoGioco));
+
+
     exit(0);
 }

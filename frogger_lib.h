@@ -123,7 +123,7 @@ struct segnaliManche {
 struct gameInfo {
     int vite;               /* VALORE VITE RIMASTE*/
     int taneRimaste;             /* VALORE DELLA taneRimaste ATTUALE*/
-    float tempoResiduo;     /* VALORE TEMPO RESIDUO*/
+    int tempoResiduo;     /* VALORE TEMPO RESIDUO*/
     int punteggio;          /* VALORE DEL PUNTEGGIO ACCUMULATO*/
 
     int schemaTane[5];     /*INDICA SE LE TANE SONO CHIUSE O ANCORA APERTE*/
@@ -151,7 +151,6 @@ struct segnali {
     bool piantaUccisa;
     int idPiantaUccisa;
 
-    bool tempoScaduto;
     bool ranaAnnegata;
     int idTanaChiusa;
 
@@ -192,7 +191,7 @@ void muoviCoccodrillo(struct posizione *coccodrillo);
 /* --- GRAFICA ---*/
 void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo);
 void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerInfo);
-void aggiornaGrafica(WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], int schemaTane[5]);
+void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], struct gameInfo playerInfo);
 void stampaSprite(WINDOW* finestra, struct posizione entita);
 void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
@@ -226,3 +225,8 @@ void debug(WINDOW* finestra, int x);
 
 
 void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+
+
+bool controlloFineManche( struct gameInfo playerInfo, struct segnali segnaliCollisioni, int *status);
+
+void aggiornaPunteggio(int r_fd_timerManche, struct posizione pos_rana, struct gameInfo *playerInfo);

@@ -2,11 +2,9 @@
 
 int main(){
 
-    int tastoPremuto;               /*VALORE DEL TASTO PREMUTO DALL'UTENTE PER EFFETTUARE SCELTE*/
-    int checkFork;
-
-    struct gameInfo playerInfo;                                     /*STRUTTURA DATI PER INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
-
+    int tastoPremuto;               /*TASTO PREMUTO DALL'UTENTE*/
+    struct gameInfo playerInfo;     /*INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
+    
     initscr();                     
     noecho();                       
     curs_set(0); 
@@ -41,6 +39,6 @@ int main(){
         }                              
     }
 
-    endwin();                                                   /* ELIMINA FINESTRE CREATE */
+    endwin();                                                 
     exit(0);  
 }

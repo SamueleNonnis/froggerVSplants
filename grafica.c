@@ -8,9 +8,10 @@
  * @param finesta FINESTRA SULLA QUALE STAMPARE LA SPRITE
  * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA
  */
-void aggiornaGrafica(WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], int schemaTane[5]){
+void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], struct gameInfo playerInfo){
   
-  stampaSfondo(gameBox, "playGround", schemaTane);                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
+  stampaInfo(infoWin, playerInfo);
+  stampaSfondo(gameBox, "playGround", playerInfo.schemaTane);                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
   
   for (int index = NUMERO_ENTITA-1; index >= 0; index--)
     stampaSprite(gameBox, posizioni_entita[index]);          /*CONTROLLARE BOX E REFRESH*/
@@ -26,15 +27,15 @@ void aggiornaGrafica(WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_E
 void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){        
   int index=0, y=0, x=0;
                                        
-  for (int y= 1; y <= Y_PLAYGROUND; y++)
-    for (int x = 1; x <= X_PLAYGROUND; x++)
+  for (y= 1; y <= Y_PLAYGROUND; y++)
+    for (x = 1; x <= X_PLAYGROUND; x++)
       mvwprintw(finestra,y, x, " ");
 
   if(strcmp(sfondo, "playGround")==0){
      
-    for (int y= 1; y <= Y_PLAYGROUND; y++)
+    for (y=1; y <= Y_PLAYGROUND; y++)
     {
-      for (int x = 1; x <= X_PLAYGROUND; x++){
+      for (x = 1; x <= X_PLAYGROUND; x++){
         mvwprintw(finestra,y, x, " ");
         if(y==1)
           if((x>=10 && x<22) || (x>=35 && x<47) || (x>=60 && x<72) || (x>=85 && x<97) || (x>=110 && x< 122))
@@ -59,9 +60,9 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
     }
 
     /*CHIUSURA TANE GIA' RAGGIUNTE*/
-    for (int x = 11, y=COORDINATA_TANE_Y, indice=0; indice<5; x+=25, indice++)
+    for (x = 11, y=COORDINATA_TANE_Y, index=0; index<5; x+=25, index++)
     {
-      if(schemaTane[indice]==1){
+      if(schemaTane[index]==1){
         char *riga="XXXXXXXXXX";
 
         mvwprintw(finestra, y, x, riga);
@@ -124,7 +125,7 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
     } while (y<=Y_PLAYGROUND); 
   }  
   else if(strcmp(sfondo, "tanaChiusa")==0){
-    y=10; x=42;
+    y=10; x=43;
     do{
       mvwprintw(finestra,y, x, tanaChiusa[index]);    /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
       mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
@@ -166,7 +167,7 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
     
     /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, MANCHE, E PUNTI*/
     mvwprintw(finestra, 1, 1,"[%d TANE RIMASTE]---[POINTS: ]-", playerInfo.taneRimaste-1);
-    mvwprintw(finestra, 3, 1,"[TIME: %2.1fs]", playerInfo.tempoResiduo);   
+    mvwprintw(finestra, 3, 1,"[TIME: %.ds]", playerInfo.tempoResiduo/10000);   
     mvwprintw(finestra, 2, X_PLAYGROUND-5,"%d", playerInfo.punteggio);
 
     box(finestra, 0, 0);

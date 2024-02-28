@@ -318,7 +318,6 @@ void initSegnali(struct segnali *segnaliCollisioni){
   segnaliCollisioni->piantaUccisa=false;
   segnaliCollisioni->idPiantaUccisa=-100;
 
-  segnaliCollisioni->tempoScaduto=false;
   segnaliCollisioni->ranaAnnegata=false;
   segnaliCollisioni->idTanaChiusa=-1;
 }
@@ -520,7 +519,7 @@ void debug(WINDOW* finestra, int x){
 void initPlayerInfo(struct gameInfo *playerInfo){
   playerInfo->vite=5;
   playerInfo->taneRimaste=6;
-  playerInfo->tempoResiduo=60;
+  playerInfo->tempoResiduo=200000;
   playerInfo->punteggio=0;
 
   for (int i = 0; i < 5; i++)
@@ -589,6 +588,9 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
         perror("Pipe error");
         exit(1);
     }
+
+    //PIPE TIMER NON BLOCCANTE
+    fcntl(fd_timerManche[0], F_SETFL, O_NONBLOCK);
 
     while (1) {
 
@@ -705,4 +707,45 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 
       break;
     }
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param r_fd_timerManche 
+ * @param playerInfo 
+ * @param segnaliCollisioni 
+ * @param status 
+ * @return true 
+ * @return false 
+ */
+bool controlloFineManche(struct gameInfo playerInfo, struct segnali segnaliCollisioni, int *status){
+
+  if(segnaliCollisioni.ranaAnnegata){
+    *status=6;
+    return false;
+  }
+  else if (segnaliCollisioni.idTanaChiusa>0)
+  {
+    *status=segnaliCollisioni.idTanaChiusa;
+    return false;  
+  }
+  else if (playerInfo.tempoResiduo<=0)
+  {
+    *status=0;
+    return false;  
+  }
+
+  return true;
+}
+
+
+
+void aggiornaPunteggio(int r_fd_timerManche, struct posizione pos_rana, struct gameInfo *playerInfo){
+
+  read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
+
+  if(pos_rana.y<START_Y_RANA)
+    playerInfo->punteggio+=50;
 }
