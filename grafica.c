@@ -8,9 +8,9 @@
  * @param finesta FINESTRA SULLA QUALE STAMPARE LA SPRITE
  * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA
  */
-void aggiornaGrafica(WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA]){
+void aggiornaGrafica(WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], int schemaTane[5]){
   
-  stampaSfondo(gameBox, "playGround");                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
+  stampaSfondo(gameBox, "playGround", schemaTane);                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
   
   for (int index = NUMERO_ENTITA-1; index >= 0; index--)
     stampaSprite(gameBox, posizioni_entita[index]);          /*CONTROLLARE BOX E REFRESH*/
@@ -23,7 +23,7 @@ void aggiornaGrafica(WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_E
  * @param finestra FINESTRA SULLA QUALE STAMPARE LA SPRITE
  * @param sfondo FINESTRA SULLA QUALE STAMPARE LA SPRITE
  */
-void stampaSfondo(WINDOW* finestra, char *sfondo){        
+void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){        
   int index=0, y=0, x=0;
                                        
   for (int y= 1; y <= Y_PLAYGROUND; y++)
@@ -57,6 +57,19 @@ void stampaSfondo(WINDOW* finestra, char *sfondo){
         mvwprintw(finestra,y, X_PLAYGROUND, "\n");
       }
     }
+
+    /*CHIUSURA TANE GIA' RAGGIUNTE*/
+    for (int x = 11, y=COORDINATA_TANE_Y, indice=0; indice<5; x+=25, indice++)
+    {
+      if(schemaTane[indice]==1){
+        char *riga="XXXXXXXXXX";
+
+        mvwprintw(finestra, y, x, riga);
+        mvwprintw(finestra, y+1, x, riga);
+        mvwprintw(finestra, y+2, x, riga);
+      }
+    }
+    
   }
   else if(strcmp(sfondo, "benvenuto")==0){
     y=10; x=38;
@@ -248,15 +261,15 @@ void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerI
 
   if(playerInfo.segnaliManche.ranaMorta==true){
     stampaInfo(infoWin, playerInfo);
-    stampaSfondo(gameBox, "ranaMorta");    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
+    stampaSfondo(gameBox, "ranaMorta", NULL);    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
   }
   else if(playerInfo.segnaliManche.tempoScaduto==true){
     stampaInfo(infoWin, playerInfo);
-    stampaSfondo(gameBox, "tempoScaduto");    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
+    stampaSfondo(gameBox, "tempoScaduto", NULL);    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
   }
   else if(playerInfo.segnaliManche.tanaChiusa==true){
     stampaInfo(infoWin, playerInfo);
-    stampaSfondo(gameBox, "tanaChiusa");    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
+    stampaSfondo(gameBox, "tanaChiusa", NULL);    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
   }
   napms(700);
 }
@@ -275,9 +288,9 @@ void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
   refresh();
 
   if(playerInfo.vite==0)
-    stampaSfondo(finestra, "sconfitta");
+    stampaSfondo(finestra, "sconfitta", NULL);
   else
-    stampaSfondo(finestra, "vittoria");
+    stampaSfondo(finestra, "vittoria", NULL);
 
   mvwprintw(finestra,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio);
   wrefresh(finestra);

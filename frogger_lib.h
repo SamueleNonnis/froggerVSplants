@@ -126,6 +126,8 @@ struct gameInfo {
     float tempoResiduo;     /* VALORE TEMPO RESIDUO*/
     int punteggio;          /* VALORE DEL PUNTEGGIO ACCUMULATO*/
 
+    int schemaTane[5];     /*INDICA SE LE TANE SONO CHIUSE O ANCORA APERTE*/
+
     struct segnaliManche segnaliManche;
 };
 
@@ -190,9 +192,9 @@ void muoviCoccodrillo(struct posizione *coccodrillo);
 /* --- GRAFICA ---*/
 void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo);
 void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerInfo);
-void aggiornaGrafica(WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA]);
+void aggiornaGrafica(WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], int schemaTane[5]);
 void stampaSprite(WINDOW* finestra, struct posizione entita);
-void stampaSfondo(WINDOW* finestra, char *sfondo);
+void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
 
 /* --- LOGICA --- */
@@ -211,7 +213,7 @@ void initSegnali(struct segnali *segnaliCollisioni);
 void initSegnaliManche(struct segnaliManche *segnaliManche);
 
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni);
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo playerInfo);
 void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]);
 
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);

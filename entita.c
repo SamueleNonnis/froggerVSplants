@@ -266,9 +266,9 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
 
         aggiornaPosizioni(r_fd_coordinate, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
 
-        gestoreCollisioni(posizioni_entita, &segnaliCollisioni);
+        gestoreCollisioni(posizioni_entita, &segnaliCollisioni, *playerInfo);
         
-        aggiornaGrafica(gameBox, posizioni_entita);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
+        aggiornaGrafica(gameBox, posizioni_entita, playerInfo->schemaTane);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
         
         /* SIMULA UN TIMER
         playerInfo->tempoResiduo-=1000;
@@ -277,19 +277,19 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
             segnaliCollisioni.tempoScaduto=true;
         */
 
-        if (segnaliCollisioni.tempoScaduto)
-        {
-            giocoAttivo=false;  
-            status=0;
+        if(segnaliCollisioni.ranaAnnegata){
+            giocoAttivo=false;
+            status=6;
         }
         else if (segnaliCollisioni.idTanaChiusa>0)
         {
             giocoAttivo=false;  
             status=segnaliCollisioni.idTanaChiusa;
         }
-        else if(segnaliCollisioni.ranaAnnegata){
-            giocoAttivo=false;
-            status=6;
+        else if (segnaliCollisioni.tempoScaduto)
+        {
+            giocoAttivo=false;  
+            status=0;
         }
 
         write(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));  

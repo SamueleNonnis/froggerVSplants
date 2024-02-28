@@ -330,16 +330,16 @@ void initSegnali(struct segnali *segnaliCollisioni){
  * @param posizioni_entita 
  * @param fd_segnali 
  */
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni){
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo playerInfo){
 
-
-  /*CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO*/
+  /*
+  //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
   segnaliCollisioni->trasportoRana=false;
   for (int i = 8; i <= 15; i++)
   {
     if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
 
-      /*RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE*/
+      //RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE
       if(posizioni_entita[i].idOggetto==ANNEGA_RANA)
         segnaliCollisioni->ranaAnnegata=true;
       else{
@@ -351,18 +351,18 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
     }
   }
 
-  /*RANA ANNEGA SE CADE IN ACQUA*/
+  //RANA ANNEGA SE CADE IN ACQUA
   if(segnaliCollisioni->trasportoRana==false && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11)  
     segnaliCollisioni->ranaAnnegata=true;
   
 
 
-  /*SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO*/
+  //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
     segnaliCollisioni->disattivaProiettileRana=false;
   }
     
-  /*SE PROIETTILE COLLIDE CON COCCODRILLO BUONO VIENE DISTRUTTO*/
+  //SE PROIETTILE COLLIDE CON COCCODRILLO BUONO VIENE DISTRUTTO
   for (int i = 8; i <= 15; i++)
   {
     if(posizioni_entita[i].idOggetto==ID_BUONO_DX || posizioni_entita[i].idOggetto==ID_BUONO_SX)
@@ -371,13 +371,13 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
           segnaliCollisioni->disattivaProiettileRana=true;
   }
 
-  /*SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI*/
+  //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI
   if(segnaliCollisioni->convertiNemico==true && posizioni_entita[segnaliCollisioni->nemicoColpito].tipo==1){
     segnaliCollisioni->convertiNemico=false;
     segnaliCollisioni->nemicoColpito=-100;
   }
 
-  /*SE PROIETTILE COLLIDE CON COCCODRILLO NEMICO QUESTO DIVIENE BUONO*/
+  //SE PROIETTILE COLLIDE CON COCCODRILLO NEMICO QUESTO DIVIENE BUONO
   for (int i = 8; i <= 15; i++)
   {
     if(posizioni_entita[i].idOggetto==ID_NEMICO_DX || posizioni_entita[i].idOggetto==ID_NEMICO_SX)
@@ -389,7 +389,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
         }
   }
 
-  /*SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI*/
+  //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
   for (int i = 2; i < 5; i++)
   {
     if(posizioni_entita[i].idOggetto==segnaliCollisioni->idProiettilePianta && posizioni_entita[i].x==-1){
@@ -398,7 +398,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
     }
   }
 
-  /*SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO*/
+  //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
   for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
       if(posizioni_entita[1].y == posizioni_entita[indice].y){
         if(posizioni_entita[1].x == posizioni_entita[indice].x){
@@ -409,7 +409,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
       }
   } 
 
-  /*SE PROIETTILE DI PIANTA COLPISCE RANA, RANA ANNEGA E PROIETTILE DISTRUTTO*/
+  //SE PROIETTILE DI PIANTA COLPISCE RANA, RANA ANNEGA E PROIETTILE DISTRUTTO
   for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
       if(posizioni_entita[0].y == posizioni_entita[indice].y){
         if(posizioni_entita[0].x+2 == posizioni_entita[indice].x){
@@ -420,14 +420,14 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
       }
   } 
 
-  /*SE RANA COLPISCE PIANTA RANA MUORE*/
+  //SE RANA COLPISCE PIANTA RANA MUORE
   for (int indice=5; indice < 8; indice++){
       if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2)
         if(posizioni_entita[indice].x==posizioni_entita[0].x)
           segnaliCollisioni->ranaAnnegata=true;
   } 
 
-  /*SE RANA COLPISCE PIANTA RANA MUORE*/
+  //SE RANA COLPISCE PIANTA RANA MUORE
   for (int indice=5; indice < 8; indice++){
       if(posizioni_entita[indice].y == posizioni_entita[1].y){
         if(posizioni_entita[indice].x+2==posizioni_entita[1].x){
@@ -438,14 +438,18 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
       }
   } 
   
-  /*SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI*/
+  //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI
   if(segnaliCollisioni->piantaUccisa==true && posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){
     segnaliCollisioni->idPiantaUccisa=-100;
     segnaliCollisioni->piantaUccisa=false;
   }
+  */
 
   /**/
   segnaliCollisioni->idTanaChiusa=rilevaTana(posizioni_entita[0]);
+  if(playerInfo.schemaTane[segnaliCollisioni->idTanaChiusa-1]==1){
+    segnaliCollisioni->ranaAnnegata=true;
+  }
 }
 
 
@@ -518,6 +522,10 @@ void initPlayerInfo(struct gameInfo *playerInfo){
   playerInfo->taneRimaste=6;
   playerInfo->tempoResiduo=60;
   playerInfo->punteggio=0;
+
+  for (int i = 0; i < 5; i++)
+    playerInfo->schemaTane[i]=0;
+
 }
 
 void initSegnaliManche(struct segnaliManche *segnaliManche){
@@ -551,8 +559,10 @@ void calcolaPunteggio(struct gameInfo *playerInfo){
     playerInfo->vite--;
   else if(playerInfo->segnaliManche.tempoScaduto==true)
     playerInfo->vite--;
-  else if(playerInfo->segnaliManche.tanaChiusa==true)
+  else if(playerInfo->segnaliManche.tanaChiusa==true){
     playerInfo->taneRimaste--;
+    playerInfo->schemaTane[playerInfo->segnaliManche.idTanaChiusa-1]=1;
+  }
 
 }
 
@@ -687,7 +697,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
           playerInfo->segnaliManche.ranaMorta=true;
         else if(val>=1 && val<=5){
           playerInfo->segnaliManche.tanaChiusa=true;
-          playerInfo->segnaliManche.idTanaChiusa=status;
+          playerInfo->segnaliManche.idTanaChiusa=val;
         }
         else if(val==0)
           playerInfo->segnaliManche.tempoScaduto=true;

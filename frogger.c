@@ -19,7 +19,7 @@ int main(){
     {
         initPlayerInfo(&playerInfo);
         
-        stampaSfondo(gameBox, "benvenuto");    
+        stampaSfondo(gameBox, "benvenuto", NULL);    
         
         tastoPremuto = getch();   
 
