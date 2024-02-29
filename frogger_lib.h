@@ -212,7 +212,7 @@ void initSegnali(struct segnali *segnaliCollisioni);
 void initSegnaliManche(struct segnaliManche *segnaliManche);
 
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo playerInfo);
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);
 void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]);
 
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);

@@ -168,7 +168,7 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
     /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, MANCHE, E PUNTI*/
     mvwprintw(finestra, 1, 1,"[%d TANE RIMASTE]---[POINTS: ]-", playerInfo.taneRimaste-1);
     mvwprintw(finestra, 3, 1,"[TIME: %.ds]", playerInfo.tempoResiduo/10000);   
-    mvwprintw(finestra, 2, X_PLAYGROUND-5,"%d", playerInfo.punteggio);
+    mvwprintw(finestra, 2, X_PLAYGROUND-5,"%d", playerInfo.punteggio*1000);
 
     box(finestra, 0, 0);
     wrefresh(finestra);
@@ -293,7 +293,7 @@ void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
   else
     stampaSfondo(finestra, "vittoria", NULL);
 
-  mvwprintw(finestra,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio);
+  mvwprintw(finestra,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio*1000);
   wrefresh(finestra);
   napms(3000);
 

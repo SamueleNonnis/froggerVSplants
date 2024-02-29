@@ -257,12 +257,13 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
 
     bool giocoAttivo=true;
     int statusFineManche=-1;
+    bool puntiAggiornati=true;
 
     while(giocoAttivo){
 
         aggiornaPosizioni(r_fd_coordinate, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
 
-        gestoreCollisioni(posizioni_entita, &segnaliCollisioni, *playerInfo);
+        gestoreCollisioni(posizioni_entita, &segnaliCollisioni, playerInfo);
            
         aggiornaPunteggio(r_fd_timerManche, posizioni_entita[0], playerInfo);
         
@@ -273,7 +274,18 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
         write(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));  
         write(w_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));  
     }
-    return combineValues(13, statusFineManche);
+
+    if(playerInfo->punteggio<0)
+        playerInfo->punteggio=0;
+        
+    unsigned char status = 0; // Usiamo un byte per la variabile status
+    // Memorizziamo i 5 bit del primo valore negli 5 bit più significativi
+    status |= playerInfo->punteggio << 3;
+
+    // Memorizziamo i 3 bit del secondo valore negli 3 bit meno significativi
+    status |= statusFineManche & 0b111;
+
+    return status;
 }   
 
 
