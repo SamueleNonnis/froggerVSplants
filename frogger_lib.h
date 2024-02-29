@@ -230,3 +230,10 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 bool controlloFineManche( struct gameInfo playerInfo, struct segnali segnaliCollisioni, int *status);
 
 void aggiornaPunteggio(int r_fd_timerManche, struct posizione pos_rana, struct gameInfo *playerInfo);
+
+// Funzioni per ottenere e impostare i valori nella variabile intera
+int getPunteggio( int combined);
+
+int getStatus( int combined);
+
+int combineValues( int number, int value);

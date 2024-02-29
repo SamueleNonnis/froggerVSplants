@@ -685,23 +685,26 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
       close(fd_timerManche[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
       close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
 
-      int status=-1;
+      int datiFineManche=-1, statusFineManche;
 
       // Aspetto che tutti i processi figli terminino
       for (i = 0; i < NUMERO_PROCESSI-1; i++)
         waitpid(children[i], NULL, 0);
-      waitpid(children[13], &status, 0);
+      waitpid(children[13], &datiFineManche, 0);
 
-      int val=WEXITSTATUS(status);
-      if (WIFEXITED(status)) {
+      long int val= WEXITSTATUS(datiFineManche);
+      playerInfo->punteggio=getPunteggio(val);
+      statusFineManche=getStatus(val);
 
-        if(val==6)
+      if (WIFEXITED(datiFineManche)) {
+
+        if(statusFineManche==6)
           playerInfo->segnaliManche.ranaMorta=true;
-        else if(val>=1 && val<=5){
+        else if(statusFineManche>=1 && statusFineManche<=5){
           playerInfo->segnaliManche.tanaChiusa=true;
-          playerInfo->segnaliManche.idTanaChiusa=val;
+          playerInfo->segnaliManche.idTanaChiusa=statusFineManche;
         }
-        else if(val==0)
+        else if(statusFineManche==0)
           playerInfo->segnaliManche.tempoScaduto=true;
       }
 
@@ -746,6 +749,32 @@ void aggiornaPunteggio(int r_fd_timerManche, struct posizione pos_rana, struct g
 
   read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
 
-  if(pos_rana.y<START_Y_RANA)
-    playerInfo->punteggio+=50;
+  //if(pos_rana.y<START_Y_RANA)
+   // playerInfo->punteggio+=66;
+}
+
+
+// Funzione per ottenere il primo valore dalla variabile intera
+int getPunteggio( int combined) {
+    return combined >> 3; // Sposta i primi 3 bit verso destra per ottenere il punteggio
+}
+
+// Funzione per ottenere il secondo valore dalla variabile intera
+int getStatus( int combined) {
+    return combined & 0x7; // Maschera per ottenere gli ultimi 3 bit per ottenere lo status
+}
+
+// Funzione per combinare i due valori in un'unica variabile intera
+int combineValues( int firstValue, int secondValue) {
+    if (firstValue < 0 || firstValue > 5000) {
+        printf("Errore: il primo valore deve essere compreso tra 0 e 5000.\n");
+        return -1; // Ritorna un valore speciale per indicare un errore
+    }
+    if (secondValue < -1 || secondValue > 6) {
+        printf("Errore: il secondo valore deve essere compreso tra -1 e 6.\n");
+        return -1; // Ritorna un valore speciale per indicare un errore
+    }
+
+    return (firstValue << 3) | (secondValue & 0x7); // Combina i valori utilizzando operazioni di shift e OR
+
 }

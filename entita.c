@@ -256,7 +256,7 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
     initSegnali(&segnaliCollisioni);
 
     bool giocoAttivo=true;
-    int status=-1;
+    int statusFineManche=-1;
 
     while(giocoAttivo){
 
@@ -268,12 +268,12 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
         
         aggiornaGrafica(infoWin, gameBox, posizioni_entita, *playerInfo);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
 
-        giocoAttivo=controlloFineManche(*playerInfo, segnaliCollisioni, &status);
+        giocoAttivo=controlloFineManche(*playerInfo, segnaliCollisioni, &statusFineManche);
         
         write(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));  
         write(w_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));  
     }
-    return status;
+    return combineValues(13, statusFineManche);
 }   
 
 
