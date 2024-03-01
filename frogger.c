@@ -5,7 +5,8 @@ int main(){
     int tastoPremuto;               /*TASTO PREMUTO DALL'UTENTE*/
     struct gameInfo playerInfo;     /*INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
     
-    initscr();                     
+    initscr();     
+                   
     noecho();                       
     curs_set(0); 
     refresh();

@@ -11,10 +11,15 @@
 void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], struct gameInfo playerInfo){
   
   stampaInfo(infoWin, playerInfo);
+  box(infoWin, 0, 0);
+  wrefresh(infoWin);
   stampaSfondo(gameBox, "playGround", playerInfo.schemaTane);                         /*STAMPA AREA DI GIOCO SU FINESTRA ADEGUATA*/
   
   for (int index = NUMERO_ENTITA-1; index >= 0; index--)
     stampaSprite(gameBox, posizioni_entita[index]);          /*CONTROLLARE BOX E REFRESH*/
+
+  box(gameBox, 0, 0);
+  wrefresh(gameBox);
 }
 
 
@@ -83,6 +88,8 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
 
     mvwprintw(finestra, 25, 49, "PRESS <SPACE> TO START A NEW GAME");
     mvwprintw(finestra, 27, 57, "PRESS <Q> TO QUIT");
+    box(finestra, 0, 0);
+    wrefresh(finestra);
 
   }
   else if(strcmp(sfondo, "vittoria")==0){
@@ -94,6 +101,8 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
       index++;                                          /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND);
     mvwprintw(finestra,25, 52, "WELL DONE! ALL DENS REACHED");
+    box(finestra, 0, 0);
+    wrefresh(finestra);
 
   }
   else if(strcmp(sfondo, "sconfitta")==0){
@@ -105,6 +114,8 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
       index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
     mvwprintw(finestra,25, 49, "LIFE POINTS FINISHED! TRY AGAIN");
+    box(finestra, 0, 0);
+    wrefresh(finestra);
   }  
   else if(strcmp(sfondo, "ranaMorta")==0){
     y=10; x=37;
@@ -114,6 +125,8 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
       y++; 
       index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
+    box(finestra, 0, 0);
+    wrefresh(finestra);
   }  
   else if(strcmp(sfondo, "tempoScaduto")==0){
     y=10; x=35;
@@ -123,6 +136,8 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
       y++; 
       index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
+    box(finestra, 0, 0);
+    wrefresh(finestra);
   }  
   else if(strcmp(sfondo, "tanaChiusa")==0){
     y=10; x=43;
@@ -132,10 +147,10 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
       y++; 
       index++;                                           /*INCREMENTO ALLA RIGA SUCCESSIVA DELLO SCHERMO E QUINDI SPRITE*/
     } while (y<=Y_PLAYGROUND); 
+    box(finestra, 0, 0);
+    wrefresh(finestra);
   }  
 
-  box(finestra, 0, 0);
-  wrefresh(finestra);
 }
 
 
@@ -152,11 +167,28 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
       mvwprintw(finestra,y, x, " ");
 
     /*STAMPA PROGRESS BAR RELATIVA AL TEMPO RESIDUO*/
-    mvwprintw(finestra, 3, 16, "[");
-    for (int index = 0, x=17; index < playerInfo.tempoResiduo/2; index++, x++)
+    /*mvwprintw(finestra, 3, 14, "[");
+    for (int index = 0, x=15; index < playerInfo.tempoResiduo/10000; index++, x++)
       mvwprintw(finestra, 3, x, "#");
-    mvwprintw(finestra, 3, 45, "]");
+    mvwprintw(finestra, 3, 15+playerInfo.tempoResiduo/10000, "]");*/
 
+    mvwprintw(finestra, 3, 14, "["); // Stampa il carattere '['
+
+    // Calcola il numero di caratteri '#' da stampare sulla barra
+    int num_caratteri = (int)((playerInfo.tempoResiduo / 10000) * 115 / TEMPO_MANCHE);
+
+    // Stampa i caratteri '#' sulla barra
+    for (int i = 0; i < num_caratteri; i++) {
+        wattron(finestra, A_REVERSE);
+        mvwprintw(finestra, 3, 15 + i, " ");
+        wattroff(finestra, A_REVERSE);
+    }
+    // Stampa gli spazi vuoti rimanenti sulla barra
+    for (int i = num_caratteri; i < 115; i++) {
+        mvwprintw(finestra, 3, 15 + i, " ");
+    }
+
+    mvwprintw(finestra, 3, 130, "]"); // Stampa il carattere ']'
     /*STAMPA UNA COLONNA DI CARATTERI SEPARATORI*/
     if(playerInfo.vite!=0)
       mvwprintw(finestra, 1, X_PLAYGROUND-((LUNGHEZZA_VITA+1)*playerInfo.vite)-2,"|");
@@ -166,14 +198,15 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
       mvwprintw(finestra, 1, x, vita);
     
     /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, MANCHE, E PUNTI*/
-    mvwprintw(finestra, 1, 1,"[%d TANE RIMASTE]---[POINTS: ]-", playerInfo.taneRimaste-1);
-    mvwprintw(finestra, 3, 1,"[TIME: %.ds]", playerInfo.tempoResiduo/10000);   
-    mvwprintw(finestra, 2, X_PLAYGROUND-5,"%d", playerInfo.punteggio*1000);
+    if(playerInfo.taneRimaste-1==1)
+      mvwprintw(finestra, 1, 1,"[%d TANA RIMASTA]", playerInfo.taneRimaste-1);
+    else
+      mvwprintw(finestra, 1, 1,"[%d TANE RIMASTE]", playerInfo.taneRimaste-1);
 
-    box(finestra, 0, 0);
-    wrefresh(finestra);
+    mvwprintw(finestra, 1, X_PLAYGROUND/2-5,"[SCORE: %d]", playerInfo.punteggio*1000);
+
+    mvwprintw(finestra, 3, 1,"[TIME: %ds]", playerInfo.tempoResiduo/10000);   
 }
-
 
 /**
  * @brief PROCEDURA CHE DATE COORDINATE, FINESTRA E NOME DELLA SPRITE, STAMPA LA SPRITE SULLA FINESTRA.
@@ -246,8 +279,6 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
     mvwprintw(finestra, y+1, x, riga);
     mvwprintw(finestra, y+2, x, riga);
   }
-  wrefresh(finestra);
-
 }
 
 

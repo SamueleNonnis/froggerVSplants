@@ -46,6 +46,7 @@
 #define POS_MAX_DESTRA 48
 #define POS_MAX_SINISTRA 2
 
+#define TEMPO_MANCHE 20
 
 /*--- POSIZIONE ENTITA' ---*/
 #define COORDINATA_TANE_Y 2         /*COORDINATA VERTICALE DI TUTTE LE TANE*/
@@ -154,6 +155,7 @@ struct segnali {
     bool ranaAnnegata;
     int idTanaChiusa;
 
+    bool flagPuntiProgresso[8];
 };
 
 
@@ -212,28 +214,28 @@ void initSegnali(struct segnali *segnaliCollisioni);
 void initSegnaliManche(struct segnaliManche *segnaliManche);
 
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);
+void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);
 void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]);
 
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);
 int rilevaTana(struct posizione rana);
-
 bool checkPunteggio(struct gameInfo playerInfo);
 void calcolaPunteggio(struct gameInfo *playerInfo);
 
 void debug(WINDOW* finestra, int x);
 
 
-void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
 
 
 bool controlloFineManche( struct gameInfo playerInfo, struct segnali segnaliCollisioni, int *status);
 
-void aggiornaPunteggio(int r_fd_timerManche, struct posizione pos_rana, struct gameInfo *playerInfo);
 
+void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
 // Funzioni per ottenere e impostare i valori nella variabile intera
 int getPunteggio( int combined);
 
 int getStatus( int combined);
 
-int combineValues( int number, int value);
+int combinaValori(struct gameInfo *playerInfo, int statusFineManche);
+
+void elaboraDatiFineManche(int datiFineManche, struct gameInfo *playerInfo);

@@ -96,7 +96,7 @@ void muoviSotto(struct posizione *posizioneOggetto)
 
   if (posizioneOggetto->idOggetto>=21 && posizioneOggetto->idOggetto<=23){
     // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
-    if (posizioneOggetto->y == Y_PLAYGROUND)
+    if (posizioneOggetto->y> Y_PLAYGROUND-PASSOY)
       posizioneOggetto->y = -1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
 
     // previene eventuali overflow del bordo SUPERIORE

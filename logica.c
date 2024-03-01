@@ -320,6 +320,12 @@ void initSegnali(struct segnali *segnaliCollisioni){
 
   segnaliCollisioni->ranaAnnegata=false;
   segnaliCollisioni->idTanaChiusa=-1;
+
+  for (int i = 0; i < 9; i++)
+  {
+    segnaliCollisioni->flagPuntiProgresso[i]=false;
+  }
+  
 }
 
 
@@ -329,9 +335,12 @@ void initSegnali(struct segnali *segnaliCollisioni){
  * @param posizioni_entita 
  * @param fd_segnali 
  */
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo){
+void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo){
 
-  /*
+  read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
+
+/*
+  
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
   segnaliCollisioni->trasportoRana=false;
   for (int i = 8; i <= 15; i++)
@@ -355,12 +364,12 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
     segnaliCollisioni->ranaAnnegata=true;
     playerInfo->punteggio-=1;
   }
-*/
+
   //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
     segnaliCollisioni->disattivaProiettileRana=false;
   }
-  /*
+  
   //SE PROIETTILE COLLIDE CON COCCODRILLO BUONO VIENE DISTRUTTO
   for (int i = 8; i <= 15; i++)
   {
@@ -371,7 +380,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
   }
 
   
-  
+
   //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI
   if(segnaliCollisioni->convertiNemico==true && posizioni_entita[segnaliCollisioni->nemicoColpito].tipo==1){
     segnaliCollisioni->convertiNemico=false;
@@ -388,7 +397,6 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
           segnaliCollisioni->nemicoColpito=i-7;
         }
   }
-*/
   //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
   for (int i = 2; i < 5; i++)
   {
@@ -408,7 +416,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
         }
       }
   } 
-  /*
+  
   //SE PROIETTILE DI PIANTA COLPISCE RANA, RANA ANNEGA E PROIETTILE DISTRUTTO
   for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
       if(posizioni_entita[0].y == posizioni_entita[indice].y){
@@ -420,7 +428,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
       }
   } 
 
-  */
+  
   //SE RANA COLPISCE PIANTA RANA MUORE
   for (int indice=5; indice < 8; indice++){
       if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2){
@@ -448,7 +456,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
     segnaliCollisioni->piantaUccisa=false;
     playerInfo->punteggio+=2;
   }
-
+*/
   //RANA ANNEGA SE ENTRA IN TANA GIÀ CHIUSA E PERDE 2 PUNTI
   segnaliCollisioni->idTanaChiusa=rilevaTana(posizioni_entita[0]);
   if(playerInfo->schemaTane[segnaliCollisioni->idTanaChiusa-1]==1){
@@ -459,6 +467,16 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct 
   else if(segnaliCollisioni->idTanaChiusa>0){
     playerInfo->punteggio+=2;
   }
+
+
+  for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
+  {
+    if(posizioni_entita[0].y == y && !segnaliCollisioni->flagPuntiProgresso[index] &&  y%2==0 ){
+      segnaliCollisioni->flagPuntiProgresso[index]=true;
+      playerInfo->punteggio+=1;
+    }
+  }
+  
 }
 
 
@@ -670,9 +688,9 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
               close(fd_trasporto[0]); // Chiudo il lato di scrittura della pipe2
               close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
 
-              int status=mancheControl(fd_giocoAttivo[1], fd_segnali[1], fd_coordinate[0], fd_timerManche[0], playerInfo, infoWin, gameBox);
+              int datiFineManche=mancheControl(fd_giocoAttivo[1], fd_segnali[1], fd_coordinate[0], fd_timerManche[0], playerInfo, infoWin, gameBox);
 
-              exit(status);
+              exit(datiFineManche);
 			        break; 
     
 		        default: 
@@ -695,16 +713,32 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
       close(fd_timerManche[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
       close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
 
-      int datiFineManche=-1, statusFineManche;
+      int datiFineManche=-1;
 
       // Aspetto che tutti i processi figli terminino
       for (i = 0; i < NUMERO_PROCESSI-1; i++)
         waitpid(children[i], NULL, 0);
+      // Aspetto che il processo mancheControl termini e prelevo exit status
       waitpid(children[13], &datiFineManche, 0);
 
-      int val= WEXITSTATUS(datiFineManche);
-      playerInfo->punteggio=((val >> 3) & 0b11111);
-      statusFineManche= val & 0b111;
+      elaboraDatiFineManche(datiFineManche, playerInfo);
+
+      break;
+    }
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param datiFineManche 
+ * @param playerInfo 
+ */
+void elaboraDatiFineManche(int datiFineManche, struct gameInfo *playerInfo){
+      int statusFineManche;
+      
+      playerInfo->punteggio=((WEXITSTATUS(datiFineManche) >> 3) & 0b11111);
+      statusFineManche= WEXITSTATUS(datiFineManche) & 0b111;
 
       if (WIFEXITED(datiFineManche)) {
 
@@ -717,9 +751,6 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
         else if(statusFineManche==0)
           playerInfo->segnaliManche.tempoScaduto=true;
       }
-
-      break;
-    }
 }
 
 
@@ -744,7 +775,7 @@ bool controlloFineManche(struct gameInfo playerInfo, struct segnali segnaliColli
     *status=segnaliCollisioni.idTanaChiusa;
     return false;  
   }
-  else if (playerInfo.tempoResiduo<=0)
+  else if (playerInfo.tempoResiduo==0)
   {
     *status=0;
     return false;  
@@ -775,16 +806,20 @@ int getStatus( int combined) {
 }
 
 // Funzione per combinare i due valori in un'unica variabile intera
-int combineValues( int firstValue, int secondValue) {
-    if (firstValue < 0 || firstValue > 5000) {
-        printf("Errore: il primo valore deve essere compreso tra 0 e 5000.\n");
-        return -1; // Ritorna un valore speciale per indicare un errore
-    }
-    if (secondValue < -1 || secondValue > 6) {
-        printf("Errore: il secondo valore deve essere compreso tra -1 e 6.\n");
-        return -1; // Ritorna un valore speciale per indicare un errore
-    }
+int combinaValori(struct gameInfo *playerInfo, int statusFineManche) {
+    if(playerInfo->punteggio<0)
+        playerInfo->punteggio=0;
+    
+    else if(playerInfo->punteggio>31)
+        playerInfo->punteggio=31;
 
-    return (firstValue << 3) | (secondValue & 0x7); // Combina i valori utilizzando operazioni di shift e OR
+    unsigned char status = 0; // Usiamo un byte per la variabile status
 
+    // Memorizziamo i 5 bit del primo valore negli 5 bit più significativi
+    status |= playerInfo->punteggio << 3;
+
+    // Memorizziamo i 3 bit del secondo valore negli 3 bit meno significativi
+    status |= statusFineManche & 0b111;
+
+    return status;
 }
