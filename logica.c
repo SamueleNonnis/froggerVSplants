@@ -100,29 +100,28 @@ void initPianta(struct posizione *pianta, int id){
     coordinatePiante[i]=x;
 
   pianta->idOggetto=id;
+  pianta->y=(rand()%4)+6;
+  if(pianta->y==8)
+    pianta->y--;
+
   switch (id)
   {
     case ID_PIANTA_1:
         pianta->x=coordinatePiante[(rand()%8)+0];  
-        pianta->y=(rand()%4)+6;
       break;
 
     case ID_PIANTA_2:
         pianta->x=coordinatePiante[(rand()%8)+8];
-        pianta->y=(rand()%4)+6;
       break;
     
     case ID_PIANTA_3:
         pianta->x=coordinatePiante[(rand()%8)+16];  
-        pianta->y=(rand()%4)+6;
       break;
 
     default:
       break;
   }
 
-  if(pianta->y==8)
-    pianta->y--;
 }
 
 
@@ -151,7 +150,7 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
 /**
  * 
 */
-bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int idCoccodrillo){
+bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int *idCoccodrillo){
   bool immersione = false;
   bool azzera=false;
 
@@ -162,14 +161,14 @@ bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int i
     if(i==0 || i==2 || i==4 || i==6 || i==8)
       pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
     if(i==1 || i==3 || i==5 || i==7)
-      pos_coccodrillo->idOggetto=idCoccodrillo;
+      pos_coccodrillo->idOggetto=*idCoccodrillo;
     if(i==9)
       pos_coccodrillo->idOggetto=ANNEGA_RANA;
     if(i>9){
         immersione=false;
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
-        idCoccodrillo=pos_coccodrillo->idOggetto;
+        *idCoccodrillo=pos_coccodrillo->idOggetto;
         azzera=true;
       }
     }
@@ -198,7 +197,7 @@ bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int i
  * @return true 
  * @return false 
  */
-bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int idCoccodrillo){
+bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int *idCoccodrillo){
 
   bool animazione = false;
   
@@ -209,7 +208,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
     if(i==0 || i==2 || i==4 || i==6 || i==8)
       pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
     if(i==1 || i==3 || i==5 || i==7)
-      pos_coccodrillo->idOggetto=idCoccodrillo;
+      pos_coccodrillo->idOggetto=*idCoccodrillo;
     if(i==9)
       pos_coccodrillo->idOggetto=ANNEGA_RANA;
     if(i>9){
@@ -217,7 +216,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
         animazione=false;
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
-        idCoccodrillo=pos_coccodrillo->idOggetto;
+        *idCoccodrillo=pos_coccodrillo->idOggetto;
         napms((rand()%400)+200);
     }
   }
@@ -228,7 +227,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
       if(i==0 || i==2 || i==4 || i==6 || i==8)
         pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
       if(i==1 || i==3 || i==5 || i==7)
-        pos_coccodrillo->idOggetto=idCoccodrillo;
+        pos_coccodrillo->idOggetto=*idCoccodrillo;
       if(i==9)
         pos_coccodrillo->idOggetto=ANNEGA_RANA;
       if(i>9){
@@ -236,7 +235,7 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int id
         animazione=false;
         i=0;
         setTipoCoccodrillo(pos_coccodrillo);
-        idCoccodrillo=pos_coccodrillo->idOggetto;
+        *idCoccodrillo=pos_coccodrillo->idOggetto;
         napms((rand()%400)+200);
       }
     }
@@ -300,9 +299,8 @@ void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NU
 }
 
 
-void initSegnali(struct segnali *segnaliCollisioni){
-  segnaliCollisioni->trasportoRana=false;
-  segnaliCollisioni->coccodrilloTrasporto=-1;
+void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
+  segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
   segnaliCollisioni->direzioneTrasporto=0;
   segnaliCollisioni->y_ranaSalita=-1;
   segnaliCollisioni->x_ranaSalita=-1;
@@ -322,9 +320,7 @@ void initSegnali(struct segnali *segnaliCollisioni){
   segnaliCollisioni->idTanaChiusa=-1;
 
   for (int i = 0; i < 9; i++)
-  {
     segnaliCollisioni->flagPuntiProgresso[i]=false;
-  }
   
 }
 
@@ -339,28 +335,28 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
 
   read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
 
-/*
-  
+  /*
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
-  segnaliCollisioni->trasportoRana=false;
+  segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
   for (int i = 8; i <= 15; i++)
   {
     if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
 
       //RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE
-      if(posizioni_entita[i].idOggetto==ANNEGA_RANA)
+      if(posizioni_entita[i].idOggetto==ANNEGA_RANA){
         segnaliCollisioni->ranaAnnegata=true;
+      }
       else{
-        segnaliCollisioni->trasportoRana=true;
-        segnaliCollisioni->coccodrilloTrasporto=i-7;
+        segnaliCollisioni->idCoccodrilloTrasportoRana=i-7;
         segnaliCollisioni->y_ranaSalita=posizioni_entita[0].y;
         segnaliCollisioni->x_ranaSalita=posizioni_entita[0].x;
       }
     }
   }
 
+
   //RANA ANNEGA SE CADE IN ACQUA
-  if(segnaliCollisioni->trasportoRana==false && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
+  if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
     segnaliCollisioni->ranaAnnegata=true;
     playerInfo->punteggio-=1;
   }
@@ -449,6 +445,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         }
       }
   } 
+  */
   
   //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
   if(segnaliCollisioni->piantaUccisa==true && posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){
@@ -456,7 +453,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
     segnaliCollisioni->piantaUccisa=false;
     playerInfo->punteggio+=2;
   }
-*/
   //RANA ANNEGA SE ENTRA IN TANA GIÀ CHIUSA E PERDE 2 PUNTI
   segnaliCollisioni->idTanaChiusa=rilevaTana(posizioni_entita[0]);
   if(playerInfo->schemaTane[segnaliCollisioni->idTanaChiusa-1]==1){
@@ -477,6 +473,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
     }
   }
   
+
 }
 
 
@@ -795,15 +792,6 @@ void aggiornaPunteggio(int r_fd_timerManche, struct posizione pos_rana, struct g
 }
 
 
-// Funzione per ottenere il primo valore dalla variabile intera
-int getPunteggio( int combined) {
-    return combined >> 3; // Sposta i primi 3 bit verso destra per ottenere il punteggio
-}
-
-// Funzione per ottenere il secondo valore dalla variabile intera
-int getStatus( int combined) {
-    return combined & 0x7; // Maschera per ottenere gli ultimi 3 bit per ottenere lo status
-}
 
 // Funzione per combinare i due valori in un'unica variabile intera
 int combinaValori(struct gameInfo *playerInfo, int statusFineManche) {

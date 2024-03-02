@@ -2,25 +2,26 @@
 
 
 /**
+ * @brief 
  * 
+ * @param w_fd_coordinate 
+ * @param w_fd_trasporto 
+ * @param r_fd_giocoAttivo 
+ * @param r_fd_segnali 
+ * @param flusso 
  */
 void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso){
     
-    srand(getpid());                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
+    srand(getpid()+flusso);                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo, tmp_rana;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
     struct segnali segnaliCollisioni;
-    int idCoccodrillo, i, j, timeout, timeoutEffetti;
-    bool animazione, immersione;     
+    int i, j, timeout = (rand()%200)+100, timeoutEffetti=100;
+    bool animazione=false, immersione=false, giocoAttivo=true;
 
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
-    initSegnali(&segnaliCollisioni);
+    initSegnaliCollisioni(&segnaliCollisioni);
         
-    timeout = (rand()%400)+200;
-    timeoutEffetti=100;
-    animazione=false;
-    immersione = false;
-    idCoccodrillo=pos_coccodrillo.idOggetto;
-    bool giocoAttivo=true;
+    int idCoccodrillo=pos_coccodrillo.idOggetto;
         
     write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
     
@@ -44,12 +45,8 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
                 idCoccodrillo=pos_coccodrillo.idOggetto;
             }
 
-
-            if(segnaliCollisioni.trasportoRana){
-                if(segnaliCollisioni.coccodrilloTrasporto==flusso){
+            if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
                     if(segnaliCollisioni.y_ranaSalita==pos_coccodrillo.y){
-                        tmp_rana.y=segnaliCollisioni.y_ranaSalita;
-                        
                         if(pos_coccodrillo.direzione==1)
                             tmp_rana.x=segnaliCollisioni.x_ranaSalita+PASSOX;
                         else
@@ -58,32 +55,26 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
                         write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
                     }
                 } 
-            }
         }
         
         if(pos_coccodrillo.tipo == 1)
-            animazione = animazioneCoccodrilloBuono(i, &pos_coccodrillo, idCoccodrillo);
+            animazione = animazioneCoccodrilloBuono(i, &pos_coccodrillo, &idCoccodrillo);
         else if(pos_coccodrillo.tipo == 2)
-            immersione = animazioneCoccodrilloNemico(j, &pos_coccodrillo, idCoccodrillo);   
+            immersione = animazioneCoccodrilloNemico(j, &pos_coccodrillo, &idCoccodrillo);   
         if(!animazione && !immersione){
             napms(timeout);       
         }
         else{
             i++;
             j++;
-            napms(timeoutEffetti);
-
-            if(segnaliCollisioni.trasportoRana){
-                if(segnaliCollisioni.coccodrilloTrasporto==flusso){
+            /*if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
                     if(segnaliCollisioni.y_ranaSalita!=pos_coccodrillo.y){
-                        tmp_rana.y=segnaliCollisioni.y_ranaSalita;
                         tmp_rana.x=segnaliCollisioni.x_ranaSalita;
                         
-                        write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
+                       // write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
                     }
-                } 
-            }
-
+                } */
+            napms(timeoutEffetti);
         }    
         
         write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
@@ -93,22 +84,24 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
 
 
 /**
- * @brief RILEVA LA PRESSIONE DEI TASTI, CALCOLA NUOVE COORDINATE DELLA RANAE LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * @brief 
  * 
- * @param fd_coordinate FILE DESCRIPTOR PIPE
+ * @param w_fd_coordinate 
+ * @param r_fd_giocoAttivo 
+ * @param r_fd_segnali 
+ * @param r_fd_trasporto 
  */
 void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_trasporto){
 
     struct posizione pos_rana, temp_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/   
     struct segnali segnaliCollisioni;            
     
-    int pid_proiettile, tastoPremuto, statusProiettile;
+    int pid_proiettile, tastoPremuto, statusProiettile=0;
+    bool giocoAttivo=true;
 
     initRana(&pos_rana);                                            /*INIZIALIZZA LA STRUTTURA DATI*/
     initRana(&temp_rana);
-    initSegnali(&segnaliCollisioni);
-    statusProiettile=0;
-    bool giocoAttivo=true;
+    initSegnaliCollisioni(&segnaliCollisioni);
     
     write(w_fd_coordinate,&pos_rana,sizeof(pos_rana));               /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
 
@@ -116,7 +109,7 @@ void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_
         read(r_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
 
-        if(segnaliCollisioni.trasportoRana){
+        if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){
             if(segnaliCollisioni.y_ranaSalita==pos_rana.y && segnaliCollisioni.x_ranaSalita==pos_rana.x){
                 if(read(r_fd_trasporto,&temp_rana,sizeof(temp_rana))>0)
                     pos_rana.x=temp_rana.x;
@@ -148,9 +141,12 @@ void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_
 
 
 /**
- * @brief RILEVA LA PRESSIONE DEI TASTI, CALCOLA COORDINATE DEL PROIETTILE LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * @brief 
  * 
- * @param fd_coordinate FILE DESCRIPTOR PIPE
+ * @param w_fd_coordinate 
+ * @param r_fd_segnali 
+ * @param pos_oggettoPartenza 
+ * @param intervalloProiettile 
  */
 void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile){
 
@@ -187,25 +183,25 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
 
 
 /**
- * @brief RILEVA LA PRESSIONE DEI TASTI, CALCOLA COORDINATE DEL PROIETTILE LE COMUNICA AL PROCESSO PADRE (FROGGER())
+ * @brief 
  * 
- * @param fd_coordinate FILE DESCRIPTOR PIPE
+ * @param w_fd_coordinate 
+ * @param r_fd_giocoAttivo 
+ * @param r_fd_segnali 
+ * @param id 
  */
 void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id){
 
     srand(getpid());  
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     struct segnali segnaliCollisioni;
-    int pid_proiettile, timeout, statusProiettile, intervalloProiettile;
+    int pid_proiettile, timeout = 300, statusProiettile=0, intervalloProiettile=(rand()%3501)+500;
+    bool giocoAttivo=true;
     
 
     initPianta(&pos_pianta, id);                                /*INIZIALIZZA LA STRUTTURA DATI*/
-    initSegnali(&segnaliCollisioni);
+    initSegnaliCollisioni(&segnaliCollisioni);
     
-    timeout = 300;
-    statusProiettile=0;
-    intervalloProiettile=(rand()%3501)+500;
-    bool giocoAttivo=true;
     write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
     
     while(giocoAttivo){
@@ -243,9 +239,16 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
 
 
 /**
- * @brief GESTISCE LA VISUALIZZAZIONE DELLE ENTITA', RILEVA COLLISIONI, GESTISCE IL PUNTEGGIO,TEMPISTICHE E ALTRI ASPETTI GENERALI DEL GIOCO
+ * @brief 
  * 
- * @param fd_coordinate FILE DESCRIPTOR PIPE
+ * @param w_fd_giocoAttivo 
+ * @param w_fd_segnali 
+ * @param r_fd_coordinate 
+ * @param r_fd_timerManche 
+ * @param playerInfo 
+ * @param infoWin 
+ * @param gameBox 
+ * @return int 
  */
 int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox){
 
@@ -253,7 +256,7 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
     struct segnali segnaliCollisioni;
 
     initPosizioniEntita(posizioni_entita);                          /*INIZIALIZZAZIONE STRUTTURA PER LE POSIZIONI DELLE ENTITA*/
-    initSegnali(&segnaliCollisioni);
+    initSegnaliCollisioni(&segnaliCollisioni);
 
     bool giocoAttivo=true;
     int statusFineManche=-1;

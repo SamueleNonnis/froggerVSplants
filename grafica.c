@@ -42,16 +42,13 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
     {
       for (x = 1; x <= X_PLAYGROUND; x++){
         mvwprintw(finestra,y, x, " ");
-        if(y==1)
-          if((x>=10 && x<22) || (x>=35 && x<47) || (x>=60 && x<72) || (x>=85 && x<97) || (x>=110 && x< 122))
+        if(y==1 && ((x>=10 && x<22) || (x>=35 && x<47) || (x>=60 && x<72) || (x>=85 && x<97) || (x>=110 && x< 122)))
             mvwprintw(finestra,y, x, "_");
 
-        if(y>1 && y<5)
-          if(x==10 || x==21 || x==35 || x==46 || x==60 || x==71 || x==85 || x==96 || x==110 || x==121)
+        if((y>1 && y<5) && (x==10 || x==21 || x==35 || x==46 || x==60 || x==71 || x==85 || x==96 || x==110 || x==121))
             mvwprintw(finestra,y, x, "|");
 
-        if(y==4)
-          if((x<10) || (x>=22 && x<35) || (x>=47 && x<60) || (x>=72 && x<85) || (x>=97 && x<110) || (x>=122 && x<=130))
+        if(y==4 && ((x<10) || (x>=22 && x<35) || (x>=47 && x<60) || (x>=72 && x<85) || (x>=97 && x<110) || (x>=122 && x<=130)))
             mvwprintw(finestra,y, x, "_");
 
         if(y==24 && x%5==0)
@@ -162,50 +159,40 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
  */
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
 
-  for (int y= 1; y <= 3; y++)
-    for (int x = 1; x <= X_PLAYGROUND; x++)
-      mvwprintw(finestra,y, x, " ");
-
-    /*STAMPA PROGRESS BAR RELATIVA AL TEMPO RESIDUO*/
-    /*mvwprintw(finestra, 3, 14, "[");
-    for (int index = 0, x=15; index < playerInfo.tempoResiduo/10000; index++, x++)
-      mvwprintw(finestra, 3, x, "#");
-    mvwprintw(finestra, 3, 15+playerInfo.tempoResiduo/10000, "]");*/
-
-    mvwprintw(finestra, 3, 14, "["); // Stampa il carattere '['
-
-    // Calcola il numero di caratteri '#' da stampare sulla barra
-    int num_caratteri = (int)((playerInfo.tempoResiduo / 10000) * 115 / TEMPO_MANCHE);
-
-    // Stampa i caratteri '#' sulla barra
-    for (int i = 0; i < num_caratteri; i++) {
-        wattron(finestra, A_REVERSE);
-        mvwprintw(finestra, 3, 15 + i, " ");
-        wattroff(finestra, A_REVERSE);
+// Pulisce lo spazio sulla finestra
+for (int y = 1; y <= 3; y++) {
+    for (int x = 1; x <= X_PLAYGROUND; x++) {
+        mvwprintw(finestra, y, x, " ");
     }
-    // Stampa gli spazi vuoti rimanenti sulla barra
-    for (int i = num_caratteri; i < 115; i++) {
-        mvwprintw(finestra, 3, 15 + i, " ");
+}
+
+// Stampa la barra di avanzamento del tempo
+mvwprintw(finestra, 3, 14, "[");
+int num_caratteri = (int)((playerInfo.tempoResiduo / 10000) * 115 / TEMPO_MANCHE);
+for (int i = 0; i < num_caratteri; i++) {
+    wattron(finestra, A_REVERSE);
+    mvwprintw(finestra, 3, 15 + i, " ");
+    wattroff(finestra, A_REVERSE);
+}
+for (int i = num_caratteri; i < 115; i++) {
+    mvwprintw(finestra, 3, 15 + i, " ");
+}
+mvwprintw(finestra, 3, 130, "]");
+
+// Stampa le vite rimanenti
+if (playerInfo.vite != 0) {
+    mvwprintw(finestra, 1, X_PLAYGROUND - ((LUNGHEZZA_VITA + 1) * playerInfo.vite) - 2, "|");
+    for (int index = 0, x = X_PLAYGROUND - ((LUNGHEZZA_VITA + 1) * playerInfo.vite); index < playerInfo.vite; index++, x += LUNGHEZZA_VITA + 1) {
+        mvwprintw(finestra, 1, x, vita);
     }
+}
 
-    mvwprintw(finestra, 3, 130, "]"); // Stampa il carattere ']'
-    /*STAMPA UNA COLONNA DI CARATTERI SEPARATORI*/
-    if(playerInfo.vite!=0)
-      mvwprintw(finestra, 1, X_PLAYGROUND-((LUNGHEZZA_VITA+1)*playerInfo.vite)-2,"|");
-
-    /*STAMPA SPRITE VITE PER UN NUMERO PARI ALLE VITE RIMASTE*/
-    for (int index = 0, x=X_PLAYGROUND-((LUNGHEZZA_VITA+1)*playerInfo.vite); index < playerInfo.vite; index++, x+=LUNGHEZZA_VITA+1)
-      mvwprintw(finestra, 1, x, vita);
-    
-    /*STAMPA VALORE EFFETTIVO DEL TEMPO RESIDUO, MANCHE, E PUNTI*/
-    if(playerInfo.taneRimaste-1==1)
-      mvwprintw(finestra, 1, 1,"[%d TANA RIMASTA]", playerInfo.taneRimaste-1);
-    else
-      mvwprintw(finestra, 1, 1,"[%d TANE RIMASTE]", playerInfo.taneRimaste-1);
-
-    mvwprintw(finestra, 1, X_PLAYGROUND/2-5,"[SCORE: %d]", playerInfo.punteggio*1000);
-
-    mvwprintw(finestra, 3, 1,"[TIME: %ds]", playerInfo.tempoResiduo/10000);   
+// Stampa il numero di tane rimaste
+mvwprintw(finestra, 1, 1, "[%d TANE RIMASTE]", playerInfo.taneRimaste - 1);
+// Stampa il punteggio
+mvwprintw(finestra, 1, X_PLAYGROUND / 2 - 5, "[SCORE: %d]", playerInfo.punteggio * 1000);
+// Stampa il tempo residuo
+mvwprintw(finestra, 3, 1, "[TIME: %ds]", playerInfo.tempoResiduo / 10000);
 }
 
 /**
@@ -216,71 +203,52 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
  */
 void stampaSprite(WINDOW* finestra, struct posizione entita){
 
-  int y = entita.y, x = entita.x;                       /*COORDINATA X POSIZIONE ENTITA*/                                                         
+    int y = entita.y, x = entita.x;  // Coordinate dell'entità
 
-  if (entita.idOggetto >= ID_PIANTA_1 && entita.idOggetto<=ID_PIANTA_3)
-    mvwprintw(finestra, y, x, "  $  ");
-  
-  else if (entita.idOggetto == ID_PROIETTILE_RANA || (entita.idOggetto >= ID_PROIETTILE_PIANTA_1 && entita.idOggetto<=ID_PROIETTILE_PIANTA_3))
-    mvwprintw(finestra, y, x, "o");
-
-  else if(entita.idOggetto == ID_RANA){     /*SI IDENTIFICA L'ID DELL'ENTITA' DA STAMPARE*/
-    char *riga1="\\o o/",                              /*LE VARIE PARTI DELLA SPRITER VENGONO ALLOCATE E DEFINITE SU STRINGHE DIVERSE*/
-         *riga2="(###)", 
-         *riga3="^   ^";
-
-    mvwprintw(finestra, y, x, riga1);                 /*VIENE STAMPATA OGNI STRINGA IN CORRISPONDENZA DELLA RIGA DELLA FINESTRA*/
-    mvwprintw(finestra, y+1, x, riga2);               /*LA STAMPA AVVIENE IN FUNZIONE DELLE COORDINATE DELL'ENTITA*/
-    mvwprintw(finestra, y+2, x, riga3);
-  }
-  
-  else if (entita.idOggetto == ID_BUONO_DX){
-
-    char *riga1=" \\     \\       ", 
-         *riga2="-(OOOOOO)=(0)::", 
-         *riga3=" /     /       ";
-
-    mvwprintw(finestra, y, x, riga1);
-    mvwprintw(finestra, y+1, x, riga2);
-    mvwprintw(finestra, y+2, x, riga3);
-  }
-  else if (entita.idOggetto == ID_BUONO_SX){
-    char *riga1="       /     / ", 
-         *riga2="::(0)=(OOOOOO)-", 
-         *riga3="       \\     \\ ";
-
-    mvwprintw(finestra, y, x, riga1);
-    mvwprintw(finestra, y+1, x, riga2);
-    mvwprintw(finestra, y+2, x, riga3);
-  }
-  else if (entita.idOggetto == ID_NEMICO_DX){
-
-    char *riga1=" \\     \\       ", 
-         *riga2="-{XXXXXX}=[+]::", 
-         *riga3=" /     /       ";
-
-    mvwprintw(finestra, y, x, riga1);
-    mvwprintw(finestra, y+1, x, riga2);
-    mvwprintw(finestra, y+2, x, riga3);
-  }
-  else if (entita.idOggetto == ID_NEMICO_SX){
-    char *riga1="       /     / ", 
-         *riga2="::[+]={XXXXXX}-", 
-         *riga3="       \\     \\";
-
-    mvwprintw(finestra, y, x, riga1);
-    mvwprintw(finestra, y+1, x, riga2);
-    mvwprintw(finestra, y+2, x, riga3);
-  }
-  else if (entita.idOggetto == ID_SPAZIO_VUOTO){
-    char *riga="               ";
-
-    mvwprintw(finestra, y, x, riga);
-    mvwprintw(finestra, y+1, x, riga);
-    mvwprintw(finestra, y+2, x, riga);
-  }
+    // Stampa la sprite corrispondente all'ID dell'oggetto
+    switch (entita.idOggetto) {
+        case ID_RANA:
+            mvwprintw(finestra, y, x, "\\o o/");
+            mvwprintw(finestra, y+1, x, "(###)");
+            mvwprintw(finestra, y+2, x, "^   ^");
+            break;
+        case ID_BUONO_DX:
+            mvwprintw(finestra, y, x, " \\     \\       ");
+            mvwprintw(finestra, y+1, x, "-(OOOOOO)=(0)::");
+            mvwprintw(finestra, y+2, x, " /     /       ");
+            break;
+        case ID_BUONO_SX:
+            mvwprintw(finestra, y, x, "       /     / ");
+            mvwprintw(finestra, y+1, x, "::(0)=(OOOOOO)-");
+            mvwprintw(finestra, y+2, x, "       \\     \\ ");
+            break;
+        case ID_NEMICO_DX:
+            mvwprintw(finestra, y, x, " \\     \\       ");
+            mvwprintw(finestra, y+1, x, "-{XXXXXX}=[+]::");
+            mvwprintw(finestra, y+2, x, " /     /       ");
+            break;
+        case ID_NEMICO_SX:
+            mvwprintw(finestra, y, x, "       /     / ");
+            mvwprintw(finestra, y+1, x, "::[+]={XXXXXX}-");
+            mvwprintw(finestra, y+2, x, "       \\     \\");
+            break;
+        case ID_PROIETTILE_RANA:
+        case ID_PROIETTILE_PIANTA_1 ... ID_PROIETTILE_PIANTA_3:
+            mvwprintw(finestra, y, x, "o");
+            break;
+        case ID_PIANTA_1 ... ID_PIANTA_3:
+            mvwprintw(finestra, y, x, "  $  ");
+            break;
+        case ID_SPAZIO_VUOTO:
+            mvwprintw(finestra, y, x, "               ");
+            mvwprintw(finestra, y+1, x, "               ");
+            mvwprintw(finestra, y+2, x, "               ");
+            break;
+        default:
+            break;
+    }
 }
-
+  
 
 /**
  * @brief 

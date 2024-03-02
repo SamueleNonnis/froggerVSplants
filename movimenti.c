@@ -1,10 +1,10 @@
 #include "frogger_lib.h"
 
+
 /**
- * @brief AGGIORNA LE COORDINATE DEI COCCODRILLI IN FUNZIONE DELLA DIREZIONE
- *
- * @param coccodrillo STRUTTURA DATI CONTENENTE LE COORDINATE DEL coccodrillo
- * @param direzione INTERO CHE DEFINISCE LA DIREZIONE (DESTRA=1, SINISTRA=1)
+ * @brief 
+ * 
+ * @param coccodrillo 
  */
 void muoviCoccodrillo(struct posizione *coccodrillo)
 {
@@ -14,11 +14,12 @@ void muoviCoccodrillo(struct posizione *coccodrillo)
     muoviSinistra(coccodrillo);
 }
 
+
 /**
- * @brief  FUNZIONE CHE AD OGNI SUA ESECUZIONE MODIFICA I PARAMETRI DI UNA STRUTTURA DATI DI TIPO POSIZIONE
- *  SULLA BASE DI UN TASTO PREMUTO DALL'UTENTE PER RAPPRESENTARE UN SINGOLO SPOSTAMENTO NELLO SCHERMO ALLA VOLTA.
- *
- * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
+ * @brief 
+ * 
+ * @param posizioneOggetto 
+ * @param tastoPremuto 
  */
 void muoviRana(struct posizione *posizioneOggetto, int tastoPremuto)
 {
@@ -42,25 +43,25 @@ void muoviRana(struct posizione *posizioneOggetto, int tastoPremuto)
   }
 }
 
-/** ------[VERSIONE AD-HOC PER VESPA-CONTADINO (le dimensioni della finestra possono variare)]------
- * @brief PROCEDURA CHE AD OGNI SUA ESECUZIONE MODIFICA LE COORDINATE DI UNA STRUTTURA DATI
- *        SIMULANDO UNO SPOSTAMENTO VERSO L'ALTO DI UN OGGETTO
- *
- * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
+
+/**
+ * @brief 
+ * 
+ * @param posizioneOggetto 
  */
 void muoviSopra(struct posizione *posizioneOggetto)
 {
 
-  if (posizioneOggetto->idOggetto==-21){
-    // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
+  // Gestisce proiettile di rana
+  if (posizioneOggetto->idOggetto == ID_PROIETTILE_RANA) {
     if (posizioneOggetto->y == 5)
-      posizioneOggetto->y = -1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
-
-    // previene eventuali overflow del bordo SUPERIORE
-    else if (posizioneOggetto->y > 5 && posizioneOggetto->y - 1 != 4)
-      posizioneOggetto->y -= 1; // sposta l'oggetto verso l'alto (decrementa coordinata y)
-  }
+      posizioneOggetto->y = -1; // flag che disattiva il proiettile 
+    else if (posizioneOggetto->y > 5)
+      posizioneOggetto->y -= 1; // Sposta l'oggetto verso l'alto
+  } 
+  // Gestisce rana
   else{
+    
     // gestisce i bordi delle tane
     if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 1 && posizioneOggetto->x <= 10) || (posizioneOggetto->x + 3 >= 1 && posizioneOggetto->x + 3 <= 10)))
       posizioneOggetto->y += PASSOY;
@@ -75,84 +76,70 @@ void muoviSopra(struct posizione *posizioneOggetto)
     if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 121 && posizioneOggetto->x <= 130) || (posizioneOggetto->x + 3 >= 121 && posizioneOggetto->x + 3 <= 130)))
       posizioneOggetto->y += PASSOY;
 
-    // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
-    if (posizioneOggetto->y - ALTEZZA_OGGETTO - PASSOY < 0)
-      posizioneOggetto->y = 2; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
-
-    // previene eventuali overflow del bordo SUPERIORE
-    else if (posizioneOggetto->y > 0 && posizioneOggetto->y - 1 != 0)
-      posizioneOggetto->y -= PASSOY; // sposta l'oggetto verso l'alto (decrementa coordinata y)
+    // Verifica e gestisce gli overflow del bordo SUPERIORE della finestra ed il movimento della rana
+    if (posizioneOggetto->y - ALTEZZA_OGGETTO - PASSOY < 0 || (posizioneOggetto->y > 0 && posizioneOggetto->y - 1 != 0)) {
+      posizioneOggetto->y = (posizioneOggetto->y - PASSOY < 0) ? 2 : posizioneOggetto->y - PASSOY;
+    }
   }
+
 }
 
-/** ------[VERSIONE AD-HOC PER VESPA-CONTADINO (le dimensioni della finestra possono variare)]------
- * @brief PROCEDURA CHE AD OGNI SUA ESECUZIONE MODIFICA LE COORDINATE DI UNA STRUTTURA DATI
- *        SIMULANDO UNO SPOSTAMENTO VERSO IL BASSO DI UN OGGETTO
- *
- * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
+/**
+ * @brief 
+ * 
+ * @param posizioneOggetto 
  */
 void muoviSotto(struct posizione *posizioneOggetto)
 {
-
-  if (posizioneOggetto->idOggetto>=21 && posizioneOggetto->idOggetto<=23){
-    // verifica se l'oggetto si trova al di fuori del bordo SUPERIORE della finestra
-    if (posizioneOggetto->y> Y_PLAYGROUND-PASSOY)
-      posizioneOggetto->y = -1; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
-
-    // previene eventuali overflow del bordo SUPERIORE
-    else if (posizioneOggetto->y < Y_PLAYGROUND+1 && posizioneOggetto->y + 1 != Y_PLAYGROUND+1)
-      posizioneOggetto->y += 1; // sposta l'oggetto verso l'alto (decrementa coordinata y)
-  }
-  else{
-    // verifica se l'oggetto si trova al di fuori del bordo INFERIORE della finestra
-    if (posizioneOggetto->y + ALTEZZA_OGGETTO + PASSOY > Y_PLAYGROUND)
-      posizioneOggetto->y = Y_PLAYGROUND - ALTEZZA_OGGETTO; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
-
-    // previene eventuali overflow del bordo INFERIORE
-    else if (posizioneOggetto->y < MAXY - 3 && posizioneOggetto->y + 1 != MAXY - 3)
-      posizioneOggetto->y += PASSOY; // sposta l'oggetto verso il basso (incrementa coordinata y)
+  // Se l'oggetto è un proiettile di pianta
+  if (posizioneOggetto->idOggetto >= ID_PROIETTILE_PIANTA_1 && posizioneOggetto->idOggetto <= ID_PROIETTILE_PIANTA_3) {
+    // Controlla e gestisce overflow del bordo INFERIORE
+    if (posizioneOggetto->y > Y_PLAYGROUND)
+      posizioneOggetto->y = -1; // Riporta l'oggetto all'interno della finestra
+    else if (posizioneOggetto->y < Y_PLAYGROUND)
+      posizioneOggetto->y += 1; // Sposta l'oggetto verso l'alto
+  } 
+  else { // Altrimenti (rana)
+    // Controlla e gestisce overflow del bordo INFERIORE
+    if (posizioneOggetto->y + ALTEZZA_OGGETTO > MAXY)
+      posizioneOggetto->y = Y_PLAYGROUND - ALTEZZA_OGGETTO; // Riporta l'oggetto all'interno della finestra
+    else if (posizioneOggetto->y < Y_PLAYGROUND - ALTEZZA_OGGETTO)
+      posizioneOggetto->y += PASSOY; // Sposta l'oggetto verso il basso
   }
 }
 
-/** ------[VERSIONE AD-HOC PER VESPA-CONTADINO (le dimensioni della finestra possono variare)]------
- * @brief PROCEDURA CHE AD OGNI SUA ESECUZIONE MODIFICA LE COORDINATE DI UNA STRUTTURA DATI
- *        SIMULANDO UNO SPOSTAMENTO VERSO DESTRA DI UN OGGETTO
- *
- * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
+
+/**
+ * @brief 
+ * 
+ * @param posizioneOggetto 
  */
 void muoviDestra(struct posizione *posizioneOggetto)
 {
-  // verifica se l'oggetto si trova al di fuori del bordo DESTRO della finestra PER LA RANA
-  if (posizioneOggetto->idOggetto==-1){
-    if (posizioneOggetto->x + LUNGHEZZA_RANA + PASSOX > X_PLAYGROUND-PASSOX)
-      posizioneOggetto->x = X_PLAYGROUND - LUNGHEZZA_RANA; // in caso di overflow, ricolloca l'oggetto all'interno della finestra
+  // in caso di overflow, ricolloca la rana all'interno della finestra
+  if (posizioneOggetto->x + LUNGHEZZA_RANA + PASSOX > X_PLAYGROUND-PASSOX){
+    posizioneOggetto->x = X_PLAYGROUND - LUNGHEZZA_RANA;
   }
-
-  // previene eventuali overflow del bordo DESTRO PER LA RANA
-  if (posizioneOggetto->idOggetto==-1){
-    if (posizioneOggetto->x < X_PLAYGROUND - PASSOX && posizioneOggetto->x + PASSOX != X_PLAYGROUND - PASSOX)
-      posizioneOggetto->x += PASSOX; // sposta l'oggetto verso destra (incrementa coordinata x)
+  else {
+    if (posizioneOggetto->idOggetto == ID_RANA) // Se è la rana
+      posizioneOggetto->x += PASSOX; // Sposta verso destra
+    else if (posizioneOggetto->x < X_PLAYGROUND) // Altrimenti, se non è la rana e non ha raggiunto il bordo DESTRO
+      posizioneOggetto->x += PASSOX; // Sposta verso destra
   }
-  // previene eventuali overflow del bordo DESTRO PER GLI ALTRI OGGETTI
-  else if (posizioneOggetto->x < X_PLAYGROUND)
-    posizioneOggetto->x += 5; // sposta l'oggetto verso destra (incrementa coordinata x)
 }
 
-/** ------[VERSIONE AD-HOC PER VESPA-CONTADINO (le dimensioni della finestra possono variare)]------
- * @brief PROCEDURA CHE AD OGNI SUA ESECUZIONE MODIFICA LE COORDINATE DI UNA STRUTTURA DATI
- *        SIMULANDO UNO SPOSTAMENTO VERSO SINISTRA DI UN OGGETTO
- *
- * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DA MODIFICARE PER SEGNALARE LO SPOSTAMENTO
- */
-void muoviSinistra(struct posizione *posizioneOggetto)
-{
-  // previene eventuali overflow del bordo SINISTRO PER LA RANA
-  if (posizioneOggetto->idOggetto==-1){
-    if (posizioneOggetto->x > 1 && posizioneOggetto->x - PASSOX != 2)
-      posizioneOggetto->x -= PASSOX; // sposta l'oggetto verso sinistra (decrementa coordinata x)
-  }
 
-  // previene eventuali overflow del bordo SINISTRO PER GLI ALTRI OGGETTI
-  else if (posizioneOggetto->x > START_X_FLUSSI)
-    posizioneOggetto->x -= 5; // sposta l'oggetto verso sinistra (decrementa coordinata x)
+/**
+ * @brief 
+ * 
+ * @param posizioneOggetto 
+ */
+void muoviSinistra(struct posizione *posizioneOggetto) {
+    // Controlla se l'oggetto è la rana e se la sua posizione consente lo spostamento verso sinistra
+    if ((posizioneOggetto->idOggetto == ID_RANA && posizioneOggetto->x > 1 && posizioneOggetto->x - PASSOX != 2) || 
+        // Oppure, se l'oggetto non è la rana, controlla se la sua posizione consente lo spostamento verso sinistra
+        (posizioneOggetto->idOggetto != ID_RANA && posizioneOggetto->x > START_X_FLUSSI)) {
+        // Sposta l'oggetto verso sinistra di un passo
+        posizioneOggetto->x -= PASSOX;
+    }
 }
