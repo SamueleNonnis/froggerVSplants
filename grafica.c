@@ -71,8 +71,7 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
         mvwprintw(finestra, y+1, x, riga);
         mvwprintw(finestra, y+2, x, riga);
       }
-    }
-    
+    } 
   }
   else if(strcmp(sfondo, "benvenuto")==0){
     y=10; x=38;
@@ -298,6 +297,17 @@ void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
 
 }
     
+
+/**
+ * @brief 
+ * 
+ */
+void gameColors(){
+  start_color();
+  //testo rosso su sfondo nero
+  init_pair(1, COLOR_RED, COLOR_BLACK);
+}
+
 
 /*---------------INIZIALIZZAZIONE DELLE SPRITE---------------*/
 

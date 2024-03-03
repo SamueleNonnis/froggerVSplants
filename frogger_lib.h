@@ -190,7 +190,7 @@ void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizion
 void stampaSprite(WINDOW* finestra, struct posizione entita);
 void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
-
+void gameColors();
 
 /* --- LOGICA --- */
 void initRana(struct posizione *rana);
