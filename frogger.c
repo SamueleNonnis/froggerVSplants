@@ -6,7 +6,7 @@ int main(){
     struct gameInfo playerInfo;     /*INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
     
     initscr();     
-                   
+    gameColors();
     noecho();                       
     curs_set(0); 
     refresh();

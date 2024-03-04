@@ -38,24 +38,80 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
 
   if(strcmp(sfondo, "playGround")==0){
      
-    for (y=1; y <= Y_PLAYGROUND; y++)
-    {
-      for (x = 1; x <= X_PLAYGROUND; x++){
+    for (y=1; y <= Y_PLAYGROUND; y++){
+      for (x = 0; x <= X_PLAYGROUND; x++){
         mvwprintw(finestra,y, x, " ");
-        if(y==1 && ((x>=10 && x<22) || (x>=35 && x<47) || (x>=60 && x<72) || (x>=85 && x<97) || (x>=110 && x< 122)))
+        if(y==1){
+          wattron(finestra, COLOR_PAIR(7));
+          if((x>=10 && x<22) || (x>=35 && x<47) || (x>=60 && x<72) || (x>=85 && x<97) || (x>=110 && x< 122)){
             mvwprintw(finestra,y, x, "_");
+          }
+          else 
+            mvwprintw(finestra,y, x, " ");
 
-        if((y>1 && y<5) && (x==10 || x==21 || x==35 || x==46 || x==60 || x==71 || x==85 || x==96 || x==110 || x==121))
+          wattroff(finestra, COLOR_PAIR(7));
+        }
+
+        if(y>1 && y<5){
+          wattron(finestra, COLOR_PAIR(7));
+          mvwprintw(finestra,y, x, " ");
+
+          if((x==10 || x==21 || x==35 || x==46 || x==60 || x==71 || x==85 || x==96 || x==110 || x==121))
             mvwprintw(finestra,y, x, "|");
+          else if((x>10 && x<21) || (x>35 && x<46) || (x>60 && x<71) || (x>85 && x<96) || (x>110 && x<121)){
+            wattron(finestra, COLOR_PAIR(1));
+            wattron(finestra, A_REVERSE);
+            mvwprintw(finestra,y, x, " ");
+            wattroff(finestra, A_REVERSE);
+            wattroff(finestra, COLOR_PAIR(1));
+          }
+          wattroff(finestra, COLOR_PAIR(7));
 
-        if(y==4 && ((x<10) || (x>=22 && x<35) || (x>=47 && x<60) || (x>=72 && x<85) || (x>=97 && x<110) || (x>=122 && x<=130)))
-            mvwprintw(finestra,y, x, "_");
+        }
+
+        if(y==4 && ((x<10) || (x>=22 && x<35) || (x>=47 && x<60) || (x>=72 && x<85) || (x>=97 && x<110) || (x>=122 && x<=130))){
+          wattron(finestra, COLOR_PAIR(7));
+          mvwprintw(finestra,y, x, "_");
+          wattroff(finestra, COLOR_PAIR(7));
+        }
+
+
+        if(y>4 && y<10){
+          wattron(finestra, COLOR_PAIR(1));
+          wattron(finestra, A_REVERSE);
+          mvwprintw(finestra,y, x, " ");
+          wattroff(finestra, A_REVERSE);
+          wattroff(finestra, COLOR_PAIR(1));
+        }
+        if(y==10){
+          wattron(finestra, COLOR_PAIR(1));
+          wattron(finestra, A_REVERSE);
+          mvwprintw(finestra,y, x, "_");
+          wattroff(finestra, A_REVERSE);
+          wattroff(finestra, COLOR_PAIR(1));
+        }
 
         if(y==24 && x%5==0)
           mvwprintw(finestra,y, x, "#");
 
-        if(y==35 || y== 10)
+        if(y==34){
+          wattron(finestra, COLOR_PAIR(0));
           mvwprintw(finestra,y, x, "_");
+          wattroff(finestra, COLOR_PAIR(0));
+        }
+        if(y<35 && y>10)
+          wattron(finestra, COLOR_PAIR(4));
+        else
+          wattroff(finestra, COLOR_PAIR(4));
+
+        if(y>=35 && y <= Y_PLAYGROUND){
+          wattron(finestra, COLOR_PAIR(1));
+          wattron(finestra, A_REVERSE);
+          mvwprintw(finestra,y, x, " ");
+          wattroff(finestra, A_REVERSE);
+          wattroff(finestra, COLOR_PAIR(1));
+        }
+
 
         mvwprintw(finestra,y, X_PLAYGROUND, "\n");
       }
@@ -75,6 +131,7 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
   }
   else if(strcmp(sfondo, "benvenuto")==0){
     y=10; x=38;
+
     do{
       mvwprintw(finestra,y, x, benvenuto[index]);       /*STAMPA LA RIGA Y-1 DELLA SPRITE ALLE COORDINATE SPECIFICATE*/
       mvwprintw(finestra,y, x+X_PLAYGROUND,"\n");     /*STAMPA CARATTERE NEW LINE*/
@@ -84,6 +141,7 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){
 
     mvwprintw(finestra, 25, 49, "PRESS <SPACE> TO START A NEW GAME");
     mvwprintw(finestra, 27, 57, "PRESS <Q> TO QUIT");
+
     box(finestra, 0, 0);
     wrefresh(finestra);
 
@@ -168,10 +226,24 @@ for (int y = 1; y <= 3; y++) {
 // Stampa la barra di avanzamento del tempo
 mvwprintw(finestra, 3, 14, "[");
 int num_caratteri = (int)((playerInfo.tempoResiduo / 10000) * 115 / TEMPO_MANCHE);
+int colore;
 for (int i = 0; i < num_caratteri; i++) {
+
+    if(playerInfo.tempoResiduo/10000 > TEMPO_MANCHE/2)
+      colore=1;
+    if((playerInfo.tempoResiduo/10000 <=  TEMPO_MANCHE/2))
+      colore=2;
+    if(playerInfo.tempoResiduo/10000 <= TEMPO_MANCHE/4)
+      colore=3;
+
+    wattron(finestra, COLOR_PAIR(colore));
+
     wattron(finestra, A_REVERSE);
     mvwprintw(finestra, 3, 15 + i, " ");
     wattroff(finestra, A_REVERSE);
+    
+    wattroff(finestra, COLOR_PAIR(colore));
+
 }
 for (int i = num_caratteri; i < 115; i++) {
     mvwprintw(finestra, 3, 15 + i, " ");
@@ -182,7 +254,9 @@ mvwprintw(finestra, 3, 130, "]");
 if (playerInfo.vite != 0) {
     mvwprintw(finestra, 1, X_PLAYGROUND - ((LUNGHEZZA_VITA + 1) * playerInfo.vite) - 2, "|");
     for (int index = 0, x = X_PLAYGROUND - ((LUNGHEZZA_VITA + 1) * playerInfo.vite); index < playerInfo.vite; index++, x += LUNGHEZZA_VITA + 1) {
+        wattron(finestra,COLOR_PAIR(3));
         mvwprintw(finestra, 1, x, vita);
+        wattroff(finestra,COLOR_PAIR(3));
     }
 }
 
@@ -202,35 +276,60 @@ mvwprintw(finestra, 3, 1, "[TIME: %ds]", playerInfo.tempoResiduo / 10000);
  */
 void stampaSprite(WINDOW* finestra, struct posizione entita){
 
-    int y = entita.y, x = entita.x;  // Coordinate dell'entità
+    int y = entita.y, x = entita.x, colore;
+    bool reverse=true;
 
     // Stampa la sprite corrispondente all'ID dell'oggetto
     switch (entita.idOggetto) {
         case ID_RANA:
+            if(y>=35 || y<=10)
+              colore=1;
+            else 
+              colore=4;
+            wattron(finestra,COLOR_PAIR(colore));
+            if(colore==1)
+              wattron(finestra, A_REVERSE);
             mvwprintw(finestra, y, x, "\\o o/");
             mvwprintw(finestra, y+1, x, "(###)");
             mvwprintw(finestra, y+2, x, "^   ^");
+            if(colore==1)
+              wattroff(finestra, A_REVERSE);
+
+            wattroff(finestra,COLOR_PAIR(colore));
             break;
+
         case ID_BUONO_DX:
+            wattron(finestra,COLOR_PAIR(4));
             mvwprintw(finestra, y, x, " \\     \\       ");
             mvwprintw(finestra, y+1, x, "-(OOOOOO)=(0)::");
             mvwprintw(finestra, y+2, x, " /     /       ");
+            wattroff(finestra,COLOR_PAIR(4));
             break;
+
         case ID_BUONO_SX:
+            wattron(finestra,COLOR_PAIR(4));
             mvwprintw(finestra, y, x, "       /     / ");
             mvwprintw(finestra, y+1, x, "::(0)=(OOOOOO)-");
             mvwprintw(finestra, y+2, x, "       \\     \\ ");
+            wattroff(finestra,COLOR_PAIR(4));
             break;
+
         case ID_NEMICO_DX:
+            wattron(finestra,COLOR_PAIR(5));
             mvwprintw(finestra, y, x, " \\     \\       ");
             mvwprintw(finestra, y+1, x, "-{XXXXXX}=[+]::");
             mvwprintw(finestra, y+2, x, " /     /       ");
+            wattroff(finestra,COLOR_PAIR(5));
             break;
+
         case ID_NEMICO_SX:
+            wattron(finestra,COLOR_PAIR(5));
             mvwprintw(finestra, y, x, "       /     / ");
             mvwprintw(finestra, y+1, x, "::[+]={XXXXXX}-");
             mvwprintw(finestra, y+2, x, "       \\     \\");
+            wattroff(finestra,COLOR_PAIR(5));
             break;
+
         case ID_PROIETTILE_RANA:
         case ID_PROIETTILE_PIANTA_1 ... ID_PROIETTILE_PIANTA_3:
             mvwprintw(finestra, y, x, "o");
@@ -239,9 +338,15 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
             mvwprintw(finestra, y, x, "  $  ");
             break;
         case ID_SPAZIO_VUOTO:
+
+            wattron(finestra, COLOR_PAIR(4));
+            //wattron(finestra, A_REVERSE);
             mvwprintw(finestra, y, x, "               ");
             mvwprintw(finestra, y+1, x, "               ");
             mvwprintw(finestra, y+2, x, "               ");
+            wattroff(finestra, COLOR_PAIR(4));
+            //wattroff(finestra, A_REVERSE);
+
             break;
         default:
             break;
@@ -305,7 +410,23 @@ void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
 void gameColors(){
   start_color();
   //testo rosso su sfondo nero
-  init_pair(1, COLOR_RED, COLOR_BLACK);
+
+  
+  // Definisci il colore marrone
+  init_color(COLOR_BLACK, 0, 0, 0); // Valori RGB approssimativi
+  init_color(MARRONE_CUSTOM_COLOR, 300, 150, 60); // Valori RGB approssimativi
+
+  // Inizializza una coppia di colori con il colore marrone
+  init_pair(1, COLOR_GREEN, COLOR_BLACK);
+  init_pair(2, COLOR_YELLOW, COLOR_BLACK);
+  init_pair(3, COLOR_RED, COLOR_BLACK);
+  init_pair(4, COLOR_BLACK, COLOR_BLUE); // Definisce una coppia di colori con rosso e verde
+  init_pair(5, COLOR_RED, COLOR_BLUE); // Definisce una coppia di colori con rosso e verde
+  init_pair(6, COLOR_GREEN, COLOR_BLUE);
+  init_pair(7, COLOR_BLACK, MARRONE_CUSTOM_COLOR);
+
+
+
 }
 
 
