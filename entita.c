@@ -157,10 +157,9 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
     int timeout = (rand()%51)+100;   
     initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
             
-
     if(pos_proiettile.idOggetto!=ID_PROIETTILE_RANA)
         napms(intervalloProiettile);
-
+    
     while(1) {
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
 
@@ -170,13 +169,12 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
             exit(0);
         }
 
-        if(pos_proiettile.idOggetto == ID_PROIETTILE_RANA)
+        else if(pos_proiettile.idOggetto == ID_PROIETTILE_RANA)
 	        muoviSopra(&pos_proiettile);                                /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
         else 
             muoviSotto(&pos_proiettile); 
         
         write(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile));   /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-
         napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }
@@ -265,7 +263,7 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
 
         aggiornaPosizioni(r_fd_coordinate, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
 
-        gestoreCollisioni(r_fd_timerManche, posizioni_entita, &segnaliCollisioni, playerInfo);
+        //gestoreCollisioni(r_fd_timerManche, posizioni_entita, &segnaliCollisioni, playerInfo);
            
         aggiornaGrafica(infoWin, gameBox, posizioni_entita, *playerInfo);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
 

@@ -335,7 +335,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
 
   read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
 
-  /*
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
   segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
   for (int i = 8; i <= 15; i++)
@@ -393,6 +392,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
           segnaliCollisioni->nemicoColpito=i-7;
         }
   }
+
   //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
   for (int i = 2; i < 5; i++)
   {
@@ -402,13 +402,15 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
     }
   }
 
+  
   //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
-  for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+  for (int indice=2; indice<5; indice++){
+      
       if(posizioni_entita[1].y == posizioni_entita[indice].y){
         if(posizioni_entita[1].x == posizioni_entita[indice].x){
           segnaliCollisioni->disattivaProiettileRana=true;
           segnaliCollisioni->disattivaProiettilePianta=true;
-          segnaliCollisioni->idProiettilePianta=id;
+          segnaliCollisioni->idProiettilePianta=posizioni_entita[indice].idOggetto;
         }
       }
   } 
@@ -445,7 +447,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         }
       }
   } 
-  */
   
   //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
   if(segnaliCollisioni->piantaUccisa==true && posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){

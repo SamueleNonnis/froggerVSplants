@@ -332,10 +332,27 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
 
         case ID_PROIETTILE_RANA:
         case ID_PROIETTILE_PIANTA_1 ... ID_PROIETTILE_PIANTA_3:
+            if(y>=35 || y<=10)
+              colore=1;
+            else 
+              colore=4;
+            wattron(finestra,COLOR_PAIR(colore));
+            if(colore==1)
+              wattron(finestra, A_REVERSE);
             mvwprintw(finestra, y, x, "o");
+            if(colore==1)
+              wattroff(finestra, A_REVERSE);
+
+            wattroff(finestra,COLOR_PAIR(colore));
             break;
         case ID_PIANTA_1 ... ID_PIANTA_3:
+            wattron(finestra,COLOR_PAIR(1));
+            wattron(finestra,A_REVERSE);
+
             mvwprintw(finestra, y, x, "  $  ");
+            wattroff(finestra,COLOR_PAIR(1));
+            wattroff(finestra,A_REVERSE);
+        
             break;
         case ID_SPAZIO_VUOTO:
 
