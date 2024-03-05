@@ -225,15 +225,15 @@ for (int y = 1; y <= 3; y++) {
 
 // Stampa la barra di avanzamento del tempo
 mvwprintw(finestra, 3, 14, "[");
-int num_caratteri = (int)((playerInfo.tempoResiduo / 10000) * 115 / TEMPO_MANCHE);
+int num_caratteri = (int)((playerInfo.tempoResiduo/ISTANTE) * 115 / TEMPO_MANCHE);
 int colore;
 for (int i = 0; i < num_caratteri; i++) {
 
-    if(playerInfo.tempoResiduo/10000 > TEMPO_MANCHE/2)
+    if(playerInfo.tempoResiduo/ISTANTE > TEMPO_MANCHE/2)
       colore=1;
-    if((playerInfo.tempoResiduo/10000 <=  TEMPO_MANCHE/2))
+    if((playerInfo.tempoResiduo/ISTANTE <=  TEMPO_MANCHE/2))
       colore=2;
-    if(playerInfo.tempoResiduo/10000 <= TEMPO_MANCHE/4)
+    if(playerInfo.tempoResiduo/ISTANTE <= TEMPO_MANCHE/4)
       colore=3;
 
     wattron(finestra, COLOR_PAIR(colore));
@@ -265,7 +265,7 @@ mvwprintw(finestra, 1, 1, "[%d TANE RIMASTE]", playerInfo.taneRimaste - 1);
 // Stampa il punteggio
 mvwprintw(finestra, 1, X_PLAYGROUND / 2 - 5, "[SCORE: %d]", playerInfo.punteggio * 1000);
 // Stampa il tempo residuo
-mvwprintw(finestra, 3, 1, "[TIME: %ds]", playerInfo.tempoResiduo / 10000);
+mvwprintw(finestra, 3, 1, "[TIME: %ds]", playerInfo.tempoResiduo/ISTANTE);
 }
 
 /**
@@ -277,7 +277,6 @@ mvwprintw(finestra, 3, 1, "[TIME: %ds]", playerInfo.tempoResiduo / 10000);
 void stampaSprite(WINDOW* finestra, struct posizione entita){
 
     int y = entita.y, x = entita.x, colore;
-    bool reverse=true;
 
     // Stampa la sprite corrispondente all'ID dell'oggetto
     switch (entita.idOggetto) {
@@ -294,7 +293,6 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
             mvwprintw(finestra, y+2, x, "^   ^");
             if(colore==1)
               wattroff(finestra, A_REVERSE);
-
             wattroff(finestra,COLOR_PAIR(colore));
             break;
 
@@ -342,29 +340,25 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
             mvwprintw(finestra, y, x, "o");
             if(colore==1)
               wattroff(finestra, A_REVERSE);
-
             wattroff(finestra,COLOR_PAIR(colore));
             break;
+
         case ID_PIANTA_1 ... ID_PIANTA_3:
             wattron(finestra,COLOR_PAIR(1));
             wattron(finestra,A_REVERSE);
-
             mvwprintw(finestra, y, x, "  $  ");
             wattroff(finestra,COLOR_PAIR(1));
             wattroff(finestra,A_REVERSE);
-        
             break;
-        case ID_SPAZIO_VUOTO:
 
+        case ID_SPAZIO_VUOTO:
             wattron(finestra, COLOR_PAIR(4));
-            //wattron(finestra, A_REVERSE);
             mvwprintw(finestra, y, x, "               ");
             mvwprintw(finestra, y+1, x, "               ");
             mvwprintw(finestra, y+2, x, "               ");
             wattroff(finestra, COLOR_PAIR(4));
-            //wattroff(finestra, A_REVERSE);
-
             break;
+
         default:
             break;
     }
@@ -380,19 +374,17 @@ void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerI
   clear();
   refresh(); 
 
-  if(playerInfo.segnaliManche.ranaMorta==true){
-    stampaInfo(infoWin, playerInfo);
+  stampaInfo(infoWin, playerInfo); 
+  if(playerInfo.segnaliManche.ranaMorta)
     stampaSfondo(gameBox, "ranaMorta", NULL);    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
-  }
-  else if(playerInfo.segnaliManche.tempoScaduto==true){
-    stampaInfo(infoWin, playerInfo);
+  
+  else if(playerInfo.segnaliManche.tempoScaduto)
     stampaSfondo(gameBox, "tempoScaduto", NULL);    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
-  }
-  else if(playerInfo.segnaliManche.tanaChiusa==true){
-    stampaInfo(infoWin, playerInfo);
+  
+  else if(playerInfo.segnaliManche.tanaChiusa)
     stampaSfondo(gameBox, "tanaChiusa", NULL);    //"HAI PERSO UNA VITA" OPPYURE "TANA X CHIUSA"
-  }
-  napms(700);
+  
+  napms(INTERVALLO_FINE_MANCHE);
 }
 
 
@@ -415,8 +407,7 @@ void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
 
   mvwprintw(finestra,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio*1000);
   wrefresh(finestra);
-  napms(3000);
-
+  napms(INTERVALLO_FINE_GIOCO);
 }
     
 
@@ -426,24 +417,17 @@ void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
  */
 void gameColors(){
   start_color();
-  //testo rosso su sfondo nero
 
-  
-  // Definisci il colore marrone
-  init_color(COLOR_BLACK, 0, 0, 0); // Valori RGB approssimativi
-  init_color(MARRONE_CUSTOM_COLOR, 300, 150, 60); // Valori RGB approssimativi
+  init_color(COLOR_BLACK, 0, 0, 0);                // Definisce il colore nero
+  init_color(MARRONE_CUSTOM_COLOR, 300, 150, 60);  // Definisce il colore marrone
 
-  // Inizializza una coppia di colori con il colore marrone
   init_pair(1, COLOR_GREEN, COLOR_BLACK);
   init_pair(2, COLOR_YELLOW, COLOR_BLACK);
   init_pair(3, COLOR_RED, COLOR_BLACK);
-  init_pair(4, COLOR_BLACK, COLOR_BLUE); // Definisce una coppia di colori con rosso e verde
-  init_pair(5, COLOR_RED, COLOR_BLUE); // Definisce una coppia di colori con rosso e verde
+  init_pair(4, COLOR_BLACK, COLOR_BLUE); 
+  init_pair(5, COLOR_RED, COLOR_BLUE); 
   init_pair(6, COLOR_GREEN, COLOR_BLUE);
   init_pair(7, COLOR_BLACK, MARRONE_CUSTOM_COLOR);
-
-
-
 }
 
 
@@ -451,24 +435,20 @@ void gameColors(){
 
 char vita[LUNGHEZZA_VITA]= "<3";                                                 
                                                                                                                               
-
 char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    " _____   ____     ___     ____    ____   _____   ____",
                                                 "|  ___| |  _ \\   / _ \\   / ___|  / ___| | ____| |  _ \\",
                                                 "| |_    | |_) | | | | | | |  _  | |  _  |  _|   | |_) |",
                                                 "|  _|   |  _ <  | |_| | | |_| | | |_| | | |___  |  _ <",
                                                 "|_|     |_| \\_\\  \\___/   \\____|  \\____| |_____| |_| \\_\\",
-                                                " ",//9
-                                                "                        _   _",//10
-                                                "                       (.)_(.)",//11                                                  
-                                                "                    _ (   _   ) _",//12
-                                                "                   / \\/`-----'\\/ \\",//13
-                                                "                 __\\ ( (     ) ) /__",//14
-                                                "                 )   /\\ \\._./ /\\   (",//15
-                                                "                  )_/ /|\\   /|\\ \\_(",//16
+                                                " ",
+                                                "                        _   _",
+                                                "                       (.)_(.)",                                               
+                                                "                    _ (   _   ) _",
+                                                "                   / \\/`-----'\\/ \\",
+                                                "                 __\\ ( (     ) ) /__",
+                                                "                 )   /\\ \\._./ /\\   (",
+                                                "                  )_/ /|\\   /|\\ \\_(",
                                             };
-
-
-
 
 
 char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND]={ 
@@ -478,14 +458,14 @@ char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND]={
                                                 " \\ V / | | | | | |  \\ \\ /\\ / / | ||  \\| | |",
                                                 "  | || |_| | |_| |   \\ V  V /  | || |\\  |_|",
                                                 "  |_| \\___/ \\___/     \\_/\\_/  |___|_| \\_(_)",
-                                                " ",//9  
-                                                "                  _   _",//10
-                                                "                 (.)_(.)",//11                                                  
-                                                "              _ (   _   ) _",//12
-                                                "             / \\/`-----'\\/ \\",//13
-                                                "           __\\ ( (     ) ) /__",//14
-                                                "           )   /\\ \\._./ /\\   (",//15
-                                                "            )_/ /|\\   /|\\ \\_(",//16
+                                                " ",
+                                                "                  _   _",
+                                                "                 (.)_(.)",                                                
+                                                "              _ (   _   ) _",
+                                                "             / \\/`-----'\\/ \\",
+                                                "           __\\ ( (     ) ) /__",
+                                                "           )   /\\ \\._./ /\\   (",
+                                                "            )_/ /|\\   /|\\ \\_(",
                                             };
        
 
@@ -495,14 +475,14 @@ char gameOver[Y_PLAYGROUND][X_PLAYGROUND]= {
                                                 "| |  _  / _ \\ | |\\/| |  _|   | | | \\ \\ / /|  _| | |_) |",
                                                 "| |_| |/ ___ \\| |  | | |___  | |_| |\\ V / | |___|  _ < ",
                                                 " \\____/_/   \\_\\_|  |_|_____|  \\___/  \\_/  |_____|_| \\_\\",
-                                                " ",//9  
-                                                "                        _   _",//10
-                                                "                       (-)_(-)",//11                                                  
-                                                "                    _ ( .---. ) _",//12
-                                                "                   / \\/`-----'\\/ \\",//13
-                                                "                 __\\ ( (     ) ) /__",//14
-                                                "                 )   /\\ \\._./ /\\   (",//15
-                                                "                  )_/ /|\\   /|\\ \\_(",//16
+                                                " ",
+                                                "                        _   _",
+                                                "                       (-)_(-)",                                                
+                                                "                    _ ( .---. ) _",
+                                                "                   / \\/`-----'\\/ \\",
+                                                "                 __\\ ( (     ) ) /__",
+                                                "                 )   /\\ \\._./ /\\   (",
+                                                "                  )_/ /|\\   /|\\ \\_(",
                                             };
 
 

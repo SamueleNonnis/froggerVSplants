@@ -94,7 +94,7 @@ void muoviSotto(struct posizione *posizioneOggetto)
   // Se l'oggetto è un proiettile di pianta
   if (posizioneOggetto->idOggetto >= ID_PROIETTILE_PIANTA_1 && posizioneOggetto->idOggetto <= ID_PROIETTILE_PIANTA_3) {
     // Controlla e gestisce overflow del bordo INFERIORE
-    if (posizioneOggetto->y > Y_PLAYGROUND)
+    if (posizioneOggetto->y == Y_PLAYGROUND)
       posizioneOggetto->y = -1; // nasconde l'oggetto
     else if (posizioneOggetto->y < Y_PLAYGROUND)
       posizioneOggetto->y += 1; // Sposta l'oggetto verso il basso

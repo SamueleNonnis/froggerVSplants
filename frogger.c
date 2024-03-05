@@ -1,5 +1,4 @@
 #include "frogger_lib.h"
-
 int main(){
 
     int tastoPremuto;               /*TASTO PREMUTO DALL'UTENTE*/

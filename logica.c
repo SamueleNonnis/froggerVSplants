@@ -39,17 +39,17 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
  */
 void initCoccodrillo(struct posizione *coccodrillo, int flusso){
 
-  coccodrillo->direzione = (rand()%2)+1;            /*VIENE STABILITO LA DIREZIONE*/
+  coccodrillo->direzione = (rand()%VERSO_SINISTRA)+VERSO_DESTRA;            /*VIENE STABILITO LA DIREZIONE*/
 
   setTipoCoccodrillo(coccodrillo);
   
-  for (int i = PRIMO_FLUSSO, y = START_Y_PRIMOFLUSSO; i <= OTTAVO_FLUSSO; i++, y-=3)
+  for (int i = PRIMO_FLUSSO, y = START_Y_PRIMOFLUSSO; i <= OTTAVO_FLUSSO; i++, y-=PASSOY)
   {
     if(i == flusso){
       coccodrillo->y=y;
-      if(coccodrillo->direzione==1)//VERSO DESTRA
+      if(coccodrillo->direzione==VERSO_DESTRA)
         coccodrillo->x=COCCODRILLO_START_DX;
-      else if(coccodrillo->direzione==2)//VERSO SINISTRA
+      else
         coccodrillo->x=COCCODRILLO_START_SX;
     }
   }
@@ -64,19 +64,19 @@ void initCoccodrillo(struct posizione *coccodrillo, int flusso){
  */
 void setTipoCoccodrillo(struct posizione *coccodrillo){
 
-  coccodrillo->tipo = (rand()%2)+1;   /*VIENE STABILIO IN MODO CASUALE*/
+  coccodrillo->tipo = (rand()%NEMICO)+BUONO;   /*VIENE STABILIO IN MODO CASUALE*/
   int coordinateImmersione[16];
   for (int i = 0, x=31; i < 16; i++, x+=5)
     coordinateImmersione[i]=x;
 
-  if(coccodrillo->tipo==1){
-    if(coccodrillo->direzione==1)
+  if(coccodrillo->tipo==BUONO){
+    if(coccodrillo->direzione==VERSO_DESTRA)
       coccodrillo->idOggetto=1;
     else
       coccodrillo->idOggetto=2;
   }
   else{
-    if(coccodrillo->direzione==1)
+    if(coccodrillo->direzione==VERSO_DESTRA)
       coccodrillo->idOggetto=3;
     else
       coccodrillo->idOggetto=4;
@@ -136,12 +136,12 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   for (int i = 0; i < NUMERO_ENTITA; i++)
   {
-    posizioni_entita->direzione=-100;
-    posizioni_entita->idOggetto=-100;
-    posizioni_entita->tipo=-100;
-    posizioni_entita->x=-100;
-    posizioni_entita->y=-100;
-    posizioni_entita->x_immersione=-100;
+    posizioni_entita->direzione=INIT_VAL;
+    posizioni_entita->idOggetto=INIT_VAL;
+    posizioni_entita->tipo=INIT_VAL;
+    posizioni_entita->x=INIT_VAL;
+    posizioni_entita->y=INIT_VAL;
+    posizioni_entita->x_immersione=INIT_VAL;
   }
   
 }
@@ -302,22 +302,22 @@ void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NU
 void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
   segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
   segnaliCollisioni->direzioneTrasporto=0;
-  segnaliCollisioni->y_ranaSalita=-1;
-  segnaliCollisioni->x_ranaSalita=-1;
+  segnaliCollisioni->y_ranaSalita=INIT_VAL;
+  segnaliCollisioni->x_ranaSalita=INIT_VAL;
 
   segnaliCollisioni->disattivaProiettileRana=false;
 
   segnaliCollisioni->convertiNemico=false;
-  segnaliCollisioni->nemicoColpito=-1;
+  segnaliCollisioni->nemicoColpito=INIT_VAL;
 
   segnaliCollisioni->disattivaProiettilePianta=false;
-  segnaliCollisioni->idProiettilePianta=-100;
+  segnaliCollisioni->idProiettilePianta=INIT_VAL;
 
   segnaliCollisioni->piantaUccisa=false;
-  segnaliCollisioni->idPiantaUccisa=-100;
+  segnaliCollisioni->idPiantaUccisa=INIT_VAL;
 
   segnaliCollisioni->ranaAnnegata=false;
-  segnaliCollisioni->idTanaChiusa=-1;
+  segnaliCollisioni->idTanaChiusa=INIT_VAL;
 
   for (int i = 0; i < 9; i++)
     segnaliCollisioni->flagPuntiProgresso[i]=false;
@@ -336,7 +336,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
 
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
-  segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
+  /*segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
   for (int i = 8; i <= 15; i++)
   {
     if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
@@ -351,14 +351,14 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         segnaliCollisioni->x_ranaSalita=posizioni_entita[0].x;
       }
     }
-  }
+  }*/
 
 
   //RANA ANNEGA SE CADE IN ACQUA
-  if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
+  /*if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
     segnaliCollisioni->ranaAnnegata=true;
     playerInfo->punteggio-=1;
-  }
+  }*/
 
   //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
@@ -379,7 +379,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI
   if(segnaliCollisioni->convertiNemico==true && posizioni_entita[segnaliCollisioni->nemicoColpito].tipo==1){
     segnaliCollisioni->convertiNemico=false;
-    segnaliCollisioni->nemicoColpito=-100;
+    segnaliCollisioni->nemicoColpito=INIT_VAL;
   }
   //SE PROIETTILE COLLIDE CON COCCODRILLO NEMICO QUESTO DIVIENE BUONO
   for (int i = 8; i <= 15; i++)
@@ -398,7 +398,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   {
     if(posizioni_entita[i].idOggetto==segnaliCollisioni->idProiettilePianta && posizioni_entita[i].x==-1){
       segnaliCollisioni->disattivaProiettilePianta=false;
-      segnaliCollisioni->idProiettilePianta=-100;
+      segnaliCollisioni->idProiettilePianta=INIT_VAL;
     }
   }
 
@@ -450,7 +450,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   
   //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
   if(segnaliCollisioni->piantaUccisa==true && posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){
-    segnaliCollisioni->idPiantaUccisa=-100;
+    segnaliCollisioni->idPiantaUccisa=INIT_VAL;
     segnaliCollisioni->piantaUccisa=false;
     playerInfo->punteggio+=2;
   }
@@ -543,10 +543,10 @@ void debug(WINDOW* finestra, int x){
  * @param playerInfo STRUTTURA DATI PER LE INFORMAZIONI DI GIOCO
  */
 void initPlayerInfo(struct gameInfo *playerInfo){
-  playerInfo->vite=5;
-  playerInfo->taneRimaste=6;
-  playerInfo->tempoResiduo=200000;
-  playerInfo->punteggio=0;
+  playerInfo->vite=NUMERO_VITE;
+  playerInfo->taneRimaste=NUMERO_TANE;
+  playerInfo->tempoResiduo=TEMPO_MANCHE;
+  playerInfo->punteggio=PUNTEGGIO_INIZIALE;
 
   for (int i = 0; i < 5; i++)
     playerInfo->schemaTane[i]=0;
@@ -557,7 +557,7 @@ void initSegnaliManche(struct segnaliManche *segnaliManche){
   segnaliManche->ranaMorta=false;
   segnaliManche->tempoScaduto=false;
   segnaliManche->tanaChiusa=false;
-  segnaliManche->idTanaChiusa=-100;
+  segnaliManche->idTanaChiusa=INIT_VAL;
 }
 
 /**
@@ -783,18 +783,13 @@ bool controlloFineManche(struct gameInfo playerInfo, struct segnali segnaliColli
 }
 
 
-
-void aggiornaPunteggio(int r_fd_timerManche, struct posizione pos_rana, struct gameInfo *playerInfo){
-
-  read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
-
-  //if(pos_rana.y>START_Y_RANA-PASSOY)
-    //playerInfo->punteggio+=1;
-}
-
-
-
-// Funzione per combinare i due valori in un'unica variabile intera
+/**
+ * @brief 
+ * 
+ * @param playerInfo 
+ * @param statusFineManche 
+ * @return int 
+ */
 int combinaValori(struct gameInfo *playerInfo, int statusFineManche) {
     if(playerInfo->punteggio<0)
         playerInfo->punteggio=0;

@@ -15,7 +15,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
     srand(getpid()+flusso);                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo, tmp_rana;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
     struct segnali segnaliCollisioni;
-    int i, j, timeout = (rand()%200)+100, timeoutEffetti=100;
+    int i, j, timeout = (rand()%MAX_PRINT_TIME_C)+MIN_PRINT_TIME_C;
     bool animazione=false, immersione=false, giocoAttivo=true;
 
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
@@ -36,8 +36,8 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
             
             if(segnaliCollisioni.nemicoColpito==flusso && segnaliCollisioni.convertiNemico)
             {
-                pos_coccodrillo.tipo=1;
-                if(pos_coccodrillo.direzione==1)
+                pos_coccodrillo.tipo=BUONO;
+                if(pos_coccodrillo.direzione==VERSO_DESTRA)
                     pos_coccodrillo.idOggetto=ID_BUONO_DX;
                 else
                     pos_coccodrillo.idOggetto=ID_BUONO_SX;
@@ -47,7 +47,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
 
             if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
                     if(segnaliCollisioni.y_ranaSalita==pos_coccodrillo.y){
-                        if(pos_coccodrillo.direzione==1)
+                        if(pos_coccodrillo.direzione==VERSO_DESTRA)
                             tmp_rana.x=segnaliCollisioni.x_ranaSalita+PASSOX;
                         else
                             tmp_rana.x=segnaliCollisioni.x_ranaSalita-PASSOX;
@@ -57,9 +57,9 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
                 } 
         }
         
-        if(pos_coccodrillo.tipo == 1)
+        if(pos_coccodrillo.tipo == BUONO)
             animazione = animazioneCoccodrilloBuono(i, &pos_coccodrillo, &idCoccodrillo);
-        else if(pos_coccodrillo.tipo == 2)
+        else
             immersione = animazioneCoccodrilloNemico(j, &pos_coccodrillo, &idCoccodrillo);   
         if(!animazione && !immersione){
             napms(timeout);       
@@ -74,7 +74,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
                        // write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
                     }
                 } */
-            napms(timeoutEffetti);
+            napms(TIMEOUT_EFFETTO_COCCODRILLO);
         }    
         
         write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
@@ -154,17 +154,17 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
     struct posizione pos_proiettile;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     struct segnali segnaliCollisioni;            
     
-    int timeout = (rand()%51)+100;   
+    int timeout = (rand()%MIN_PRINT_TIME_P)+MAX_PRINT_TIME_P;   
     initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
             
-    if(pos_proiettile.idOggetto!=ID_PROIETTILE_RANA)
+    if(pos_proiettile.idOggetto!=ID_RANA)
         napms(intervalloProiettile);
     
     while(1) {
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
 
-        if((pos_proiettile.y==-1) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
-            pos_proiettile.y=-1;
+        if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
+            pos_proiettile.y=HIDE;
             write(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
             exit(0);
         }
@@ -193,7 +193,7 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
     srand(getpid());  
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     struct segnali segnaliCollisioni;
-    int pid_proiettile, timeout = 300, statusProiettile=0, intervalloProiettile=(rand()%3501)+500;
+    int pid_proiettile, statusProiettile=0, intervalloProiettile=(rand()%MAX_INTERVALLO_PROIETTILE)+MIN_INTERVALLO_PROIETTILE;
     bool giocoAttivo=true;
     
 
@@ -207,10 +207,10 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
         
         if(segnaliCollisioni.idPiantaUccisa==id){
-            pos_pianta.x=-1;
+            pos_pianta.x=HIDE;
             write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
             initPianta(&pos_pianta, id);
-            napms((rand()%1001)+200); 
+            napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA); 
         }
 
         waitpid(pid_proiettile, &statusProiettile, WNOHANG);
@@ -229,7 +229,7 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
         }
         write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
 
-        napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
+        napms(PRINT_TIME_PIANTA);                                             /*SI PONE IL PROCESSO IN ATTESA*/
     } 
     exit(0);
 }
@@ -260,10 +260,10 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
     int statusFineManche=-1;
 
     while(giocoAttivo){
-
+            
         aggiornaPosizioni(r_fd_coordinate, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
 
-        //gestoreCollisioni(r_fd_timerManche, posizioni_entita, &segnaliCollisioni, playerInfo);
+        gestoreCollisioni(r_fd_timerManche, posizioni_entita, &segnaliCollisioni, playerInfo);
            
         aggiornaGrafica(infoWin, gameBox, posizioni_entita, *playerInfo);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
 
@@ -284,14 +284,14 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
  */
 void timerManche(int w_fd_timerManche){
 
-    int tempoGioco=10000*TEMPO_MANCHE;
+    int tempoGioco=ISTANTE*TEMPO_MANCHE;
 
     while (tempoGioco>0)
     {
-        write(w_fd_timerManche,&tempoGioco,sizeof(tempoGioco));
-        napms(1000);
-        tempoGioco-=10000;
+        write(w_fd_timerManche,&tempoGioco,sizeof(int));
+        napms(ISTANTE);
+        tempoGioco-=ISTANTE;
     }
-    write(w_fd_timerManche,&tempoGioco,sizeof(tempoGioco));
+    write(w_fd_timerManche,&tempoGioco,sizeof(int));
     exit(0);
 }
