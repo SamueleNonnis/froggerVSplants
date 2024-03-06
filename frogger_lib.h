@@ -76,7 +76,7 @@
 #define ISTANTE 1000
 #define NUMERO_VITE 5
 #define NUMERO_TANE 6
-#define TEMPO_MANCHE 5
+#define TEMPO_MANCHE 15
 #define PUNTEGGIO_INIZIALE 0
 
 /*--- POSIZIONE ENTITA' ---*/
@@ -233,8 +233,7 @@ void initSegnaliManche(struct segnaliManche *segnaliManche);
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
 
 void setTipoCoccodrillo(struct posizione *coccodrillo);
-bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
-bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
+bool animazioneCoccodrillo(int i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
 
 void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]);
 void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);

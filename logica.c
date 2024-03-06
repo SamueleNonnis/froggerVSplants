@@ -148,46 +148,6 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
 
 /**
- * 
-*/
-bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int *idCoccodrillo){
-  bool immersione = false;
-  bool azzera=false;
-
-  if(pos_coccodrillo->x == pos_coccodrillo->x_immersione)
-  { 
-    immersione=true;
-            
-    if(i==0 || i==2 || i==4 || i==6 || i==8)
-      pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
-    if(i==1 || i==3 || i==5 || i==7)
-      pos_coccodrillo->idOggetto=*idCoccodrillo;
-    if(i==9)
-      pos_coccodrillo->idOggetto=ANNEGA_RANA;
-    if(i>9){
-        immersione=false;
-        i=0;
-        setTipoCoccodrillo(pos_coccodrillo);
-        *idCoccodrillo=pos_coccodrillo->idOggetto;
-        azzera=true;
-      }
-    }
-
-  if(azzera){
-    if(pos_coccodrillo->direzione==1)
-      pos_coccodrillo->x = COCCODRILLO_START_DX;
-    else if(pos_coccodrillo->direzione==2)
-      pos_coccodrillo->x = COCCODRILLO_START_SX;
-
-    azzera=false;
-    napms((rand()%400)+200);
-  }
-
-  return immersione;
-}
-
-
-/**
  * @brief 
  * 
  * @param direzione 
@@ -197,30 +157,13 @@ bool animazioneCoccodrilloNemico(int i, struct posizione *pos_coccodrillo, int *
  * @return true 
  * @return false 
  */
-bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int *idCoccodrillo){
+bool animazioneCoccodrillo(int i, struct posizione *pos_coccodrillo, int *idCoccodrillo){
 
-  bool animazione = false;
-  
-  if(pos_coccodrillo->direzione == 1 && pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO >= X_PLAYGROUND)
-  { 
-    animazione=true;
-            
-    if(i==0 || i==2 || i==4 || i==6 || i==8)
-      pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
-    if(i==1 || i==3 || i==5 || i==7)
-      pos_coccodrillo->idOggetto=*idCoccodrillo;
-    if(i==9)
-      pos_coccodrillo->idOggetto=ANNEGA_RANA;
-    if(i>9){
-        pos_coccodrillo->x = COCCODRILLO_START_DX;
-        animazione=false;
-        i=0;
-        setTipoCoccodrillo(pos_coccodrillo);
-        *idCoccodrillo=pos_coccodrillo->idOggetto;
-        napms((rand()%400)+200);
-    }
-  }
-  else if(pos_coccodrillo->direzione == 2 && pos_coccodrillo->x <= START_X_FLUSSI+1)
+  bool animazione = false, azzera=false;
+
+  if((pos_coccodrillo->tipo==NEMICO && pos_coccodrillo->x == pos_coccodrillo->x_immersione) 
+    ||(pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO >= X_PLAYGROUND) 
+    ||(pos_coccodrillo->x <= START_X_FLUSSI+1))
   {
       animazione=true;
             
@@ -231,14 +174,26 @@ bool animazioneCoccodrilloBuono(int i, struct posizione *pos_coccodrillo, int *i
       if(i==9)
         pos_coccodrillo->idOggetto=ANNEGA_RANA;
       if(i>9){
-        pos_coccodrillo->x = COCCODRILLO_START_SX;
-        animazione=false;
-        i=0;
-        setTipoCoccodrillo(pos_coccodrillo);
-        *idCoccodrillo=pos_coccodrillo->idOggetto;
-        napms((rand()%400)+200);
+        azzera=true;
       }
     }
+
+  if(azzera){
+
+    animazione=false;
+    i=0;
+    setTipoCoccodrillo(pos_coccodrillo);
+    *idCoccodrillo=pos_coccodrillo->idOggetto;
+    napms((rand()%400)+200);
+
+    if(pos_coccodrillo->direzione==1)
+      pos_coccodrillo->x = COCCODRILLO_START_DX;
+    else if(pos_coccodrillo->direzione==2)
+      pos_coccodrillo->x = COCCODRILLO_START_SX;
+
+    azzera=false;
+    napms((rand()%400)+200);
+  }
   return animazione;
 }
 
@@ -336,7 +291,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
 
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
-  /*segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
+  segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
   for (int i = 8; i <= 15; i++)
   {
     if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
@@ -351,7 +306,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         segnaliCollisioni->x_ranaSalita=posizioni_entita[0].x;
       }
     }
-  }*/
+  }
 
 
   //RANA ANNEGA SE CADE IN ACQUA

@@ -15,7 +15,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
     srand(getpid()+flusso);                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo, tmp_rana;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
     struct segnali segnaliCollisioni;
-    int i, j, timeout = (rand()%MAX_PRINT_TIME_C)+MIN_PRINT_TIME_C;
+    int i, timeout = (rand()%MAX_PRINT_TIME_C)+MIN_PRINT_TIME_C;
     bool animazione=false, immersione=false, giocoAttivo=true;
 
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
@@ -29,9 +29,8 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
         read(r_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
             
-        if(!animazione && !immersione){
+        if(!animazione){
             i=0;
-            j=0;
             muoviCoccodrillo(&pos_coccodrillo);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
             
             if(segnaliCollisioni.nemicoColpito==flusso && segnaliCollisioni.convertiNemico)
@@ -57,16 +56,14 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
                 } 
         }
         
-        if(pos_coccodrillo.tipo == BUONO)
-            animazione = animazioneCoccodrilloBuono(i, &pos_coccodrillo, &idCoccodrillo);
-        else
-            immersione = animazioneCoccodrilloNemico(j, &pos_coccodrillo, &idCoccodrillo);   
-        if(!animazione && !immersione){
+      
+        animazione = animazioneCoccodrillo(i, &pos_coccodrillo, &idCoccodrillo);
+        
+        if(!animazione){
             napms(timeout);       
         }
         else{
             i++;
-            j++;
             /*if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
                     if(segnaliCollisioni.y_ranaSalita!=pos_coccodrillo.y){
                         tmp_rana.x=segnaliCollisioni.x_ranaSalita;
