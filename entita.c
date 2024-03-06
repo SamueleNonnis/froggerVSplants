@@ -15,7 +15,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
     srand(getpid()+flusso);                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo, tmp_rana;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
     struct segnali segnaliCollisioni;
-    int i, timeout = (rand()%MAX_PRINT_TIME_C)+MIN_PRINT_TIME_C;
+    int i=0, timeout = (rand()%MAX_PRINT_TIME_C)+MIN_PRINT_TIME_C;
     bool animazione=false, immersione=false, giocoAttivo=true;
 
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
@@ -30,10 +30,9 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
             
         if(!animazione){
-            i=0;
             muoviCoccodrillo(&pos_coccodrillo);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
             
-            if(segnaliCollisioni.nemicoColpito==flusso && segnaliCollisioni.convertiNemico)
+            if(segnaliCollisioni.nemicoColpito==flusso)
             {
                 pos_coccodrillo.tipo=BUONO;
                 if(pos_coccodrillo.direzione==VERSO_DESTRA)
@@ -57,13 +56,9 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
         }
         
       
-        animazione = animazioneCoccodrillo(i, &pos_coccodrillo, &idCoccodrillo);
+        animazione = animazioneCoccodrillo(timeout, &i, &pos_coccodrillo, &idCoccodrillo);
         
-        if(!animazione){
-            napms(timeout);       
-        }
-        else{
-            i++;
+        if(animazione){
             /*if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
                     if(segnaliCollisioni.y_ranaSalita!=pos_coccodrillo.y){
                         tmp_rana.x=segnaliCollisioni.x_ranaSalita;
@@ -71,7 +66,6 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
                        // write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
                     }
                 } */
-            napms(TIMEOUT_EFFETTO_COCCODRILLO);
         }    
         
         write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
@@ -150,8 +144,7 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
     srand(getpid()); 
     struct posizione pos_proiettile;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     struct segnali segnaliCollisioni;            
-    
-    int timeout = (rand()%MIN_PRINT_TIME_P)+MAX_PRINT_TIME_P;   
+  
     initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
             
     if(pos_proiettile.idOggetto!=ID_RANA)
@@ -172,7 +165,7 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
             muoviSotto(&pos_proiettile); 
         
         write(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile));   /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(timeout);                                             /*SI PONE IL PROCESSO IN ATTESA*/
+        napms(TIMEOUT_PROIETTILE);                                             /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }
 
@@ -190,7 +183,7 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
     srand(getpid());  
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     struct segnali segnaliCollisioni;
-    int pid_proiettile, statusProiettile=0, intervalloProiettile=(rand()%MAX_INTERVALLO_PROIETTILE)+MIN_INTERVALLO_PROIETTILE;
+    int pid_proiettile, statusProiettile=0, intervalloProiettile=(rand()%MAX_INTERVALLO_P)+MIN_INTERVALLO_P;
     bool giocoAttivo=true;
     
 

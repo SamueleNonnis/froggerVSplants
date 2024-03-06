@@ -1,8 +1,8 @@
 a.out: frogger.o entita.o grafica.o movimenti.o logica.o
 	gcc  entita.o grafica.o movimenti.o logica.o frogger.o -lncurses
 
-frogger.o: frogger_lib.h frogger.c 
-	gcc -c frogger.c -o frogger.o -lncurses
+frogger.o: frogger_lib.h main.c 
+	gcc -c main.c -o frogger.o -lncurses
 
 entita.o: frogger_lib.h entita.c
 	gcc -c entita.c -o entita.o -lncurses

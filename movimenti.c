@@ -138,7 +138,7 @@ void muoviSinistra(struct posizione *posizioneOggetto) {
     // Controlla se l'oggetto è la rana e se la sua posizione consente lo spostamento verso sinistra
     if ((posizioneOggetto->idOggetto == ID_RANA && posizioneOggetto->x > 1 && posizioneOggetto->x - PASSOX != 2) || 
         // Oppure, se l'oggetto non è la rana, controlla se la sua posizione consente lo spostamento verso sinistra
-        (posizioneOggetto->idOggetto != ID_RANA && posizioneOggetto->x > START_X_FLUSSI)) {
+        (posizioneOggetto->idOggetto != ID_RANA && posizioneOggetto->x > BORDO_SINISTRO)) {
         // Sposta l'oggetto verso sinistra di un passo
         posizioneOggetto->x -= PASSOX;
     }
