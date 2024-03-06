@@ -74,6 +74,10 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
 }
 
 
+
+
+
+
 /**
  * @brief 
  * 
@@ -131,6 +135,10 @@ void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_
 }
 
 
+
+
+
+
 /**
  * @brief 
  * 
@@ -168,6 +176,10 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
         napms(TIMEOUT_PROIETTILE);                                             /*SI PONE IL PROCESSO IN ATTESA*/
     }
 }
+
+
+
+
 
 
 /**
@@ -226,6 +238,33 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
 
 
 
+
+
+
+/**
+ * @brief 
+ * 
+ * @param w_fd_timerManche 
+ */
+void timerManche(int w_fd_timerManche){
+
+    int tempoGioco=ISTANTE*TEMPO_MANCHE;
+
+    while (tempoGioco>0)
+    {
+        write(w_fd_timerManche,&tempoGioco,sizeof(int));
+        napms(ISTANTE);
+        tempoGioco-=ISTANTE;
+    }
+    write(w_fd_timerManche,&tempoGioco,sizeof(int));
+    exit(0);
+}
+
+
+
+
+
+
 /**
  * @brief 
  * 
@@ -267,21 +306,6 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
 }   
 
 
-/**
- * @brief 
- * 
- * @param w_fd_timerManche 
- */
-void timerManche(int w_fd_timerManche){
 
-    int tempoGioco=ISTANTE*TEMPO_MANCHE;
 
-    while (tempoGioco>0)
-    {
-        write(w_fd_timerManche,&tempoGioco,sizeof(int));
-        napms(ISTANTE);
-        tempoGioco-=ISTANTE;
-    }
-    write(w_fd_timerManche,&tempoGioco,sizeof(int));
-    exit(0);
-}
+
