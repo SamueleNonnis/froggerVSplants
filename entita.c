@@ -12,12 +12,13 @@
  */
 void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso){
     
-    srand(getpid()+flusso);                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
+    srand(getpid());                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
     struct posizione pos_coccodrillo, tmp_rana;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
     struct segnali segnaliCollisioni;
     int i=0, timeout = (rand()%MAX_PRINT_TIME_C)+MIN_PRINT_TIME_C;
-    bool animazione=false, immersione=false, giocoAttivo=true;
+    bool animazione=false, giocoAttivo=true;
 
+    initRana(&tmp_rana);
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
     initSegnaliCollisioni(&segnaliCollisioni);
         
@@ -29,45 +30,32 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
         read(r_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
             
+        if(segnaliCollisioni.nemicoColpito==flusso)
+        {
+            pos_coccodrillo.tipo=BUONO;
+            if(pos_coccodrillo.direzione==VERSO_DESTRA)
+                pos_coccodrillo.idOggetto=ID_BUONO_DX;
+            else
+                pos_coccodrillo.idOggetto=ID_BUONO_SX;
+            idCoccodrillo=pos_coccodrillo.idOggetto;
+        }
+            
+
         if(!animazione){
             muoviCoccodrillo(&pos_coccodrillo);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
-            
-            if(segnaliCollisioni.nemicoColpito==flusso)
-            {
-                pos_coccodrillo.tipo=BUONO;
-                if(pos_coccodrillo.direzione==VERSO_DESTRA)
-                    pos_coccodrillo.idOggetto=ID_BUONO_DX;
-                else
-                    pos_coccodrillo.idOggetto=ID_BUONO_SX;
-                    
-                idCoccodrillo=pos_coccodrillo.idOggetto;
-            }
-
             if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
-                    if(segnaliCollisioni.y_ranaSalita==pos_coccodrillo.y){
-                        if(pos_coccodrillo.direzione==VERSO_DESTRA)
-                            tmp_rana.x=segnaliCollisioni.x_ranaSalita+PASSOX;
-                        else
-                            tmp_rana.x=segnaliCollisioni.x_ranaSalita-PASSOX;
-                        
-                        write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
-                    }
-                } 
+                if(segnaliCollisioni.y_ranaSalita==pos_coccodrillo.y){
+                    if(pos_coccodrillo.direzione==VERSO_DESTRA)
+                        tmp_rana.x=segnaliCollisioni.x_ranaSalita+PASSOX;
+                    else
+                        tmp_rana.x=segnaliCollisioni.x_ranaSalita-PASSOX;
+                }
+                write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
+            } 
         }
-        
-      
+
         animazione = animazioneCoccodrillo(timeout, &i, &pos_coccodrillo, &idCoccodrillo);
-        
-        if(animazione){
-            /*if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
-                    if(segnaliCollisioni.y_ranaSalita!=pos_coccodrillo.y){
-                        tmp_rana.x=segnaliCollisioni.x_ranaSalita;
-                        
-                       // write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
-                    }
-                } */
-        }    
-        
+                
         write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
     }
     exit(0);

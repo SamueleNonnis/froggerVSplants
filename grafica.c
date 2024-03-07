@@ -38,11 +38,9 @@ char **sprite_da_stampare;
           if((x==10 || x==21 || x==35 || x==46 || x==60 || x==71 || x==85 || x==96 || x==110 || x==121))
             mvwprintw(finestra,y, x, "|");
           else if((x>10 && x<21) || (x>35 && x<46) || (x>60 && x<71) || (x>85 && x<96) || (x>110 && x<121)){
-            wattron(finestra, COLOR_PAIR(1));
-            wattron(finestra, A_REVERSE);
+            wattron(finestra, COLOR_PAIR(1) | A_REVERSE);
             mvwprintw(finestra,y, x, " ");
-            wattroff(finestra, A_REVERSE);
-            wattroff(finestra, COLOR_PAIR(1));
+            wattroff(finestra, COLOR_PAIR(1) | A_REVERSE);
           }
           wattroff(finestra, COLOR_PAIR(7));
         }
@@ -249,9 +247,11 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
             wattron(finestra,COLOR_PAIR(colore));
             if(colore==1)
               wattron(finestra, A_REVERSE);
+            
             mvwprintw(finestra, y, x,   "\\o o/");
             mvwprintw(finestra, y+1, x, "(###)");
             mvwprintw(finestra, y+2, x, "^   ^");
+
             if(colore==1)
               wattroff(finestra, A_REVERSE);
             wattroff(finestra,COLOR_PAIR(colore));

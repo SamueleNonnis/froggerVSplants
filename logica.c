@@ -309,10 +309,10 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
 
 
   //RANA ANNEGA SE CADE IN ACQUA
-  /*if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
+  if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
     segnaliCollisioni->ranaAnnegata=true;
     playerInfo->punteggio-=1;
-  }*/
+  }
 
   //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
