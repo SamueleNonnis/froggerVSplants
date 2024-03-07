@@ -12,11 +12,17 @@
  */
 void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso){
     
-    srand(getpid());                                                    /*INIZIALIZZA GENERATORE NUMERI RANDOM UTILIZZANDO IL PID COME SEED*/
-    struct posizione pos_coccodrillo, tmp_rana;                                   /*STRUTTURA DATI CON LE COORDINATE DEL COCCODRILLO*/
+    srand(getpid());                                                    
+    struct posizione pos_coccodrillo, tmp_rana;                                  
     struct segnali segnaliCollisioni;
-    int i=0, timeout = (rand()%MAX_PRINT_TIME_C)+MIN_PRINT_TIME_C;
+    int i=0, timeout;//timeout = (rand()%MAX_PRINT_TIME_C)+MIN_PRINT_TIME_C;            /*TIMEOYT STABILITO CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO*/
     bool animazione=false, giocoAttivo=true;
+
+     // Genera il timeout in base al flusso
+    if (flusso >= 3 && flusso <= 6) // Se flusso compreso tra 3 e 6, genera timeout più basso
+        timeout = (rand() % (MAX_PRINT_TIME_C - MIN_PRINT_TIME_C)) + MIN_PRINT_TIME_C;
+    else // Altrimenti, genera timeout più alto
+        timeout = (rand() % (MAX_PRINT_TIME_C * 2 - MAX_PRINT_TIME_C + 1)) + MAX_PRINT_TIME_C;
 
     initRana(&tmp_rana);
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
@@ -40,22 +46,23 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
             idCoccodrillo=pos_coccodrillo.idOggetto;
         }
             
-
+            
         if(!animazione){
-            muoviCoccodrillo(&pos_coccodrillo);               /*MOVIMENTO DEL COCCODRILLO IN FUNZIONE DELLA DIREZIONE*/
+            muoviCoccodrillo(&pos_coccodrillo);             
+
             if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
                 if(segnaliCollisioni.y_ranaSalita==pos_coccodrillo.y){
                     if(pos_coccodrillo.direzione==VERSO_DESTRA)
                         tmp_rana.x=segnaliCollisioni.x_ranaSalita+PASSOX;
                     else
                         tmp_rana.x=segnaliCollisioni.x_ranaSalita-PASSOX;
+                    write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
                 }
-                write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
             } 
         }
 
         animazione = animazioneCoccodrillo(timeout, &i, &pos_coccodrillo, &idCoccodrillo);
-                
+
         write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
     }
     exit(0);
@@ -94,11 +101,11 @@ void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_
 
         if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){
             if(segnaliCollisioni.y_ranaSalita==pos_rana.y && segnaliCollisioni.x_ranaSalita==pos_rana.x){
-                if(read(r_fd_trasporto,&temp_rana,sizeof(temp_rana))>0)
-                    pos_rana.x=temp_rana.x;
+                    if(read(r_fd_trasporto,&temp_rana,sizeof(temp_rana))>0)
+                        pos_rana.x=temp_rana.x;
             }
         } 
-
+        
         timeout(1);
         tastoPremuto = getch(); /* tasto scelto dall'utente*/
         muoviRana(&pos_rana, tastoPremuto);                                   /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/

@@ -39,7 +39,15 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
  */
 void initCoccodrillo(struct posizione *coccodrillo, int flusso){
 
-  coccodrillo->direzione = (rand()%VERSO_SINISTRA)+VERSO_DESTRA;            /*VIENE STABILITO LA DIREZIONE*/
+   if (flusso % 2 == 0) {
+        // Se il flusso è pari,  assegna una maggiore probabilità di andare a sinistra
+         coccodrillo->direzione = (rand() % 100 < 30) ? VERSO_DESTRA : VERSO_SINISTRA;
+    } else {
+        // Se il flusso è dispari, assegna una maggiore probabilità di andare a destra
+        // Ad esempio, possiamo usare un valore casuale tra 0 e 99 e controllare se è inferiore a 70
+         coccodrillo->direzione = (rand() % 100 < 70) ? VERSO_DESTRA : VERSO_SINISTRA;
+    }
+  //coccodrillo->direzione = (rand()%VERSO_SINISTRA)+VERSO_DESTRA;            /*DIREZIONE STABILITA CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO*/
 
   setTipoCoccodrillo(coccodrillo);
   
@@ -288,7 +296,7 @@ void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
 void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo){
 
   read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
-
+  
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
   segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
   for (int i = 8; i <= 15; i++)
@@ -306,7 +314,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       }
     }
   }
-
 
   //RANA ANNEGA SE CADE IN ACQUA
   if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
@@ -423,8 +430,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       playerInfo->punteggio+=1;
     }
   }
-  
-
 }
 
 
@@ -567,6 +572,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 
     //PIPE TIMER NON BLOCCANTE
     fcntl(fd_timerManche[0], F_SETFL, O_NONBLOCK);
+    fcntl(fd_segnali[0], F_SETFL, O_NONBLOCK);
 
     while (1) {
 
