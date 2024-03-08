@@ -39,13 +39,14 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
  */
 void initCoccodrillo(struct posizione *coccodrillo, int flusso){
 
+  //MINORE CASUALITA PER RENDERE IL GIOCO REALMENTE GIOCABILE
    if (flusso % 2 == 0) {
         // Se il flusso è pari,  assegna una maggiore probabilità di andare a sinistra
-         coccodrillo->direzione = (rand() % 100 < 30) ? VERSO_DESTRA : VERSO_SINISTRA;
+         coccodrillo->direzione = (rand() % 100 < 1) ? VERSO_DESTRA : VERSO_SINISTRA;
     } else {
         // Se il flusso è dispari, assegna una maggiore probabilità di andare a destra
         // Ad esempio, possiamo usare un valore casuale tra 0 e 99 e controllare se è inferiore a 70
-         coccodrillo->direzione = (rand() % 100 < 70) ? VERSO_DESTRA : VERSO_SINISTRA;
+         coccodrillo->direzione = (rand() % 100 < 99) ? VERSO_DESTRA : VERSO_SINISTRA;
     }
   //coccodrillo->direzione = (rand()%VERSO_SINISTRA)+VERSO_DESTRA;            /*DIREZIONE STABILITA CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO*/
 
@@ -72,7 +73,7 @@ void initCoccodrillo(struct posizione *coccodrillo, int flusso){
  */
 void setTipoCoccodrillo(struct posizione *coccodrillo){
 
-  coccodrillo->tipo = (rand()%NEMICO)+BUONO;   /*VIENE STABILIO IN MODO CASUALE*/
+  coccodrillo->tipo = (rand() % 100 < PROBABILITA_NEMICI) ? NEMICO : BUONO;
   int coordinateImmersione[16];
   for (int i = 0, x=31; i < 16; i++, x+=5)
     coordinateImmersione[i]=x;
@@ -92,6 +93,42 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
       coccodrillo->x_immersione = coordinateImmersione[(rand()%16)+0];
     }while(coccodrillo->x_immersione%2==0);
     
+  }
+}
+
+
+/**
+ * @brief  Genera il timeout in base al flusso
+ * 
+ * @param timeout 
+ * @param flusso 
+ */
+void initTimeout(int *timeout, int flusso){
+  //timeout = (rand()%MAX_VELOCITA_C)+MIN_VELOCITA_C;            /*TIMEOtT STABILITO CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO*/
+
+  switch (flusso)
+  {
+  case 1:
+  case 8:
+    *timeout = (rand() % (MAX_VELOCITA_1) + MIN_VELOCITA_1);
+    break;
+  
+  case 2:
+  case 7:
+      *timeout = (rand() % (MAX_VELOCITA_2) + MIN_VELOCITA_2);
+    break;
+
+  case 3:
+  case 6:
+      *timeout = (rand() % (MAX_VELOCITA_3) + MIN_VELOCITA_3);
+    break;
+
+  case 4:
+  case 5:
+      *timeout = (rand() % (MAX_VELOCITA_4) + MIN_VELOCITA_4);
+    break;
+  default:
+    break;
   }
 }
 
@@ -314,12 +351,12 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       }
     }
   }
-
   //RANA ANNEGA SE CADE IN ACQUA
   if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
     segnaliCollisioni->ranaAnnegata=true;
     playerInfo->punteggio-=1;
   }
+
 
   //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
@@ -430,6 +467,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       playerInfo->punteggio+=1;
     }
   }
+
 }
 
 
@@ -572,7 +610,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 
     //PIPE TIMER NON BLOCCANTE
     fcntl(fd_timerManche[0], F_SETFL, O_NONBLOCK);
-    fcntl(fd_segnali[0], F_SETFL, O_NONBLOCK);
+    fcntl(fd_trasporto[0], F_SETFL, O_NONBLOCK);
 
     while (1) {
 

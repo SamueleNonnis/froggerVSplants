@@ -15,15 +15,10 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
     srand(getpid());                                                    
     struct posizione pos_coccodrillo, tmp_rana;                                  
     struct segnali segnaliCollisioni;
-    int i=0, timeout;//timeout = (rand()%MAX_PRINT_TIME_C)+MIN_PRINT_TIME_C;            /*TIMEOYT STABILITO CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO*/
+    int i=0, timeout;
     bool animazione=false, giocoAttivo=true;
 
-     // Genera il timeout in base al flusso
-    if (flusso >= 3 && flusso <= 6) // Se flusso compreso tra 3 e 6, genera timeout più basso
-        timeout = (rand() % (MAX_PRINT_TIME_C - MIN_PRINT_TIME_C)) + MIN_PRINT_TIME_C;
-    else // Altrimenti, genera timeout più alto
-        timeout = (rand() % (MAX_PRINT_TIME_C * 2 - MAX_PRINT_TIME_C + 1)) + MAX_PRINT_TIME_C;
-
+    initTimeout(&timeout, flusso);
     initRana(&tmp_rana);
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
     initSegnaliCollisioni(&segnaliCollisioni);

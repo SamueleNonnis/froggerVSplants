@@ -11,8 +11,6 @@
  */
 void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){        
   int index=0, y=0, x=0;
-  int righe_sprite = 0;
-char **sprite_da_stampare;
                                        
   for (y= 1; y <= Y_PLAYGROUND; y++)
     for (x = 1; x <= X_PLAYGROUND; x++)
@@ -59,9 +57,7 @@ char **sprite_da_stampare;
           mvwprintw(finestra,y, x, "_");
           wattroff(finestra, COLOR_PAIR(1) | A_REVERSE);
         }
-        else if(y==24 && x%5==0){
-          mvwprintw(finestra,y, x, "#");
-        }
+        //else if(y==24 && x%5==0){mvwprintw(finestra,y, x, "#");} //PER DEBUG
         else if(y==34){
           wattron(finestra, COLOR_PAIR(0));
           mvwprintw(finestra,y, x, "_");
