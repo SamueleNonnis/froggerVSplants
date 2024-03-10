@@ -178,8 +178,6 @@ struct segnali {
 };
 
 
-
-
 /*--- SPRITE ---*/
 char benvenuto[Y_PLAYGROUND][X_PLAYGROUND];
 char gameOver[Y_PLAYGROUND][X_PLAYGROUND];
@@ -227,8 +225,8 @@ void initPlayerInfo(struct gameInfo *playerInfo);
 void initSegnaliCollisioni(struct segnali *segnaliCollisioni);
 void initSegnaliManche(struct segnaliManche *segnaliManche);
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
-
 void initTimeout(int *timeout, int flusso);
+
 void setTipoCoccodrillo(struct posizione *coccodrillo);
 bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
 

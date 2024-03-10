@@ -356,8 +356,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
     segnaliCollisioni->ranaAnnegata=true;
     playerInfo->punteggio-=1;
   }
-
-
   //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
     segnaliCollisioni->disattivaProiettileRana=false;
@@ -371,9 +369,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14)
           segnaliCollisioni->disattivaProiettileRana=true;
   }
-
-  
-
   //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI
   if(posizioni_entita[segnaliCollisioni->nemicoColpito].tipo==1){
     segnaliCollisioni->nemicoColpito=INIT_VAL;
@@ -388,7 +383,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
           segnaliCollisioni->nemicoColpito=i-7;
         }
   }
-
   //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
   for (int i = 2; i < 5; i++)
   {
@@ -397,8 +391,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       segnaliCollisioni->idProiettilePianta=INIT_VAL;
     }
   }
-
-  
   //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
   for (int indice=2; indice<5; indice++){
       
@@ -410,7 +402,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         }
       }
   } 
-  
   //SE PROIETTILE DI PIANTA COLPISCE RANA, RANA ANNEGA E PROIETTILE DISTRUTTO
   for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
       if(posizioni_entita[0].y == posizioni_entita[indice].y){
@@ -421,8 +412,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         }
       }
   } 
-
-  
   //SE RANA COLPISCE PIANTA RANA MUORE
   for (int indice=5; indice < 8; indice++){
       if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2){
@@ -432,7 +421,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         }
       }
   } 
-
   //SE RANA COLPISCE PIANTA CON PROIETTILE ESSA MUORE
   for (int indice=5; indice < 8; indice++){
       if(posizioni_entita[indice].y == posizioni_entita[1].y){
@@ -442,7 +430,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         }
       }
   } 
-  
   //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
   if(posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){
     segnaliCollisioni->idPiantaUccisa=INIT_VAL;
@@ -458,8 +445,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   else if(segnaliCollisioni->idTanaChiusa>0){
     playerInfo->punteggio+=2;
   }
-
-
+  //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
   for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
   {
     if(posizioni_entita[0].y == y && !segnaliCollisioni->flagPuntiProgresso[index] &&  y%2==0 ){

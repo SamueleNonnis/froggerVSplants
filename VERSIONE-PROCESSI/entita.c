@@ -41,7 +41,6 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
             idCoccodrillo=pos_coccodrillo.idOggetto;
         }
             
-            
         if(!animazione){
             muoviCoccodrillo(&pos_coccodrillo);             
 
