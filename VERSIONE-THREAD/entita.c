@@ -3,14 +3,11 @@
 
 /**
  * @brief 
- * 
- * @param w_fd_coordinate 
- * @param w_fd_trasporto 
- * @param r_fd_giocoAttivo 
- * @param r_fd_segnali 
  * @param flusso 
  */
-void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso){
+//int flusso
+void* coccodrillo(void* arg) {
+    int id = *(int*)arg;
     
     srand(getpid());                                                    
     struct posizione pos_coccodrillo, tmp_rana;                                  
@@ -18,20 +15,17 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
     int i=0, timeout;
     bool animazione=false, giocoAttivo=true;
 
-    initTimeout(&timeout, flusso);
+    //initTimeout(&timeout, flusso);
     initRana(&tmp_rana);
-    initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
+    //initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
     initSegnaliCollisioni(&segnaliCollisioni);
         
     int idCoccodrillo=pos_coccodrillo.idOggetto;
-        
-    write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));         /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
     
-    while(giocoAttivo) {
-        read(r_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));
-        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
-            
-        if(segnaliCollisioni.nemicoColpito==flusso)
+    while(threads_running[id]) {
+        pthread_mutex_lock(&mutex);
+        
+        /*if(segnaliCollisioni.nemicoColpito==flusso)
         {
             pos_coccodrillo.tipo=BUONO;
             if(pos_coccodrillo.direzione==VERSO_DESTRA)
@@ -50,32 +44,23 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
                         tmp_rana.x=segnaliCollisioni.x_ranaSalita+PASSOX;
                     else
                         tmp_rana.x=segnaliCollisioni.x_ranaSalita-PASSOX;
-                    write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));   
                 }
             } 
         }
 
-        animazione = animazioneCoccodrillo(timeout, &i, &pos_coccodrillo, &idCoccodrillo);
-
-        write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
+        animazione = animazioneCoccodrillo(timeout, &i, &pos_coccodrillo, &idCoccodrillo);*/
+        pthread_mutex_unlock(&mutex);
     }
-    exit(0);
+    pthread_exit(NULL);
 }
-
-
-
 
 
 
 /**
  * @brief 
- * 
- * @param w_fd_coordinate 
- * @param r_fd_giocoAttivo 
- * @param r_fd_segnali 
- * @param r_fd_trasporto 
  */
-void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_trasporto){
+void* rana(void* arg) {
+    int id = *(int*)arg;
 
     struct posizione pos_rana, temp_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/   
     struct segnali segnaliCollisioni;            
@@ -87,24 +72,20 @@ void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_
     initRana(&temp_rana);
     initSegnaliCollisioni(&segnaliCollisioni);
     
-    write(w_fd_coordinate,&pos_rana,sizeof(pos_rana));               /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
 
-    while(giocoAttivo) {
-        read(r_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));
-        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
+    while(threads_running[id]) {
+        pthread_mutex_lock(&mutex);
 
+        /*
         if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){
             if(segnaliCollisioni.y_ranaSalita==pos_rana.y && segnaliCollisioni.x_ranaSalita==pos_rana.x){
-                    if(read(r_fd_trasporto,&temp_rana,sizeof(temp_rana))>0)
                         pos_rana.x=temp_rana.x;
             }
         } 
         
         timeout(1);
-        tastoPremuto = getch(); /* tasto scelto dall'utente*/
-        muoviRana(&pos_rana, tastoPremuto);                                   /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
-        write(w_fd_coordinate,&pos_rana,sizeof(pos_rana));               /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-
+        tastoPremuto = getch();  //tasto scelto dall'utente
+        muoviRana(&pos_rana, tastoPremuto);                                   //FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE
         waitpid(pid_proiettile, &statusProiettile, WNOHANG);
         if(tastoPremuto==SPAZIO && statusProiettile==0){
             pid_proiettile=fork();
@@ -118,9 +99,10 @@ void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_
                     perror("Errore nell'esecuzione della fork.");
                     exit(0);
             }
-        }                                           /*INIZIALIZZA LA STRUTTURA DATI*/
+        }   */   
+        pthread_mutex_unlock(&mutex);
     }
-    exit(0);   
+    pthread_exit(NULL);
 }
 
 
@@ -130,40 +112,41 @@ void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_
 
 /**
  * @brief 
- * 
- * @param w_fd_coordinate 
- * @param r_fd_segnali 
  * @param pos_oggettoPartenza 
  * @param intervalloProiettile 
  */
-void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile){
+//struct posizione pos_oggettoPartenza, int intervalloProiettile
+void* proiettile(void* arg) {
+    int id = *(int*)arg;
 
     srand(getpid()); 
     struct posizione pos_proiettile;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
     struct segnali segnaliCollisioni;            
   
-    initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
+    //initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
             
-    if(pos_proiettile.idOggetto!=ID_RANA)
-        napms(intervalloProiettile);
+    //if(pos_proiettile.idOggetto!=ID_RANA)
+        //napms(intervalloProiettile);
     
-    while(1) {
-        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
+    while(threads_running[id]) {
+        pthread_mutex_lock(&mutex);
 
-        if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
+        /*if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
             pos_proiettile.y=HIDE;
-            write(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
             exit(0);
         }
 
         else if(pos_proiettile.idOggetto == ID_PROIETTILE_RANA)
-	        muoviSopra(&pos_proiettile);                                /*FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE*/
+	        muoviSopra(&pos_proiettile);                                //FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE
         else 
             muoviSotto(&pos_proiettile); 
         
-        write(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile));   /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
-        napms(TIMEOUT_PROIETTILE);                                             /*SI PONE IL PROCESSO IN ATTESA*/
+        napms(TIMEOUT_PROIETTILE);*/                                             //SI PONE IL PROCESSO IN ATTESA
+
+        pthread_mutex_unlock(&mutex);
+
     }
+    pthread_exit(NULL);
 }
 
 
@@ -173,13 +156,11 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
 
 /**
  * @brief 
- * 
- * @param w_fd_coordinate 
- * @param r_fd_giocoAttivo 
- * @param r_fd_segnali 
- * @param id 
+ * @param idPianta 
  */
-void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id){
+//int idPianta
+void* pianta(void* arg) {
+    int id = *(int*)arg;
 
     srand(getpid());  
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
@@ -188,18 +169,16 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
     bool giocoAttivo=true;
     
 
-    initPianta(&pos_pianta, id);                                /*INIZIALIZZA LA STRUTTURA DATI*/
+    //initPianta(&pos_pianta, idPianta);                                /*INIZIALIZZA LA STRUTTURA DATI*/
     initSegnaliCollisioni(&segnaliCollisioni);
     
-    write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
     
-    while(giocoAttivo){
-        read(r_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));
-        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
-        
+    while(threads_running[id]) {
+        pthread_mutex_lock(&mutex);
+
+        /*
         if(segnaliCollisioni.idPiantaUccisa==id){
             pos_pianta.x=HIDE;
-            write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
             initPianta(&pos_pianta, id);
             napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA); 
         }
@@ -218,11 +197,10 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
                 exit(0);
             }
         }
-        write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
-
-        napms(PRINT_TIME_PIANTA);                                             /*SI PONE IL PROCESSO IN ATTESA*/
+        napms(PRINT_TIME_PIANTA);   */                                          //SI PONE IL PROCESSO IN ATTESA
+        pthread_mutex_unlock(&mutex);
     } 
-    exit(0);
+    pthread_exit(NULL);
 }
 
 
@@ -232,41 +210,33 @@ void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id)
 
 /**
  * @brief 
- * 
- * @param w_fd_timerManche 
  */
-void timerManche(int w_fd_timerManche){
-
+void* timerManche(void* arg) {
+    int id = *(int*)arg;
     int tempoGioco=ISTANTE*TEMPO_MANCHE;
 
     while (tempoGioco>0)
     {
-        write(w_fd_timerManche,&tempoGioco,sizeof(int));
+        pthread_mutex_lock(&mutex);
+        
         napms(ISTANTE);
         tempoGioco-=ISTANTE;
+
+        pthread_mutex_unlock(&mutex);
+
     }
-    write(w_fd_timerManche,&tempoGioco,sizeof(int));
-    exit(0);
+    pthread_exit(NULL);
 }
 
 
 
-
-
-
 /**
- * @brief 
- * 
- * @param w_fd_giocoAttivo 
- * @param w_fd_segnali 
- * @param r_fd_coordinate 
- * @param r_fd_timerManche 
+ * @brief
  * @param playerInfo 
  * @param infoWin 
  * @param gameBox 
- * @return int 
  */
-int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox){
+void* mancheControl(void* arg) {
 
     struct posizione posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
     struct segnali segnaliCollisioni;
@@ -279,19 +249,25 @@ int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, i
 
     while(giocoAttivo){
             
-        aggiornaPosizioni(r_fd_coordinate, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
+        pthread_mutex_lock(&mutex);
 
-        gestoreCollisioni(r_fd_timerManche, posizioni_entita, &segnaliCollisioni, playerInfo);
+        //aggiornaPosizioni(r_fd_coordinate, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
+
+        //gestoreCollisioni(r_fd_timerManche, posizioni_entita, &segnaliCollisioni, playerInfo);
            
-        aggiornaGrafica(infoWin, gameBox, posizioni_entita, *playerInfo);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
+        //aggiornaGrafica(infoWin, gameBox, posizioni_entita, *playerInfo);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
 
-        giocoAttivo=controlloFineManche(*playerInfo, segnaliCollisioni, &statusFineManche);
+        //giocoAttivo=controlloFineManche(*playerInfo, segnaliCollisioni, &statusFineManche);
         
-        write(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));  
-        write(w_fd_giocoAttivo,&giocoAttivo,sizeof(giocoAttivo));  
+        pthread_mutex_unlock(&mutex);
+
     }
 
-    return combinaValori(playerInfo, statusFineManche);
+    pthread_mutex_lock(&mutex);
+        //combinaValori(playerInfo, statusFineManche);
+    pthread_mutex_unlock(&mutex);
+
+    pthread_exit(NULL);
 }   
 
 

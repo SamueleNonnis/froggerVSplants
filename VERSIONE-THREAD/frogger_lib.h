@@ -4,12 +4,9 @@
 #include <signal.h>
 #include <unistd.h>
 #include <sys/types.h>
-#include <sys/wait.h>
 #include <string.h>
-#include <fcntl.h>
-
 #include <pthread.h>
-
+#include <stdbool.h>
 
 /*--- GRAFICA E GESTIONE SCHERMO ---*/
 #define MAXY 43                     /*RIGHE SCHERMO INIZIALE - STDSCR*/
@@ -62,7 +59,7 @@
 
 /*--- LOGICA ---*/
 #define NUMERO_ENTITA 16            /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
-#define NUMERO_PROCESSI 14          /*NUMERO DEI PROCESSI FIGLI AVVIATI DALLA PROCEDURA "GESTOREPROCESSI()"*/
+#define NUMERO_THREADS 14          /*NUMERO DEI PROCESSI FIGLI AVVIATI DALLA PROCEDURA "gestoreThread()"*/
 #define PRIMO_FLUSSO 1              /*ID DEL PRIMO FLUSSO*/
 #define OTTAVO_FLUSSO 8             /*ID DELL'OTTAVO FLUSSO*/
 #define BUONO 1                     /*ID COCCODRILLO BUONO*/
@@ -192,12 +189,12 @@ char vita[LUNGHEZZA_VITA];
 
 /* ----------------- PROCEDURE -----------------*/
 /* --- ENTITA' ---*/
-void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_trasporto);
-void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso);
-void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
-void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id);
-int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
-void timerManche(int w_fd_timerManche);
+//void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_trasporto);
+//void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso);
+//void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
+//void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id);
+//int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+//void timerManche(int w_fd_timerManche);
 
 
 /* --- MOVIMENTI ---*/
@@ -244,7 +241,24 @@ bool controlloFineManche( struct gameInfo playerInfo, struct segnali segnaliColl
 void elaboraDatiFineManche(int datiFineManche, struct gameInfo *playerInfo);
 int combinaValori(struct gameInfo *playerInfo, int statusFineManche);
 
-void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+void gestoreThread(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
 
 void debug(WINDOW* finestra, int x);
 
+/********************/
+
+
+
+pthread_mutex_t mutex;
+bool threads_running[NUMERO_THREADS];
+int counters[NUMERO_THREADS];
+
+void* rana(void* arg);
+//int flusso
+void* coccodrillo(void* arg);
+//int id
+void* pianta(void* arg);
+//struct posizione pos_oggettoPartenza, int intervalloProiettile
+void* proiettile(void* arg);
+void* timerManche(void* arg);
+void* mancheControl(void* arg);
