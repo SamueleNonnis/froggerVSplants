@@ -3,7 +3,6 @@
 int main(){
 
     int tastoPremuto;               //TASTO PREMUTO DALL'UTENTE
-    struct gameInfo playerInfo;     //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
     
     initscr();     
     gameColors();
@@ -11,8 +10,8 @@ int main(){
     curs_set(0); 
     refresh();
 
-    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       //FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO
-    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            //FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO
+    infoWin=newwin(MAXY, MAXX, 0, 0);                       //FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO
+    gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            //FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO
 
     while (tastoPremuto != QUIT)
     {

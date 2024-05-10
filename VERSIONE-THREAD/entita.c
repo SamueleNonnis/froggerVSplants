@@ -22,7 +22,8 @@ void* coccodrillo(void* arg) {
         
     int idCoccodrillo=pos_coccodrillo.idOggetto;
     
-    while(threads_running[id]) {
+        printf(" COCCODRILLO n-%d", id);
+    while(giocoAttivo) {
         pthread_mutex_lock(&mutex);
         
         /*if(segnaliCollisioni.nemicoColpito==flusso)
@@ -60,47 +61,43 @@ void* coccodrillo(void* arg) {
  * @brief 
  */
 void* rana(void* arg) {
-    int id = *(int*)arg;
 
+    pthread_t threadProiettile;
     struct posizione pos_rana, temp_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/   
-    struct segnali segnaliCollisioni;            
-    
-    int pid_proiettile, tastoPremuto, statusProiettile=0;
-    bool giocoAttivo=true;
+    int tastoPremuto, statusProiettile=0;
 
     initRana(&pos_rana);                                            /*INIZIALIZZA LA STRUTTURA DATI*/
     initRana(&temp_rana);
-    initSegnaliCollisioni(&segnaliCollisioni);
-    
-
-    while(threads_running[id]) {
         pthread_mutex_lock(&mutex);
+        valore_letto.idOggetto=pos_rana.idOggetto;
+        valore_letto.x=pos_rana.x;
+        valore_letto.y=pos_rana.y;
+        pthread_mutex_unlock(&mutex);
 
-        /*
-        if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){
-            if(segnaliCollisioni.y_ranaSalita==pos_rana.y && segnaliCollisioni.x_ranaSalita==pos_rana.x){
-                        pos_rana.x=temp_rana.x;
-            }
-        } 
+    while(giocoAttivo) {
+
+        /*if(segnaliCollisioni.idCoccodrilloTrasportoRana>0)
+            if(segnaliCollisioni.y_ranaSalita==pos_rana.y && segnaliCollisioni.x_ranaSalita==pos_rana.x)
+                pos_rana.x=temp_rana.x;*/
         
         timeout(1);
         tastoPremuto = getch();  //tasto scelto dall'utente
         muoviRana(&pos_rana, tastoPremuto);                                   //FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE
-        waitpid(pid_proiettile, &statusProiettile, WNOHANG);
-        if(tastoPremuto==SPAZIO && statusProiettile==0){
-            pid_proiettile=fork();
-            statusProiettile=1;
-            //FIGLIO PROIETTILE
-            if(pid_proiettile == 0)
-                proiettile(w_fd_coordinate, r_fd_segnali, pos_rana, 0);
 
-            //ERRORE FORK PROIETTILE
-            else if(pid_proiettile < 0 ){
-                    perror("Errore nell'esecuzione della fork.");
-                    exit(0);
-            }
-        }   */   
+        pthread_mutex_lock(&mutex);
+        valore_letto.idOggetto=pos_rana.idOggetto;;
+        valore_letto.x=pos_rana.x;
+        valore_letto.y=pos_rana.y;
         pthread_mutex_unlock(&mutex);
+
+        if(statusProiettile==1)
+            if(pthread_join(threadProiettile, NULL))
+                statusProiettile=0;
+        if(tastoPremuto==SPAZIO && statusProiettile==0){
+            pthread_create(&threadProiettile, NULL, proiettile, &pos_rana);
+            pthread_detach(threadProiettile);
+            statusProiettile=1;
+        }    
     }
     pthread_exit(NULL);
 }
@@ -117,23 +114,25 @@ void* rana(void* arg) {
  */
 //struct posizione pos_oggettoPartenza, int intervalloProiettile
 void* proiettile(void* arg) {
-    int id = *(int*)arg;
-
-    srand(getpid()); 
-    struct posizione pos_proiettile;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
-    struct segnali segnaliCollisioni;            
-  
-    //initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
-            
-    //if(pos_proiettile.idOggetto!=ID_RANA)
-        //napms(intervalloProiettile);
+    struct posizione pos_oggettoPartenza = *(struct posizione*)arg;
     
-    while(threads_running[id]) {
-        pthread_mutex_lock(&mutex);
+    struct posizione pos_proiettile;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
 
-        /*if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
+    initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
+
+    if(pos_proiettile.idOggetto!=ID_RANA)
+        napms(pos_oggettoPartenza.intervalloProiettile);
+    
+    while(1) {
+
+        if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
             pos_proiettile.y=HIDE;
-            exit(0);
+            pthread_mutex_lock(&mutex);
+            valore_letto.idOggetto=pos_proiettile.idOggetto;
+            valore_letto.x=pos_proiettile.x;
+            valore_letto.y=pos_proiettile.y;
+            pthread_mutex_unlock(&mutex);
+            pthread_exit(NULL);
         }
 
         else if(pos_proiettile.idOggetto == ID_PROIETTILE_RANA)
@@ -141,12 +140,16 @@ void* proiettile(void* arg) {
         else 
             muoviSotto(&pos_proiettile); 
         
-        napms(TIMEOUT_PROIETTILE);*/                                             //SI PONE IL PROCESSO IN ATTESA
-
+        pthread_mutex_lock(&mutex);
+        valore_letto.idOggetto=pos_proiettile.idOggetto;
+        valore_letto.x=pos_proiettile.x;
+        valore_letto.y=pos_proiettile.y;
         pthread_mutex_unlock(&mutex);
 
+        napms(TIMEOUT_PROIETTILE);                                        //SI PONE IL PROCESSO IN ATTESA
+
+
     }
-    pthread_exit(NULL);
 }
 
 
@@ -158,47 +161,43 @@ void* proiettile(void* arg) {
  * @brief 
  * @param idPianta 
  */
-//int idPianta
 void* pianta(void* arg) {
-    int id = *(int*)arg;
+    int idPianta = *(int*)arg;
 
     srand(getpid());  
+    pthread_t threadProiettile;
     struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
-    struct segnali segnaliCollisioni;
-    int pid_proiettile, statusProiettile=0, intervalloProiettile=(rand()%MAX_INTERVALLO_P)+MIN_INTERVALLO_P;
-    bool giocoAttivo=true;
+    int statusProiettile=0;
     
-
-    //initPianta(&pos_pianta, idPianta);                                /*INIZIALIZZA LA STRUTTURA DATI*/
-    initSegnaliCollisioni(&segnaliCollisioni);
-    
-    
-    while(threads_running[id]) {
+    initPianta(&pos_pianta, idPianta);                                /*INIZIALIZZA LA STRUTTURA DATI*/
         pthread_mutex_lock(&mutex);
+        valore_letto.idOggetto=pos_pianta.idOggetto;
+        valore_letto.x=pos_pianta.x;
+        valore_letto.y=pos_pianta.y;
+        pthread_mutex_unlock(&mutex);
 
-        /*
-        if(segnaliCollisioni.idPiantaUccisa==id){
+    while(giocoAttivo) {
+        
+        if(segnaliCollisioni.idPiantaUccisa==idPianta){
             pos_pianta.x=HIDE;
-            initPianta(&pos_pianta, id);
+            initPianta(&pos_pianta, idPianta);
+                        pthread_mutex_lock(&mutex);
+                        valore_letto.idOggetto=pos_pianta.idOggetto;
+                        valore_letto.x=pos_pianta.x;
+                        valore_letto.y=pos_pianta.y;
+                        pthread_mutex_unlock(&mutex);
             napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA); 
         }
 
-        waitpid(pid_proiettile, &statusProiettile, WNOHANG);
+        if(statusProiettile==1)
+            if(pthread_join(threadProiettile, NULL))
+                statusProiettile=0;
         if(statusProiettile==0){
-            pid_proiettile=fork();
+            pthread_create(&threadProiettile, NULL, proiettile, &pos_pianta);
+            pthread_detach(threadProiettile);
             statusProiettile=1;
-            //FIGLIO PROIETTILE
-            if(pid_proiettile == 0)
-                proiettile(w_fd_coordinate, r_fd_segnali, pos_pianta, intervalloProiettile);
-
-            //ERRORE FORK PROIETTILE
-            else if(pid_proiettile < 0 ){
-                perror("Errore nell'esecuzione della fork.");
-                exit(0);
-            }
-        }
-        napms(PRINT_TIME_PIANTA);   */                                          //SI PONE IL PROCESSO IN ATTESA
-        pthread_mutex_unlock(&mutex);
+        } 
+        napms(PRINT_TIME_PIANTA);                                             //SI PONE IL PROCESSO IN ATTESA
     } 
     pthread_exit(NULL);
 }
@@ -212,9 +211,9 @@ void* pianta(void* arg) {
  * @brief 
  */
 void* timerManche(void* arg) {
-    int id = *(int*)arg;
     int tempoGioco=ISTANTE*TEMPO_MANCHE;
 
+        printf("timer");
     while (tempoGioco>0)
     {
         pthread_mutex_lock(&mutex);
@@ -239,33 +238,30 @@ void* timerManche(void* arg) {
 void* mancheControl(void* arg) {
 
     struct posizione posizioni_entita[NUMERO_ENTITA]; /*STRUTTURA DATI PER LETTURA DATI PIPE E POSIZIONI DELLE ENTITA*/
-    struct segnali segnaliCollisioni;
 
     initPosizioniEntita(posizioni_entita);                          /*INIZIALIZZAZIONE STRUTTURA PER LE POSIZIONI DELLE ENTITA*/
     initSegnaliCollisioni(&segnaliCollisioni);
 
-    bool giocoAttivo=true;
     int statusFineManche=-1;
 
     while(giocoAttivo){
             
         pthread_mutex_lock(&mutex);
 
-        //aggiornaPosizioni(r_fd_coordinate, posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
+        aggiornaPosizioni(posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
 
-        //gestoreCollisioni(r_fd_timerManche, posizioni_entita, &segnaliCollisioni, playerInfo);
-           
-        //aggiornaGrafica(infoWin, gameBox, posizioni_entita, *playerInfo);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
+        //gestoreCollisioni(posizioni_entita, &segnaliCollisioni, &playerInfo);
+         
+        aggiornaGrafica(infoWin, gameBox, posizioni_entita, playerInfo);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
 
-        //giocoAttivo=controlloFineManche(*playerInfo, segnaliCollisioni, &statusFineManche);
+        //giocoAttivo=controlloFineManche(playerInfo, segnaliCollisioni, &statusFineManche);
         
         pthread_mutex_unlock(&mutex);
-
     }
 
-    pthread_mutex_lock(&mutex);
-        //combinaValori(playerInfo, statusFineManche);
-    pthread_mutex_unlock(&mutex);
+    //pthread_mutex_lock(&mutex);
+          //  datiFineManche = combinaValori(&playerInfo, statusFineManche);
+    //pthread_mutex_unlock(&mutex);
 
     pthread_exit(NULL);
 }   

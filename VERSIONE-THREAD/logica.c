@@ -10,6 +10,7 @@ void initRana(struct posizione *rana){
   rana->idOggetto=ID_RANA;
   rana->x=START_X_RANA;
   rana->y=START_Y_RANA;
+  rana->intervalloProiettile=0;
 }
 
 
@@ -140,6 +141,8 @@ void initTimeout(int *timeout, int flusso){
  */
 void initPianta(struct posizione *pianta, int id){
 
+  pianta->intervalloProiettile=(rand()%MAX_INTERVALLO_P)+MIN_INTERVALLO_P;
+
   int coordinatePiante[24];
   for (int i = 0, x=6; i < 24; i++, x+=5)
     coordinatePiante[i]=x;
@@ -251,11 +254,10 @@ bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
  * @param valore_letto DATI APPENA LETTI DALLA PIPE
  * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
  */
-void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
+void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
-  struct posizione valore_letto;
+  //produttore consumatore per valore letto
 
-    read(r_fd_coordinate,&valore_letto,sizeof(valore_letto));
 
     if(valore_letto.idOggetto==ID_RANA){         
       posizioni_entita[0].idOggetto=valore_letto.idOggetto;
@@ -330,9 +332,9 @@ void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
  * @param posizioni_entita 
  * @param fd_segnali 
  */
-void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo){
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo){
 
-  read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
+  //read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
   
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
   segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
@@ -579,54 +581,42 @@ void calcolaPunteggio(struct gameInfo *playerInfo){
  */
 void gestoreThread(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox) {
 
-    pthread_t threads[NUMERO_THREADS + 1]; // Aggiungiamo uno per il thread controllore
-    int thread_ids[NUMERO_THREADS];
-    int i;
+    pthread_t threads[NUMERO_THREADS]; // Aggiungiamo uno per il thread controllore
+    giocoAttivo=true;
 
     while (1) {
 
       // Avvio dei thread
-      printf("Avvio dei thread...\n");
       for (int i = 0; i < NUMERO_THREADS; i++) {
-          thread_ids[i] = i;
-          threads_running[i] = true;
           // Scegli la funzione del thread corrispondente
           switch (i) {
               case 0:
-                  pthread_create(&threads[i], NULL, rana, &thread_ids[i]);
+                  pthread_create(&threads[i], NULL, rana, NULL);
                   break;
               case 1 ... 8:
-                  pthread_create(&threads[i], NULL, coccodrillo, &thread_ids[i]);
+                  //pthread_create(&threads[i], NULL, coccodrillo, &thread_ids[i]);
                   break;
               case 9 ... 11:
-                  pthread_create(&threads[i], NULL, pianta, &thread_ids[i]);
+                  //pthread_create(&threads[i], NULL, pianta, &i+2);
                   break;
               case 12:
-                  pthread_create(&threads[i], NULL, timerManche, &thread_ids[i]);
+                  //pthread_create(&threads[i], NULL, timerManche, &thread_ids[i]);
                   break;
               case 13:
-                  pthread_create(&threads[NUMERO_THREADS], NULL, mancheControl, NULL);
+                  pthread_create(&threads[i], NULL, mancheControl, NULL);
                   break;
           }
       }
+      //datiFineManche=-1;
 
       // Attendi il termine del thread controllore
-      pthread_join(threads[NUMERO_THREADS], NULL);
-
+      pthread_join(threads[NUMERO_THREADS-1], NULL);
       // Attendi il termine degli altri thread
       for (int i = 0; i < NUMERO_THREADS; i++) {
           pthread_join(threads[i], NULL);
       }
 
-
-      /*int datiFineManche=-1;
-      // Aspetto che tutti i processi figli terminino
-      for (i = 0; i < NUMERO_PROCESSI-1; i++)
-        waitpid(children[i], NULL, 0);
-      // Aspetto che il processo mancheControl termini e prelevo exit status
-      waitpid(children[13], &datiFineManche, 0);
-
-      elaboraDatiFineManche(datiFineManche, playerInfo);*/
+      //elaboraDatiFineManche(datiFineManche, playerInfo);
 
       break;
     }

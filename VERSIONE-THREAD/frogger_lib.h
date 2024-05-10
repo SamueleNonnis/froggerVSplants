@@ -132,6 +132,7 @@ struct posizione {
     int direzione;          /* 1=DESTRA - 2=SINISTRA */
     int tipo;               /* 1=BUONO - 2=NEMICO */
     int x_immersione;       /* COORDINATA X DOVE IL COCCODRILLO NEMICO SI IMMERGERA' (SCELTA CASUALMENTE)*/
+    int intervalloProiettile;
 };
  
 
@@ -229,8 +230,8 @@ void initTimeout(int *timeout, int flusso);
 void setTipoCoccodrillo(struct posizione *coccodrillo);
 bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
 
-void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]);
-void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);
+void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]);
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);
 
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);
 int rilevaTana(struct posizione rana);
@@ -250,8 +251,14 @@ void debug(WINDOW* finestra, int x);
 
 
 pthread_mutex_t mutex;
-bool threads_running[NUMERO_THREADS];
-int counters[NUMERO_THREADS];
+WINDOW *infoWin;
+WINDOW *gameBox;
+struct gameInfo playerInfo;     //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
+struct segnali segnaliCollisioni;
+struct posizione valore_letto;
+int datiFineManche;
+bool giocoAttivo;
+
 
 void* rana(void* arg);
 //int flusso
