@@ -250,14 +250,24 @@ void debug(WINDOW* finestra, int x);
 
 
 
-pthread_mutex_t mutex;
 WINDOW *infoWin;
 WINDOW *gameBox;
 struct gameInfo playerInfo;     //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
 struct segnali segnaliCollisioni;
-struct posizione valore_letto;
 int datiFineManche;
 bool giocoAttivo;
+
+#define BUFFER_SIZE 10
+#define NUM_PRODUCERS 3
+
+struct posizione buffer[BUFFER_SIZE];
+int count;  // Numero di elementi nel buffer
+int in;     // Indice del prossimo elemento da inserire
+int out;    // Indice del prossimo elemento da prelevare
+
+pthread_mutex_t mutex;
+pthread_cond_t cond_producer;
+pthread_cond_t cond_consumer;
 
 
 void* rana(void* arg);

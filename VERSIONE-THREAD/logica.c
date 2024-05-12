@@ -1,6 +1,7 @@
  #include "frogger_lib.h"
 
 
+
 /**
  * @brief INIZIALIZZA LA STRUTTURA DATI CHE CONTIENE LE COORDINATE DELLA RANA CON LE COORDINATE E L'ID
  * 
@@ -257,6 +258,20 @@ bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
 void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   //produttore consumatore per valore letto
+  struct posizione valore_letto;
+
+    pthread_mutex_lock(&mutex);
+      while (count == 0) {
+          pthread_cond_wait(&cond_consumer, &mutex);
+      }
+
+        // Consuma dato
+        valore_letto = buffer[out];
+        out = (out + 1) % BUFFER_SIZE;
+        count--;
+
+      pthread_cond_signal(&cond_producer);
+    pthread_mutex_unlock(&mutex);
 
 
     if(valore_letto.idOggetto==ID_RANA){         
@@ -573,6 +588,10 @@ void calcolaPunteggio(struct gameInfo *playerInfo){
 }
 
 
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t cond_producer = PTHREAD_COND_INITIALIZER;
+pthread_cond_t cond_consumer = PTHREAD_COND_INITIALIZER;
+
 /**
  * @brief 
  * 
@@ -583,6 +602,10 @@ void gestoreThread(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox
 
     pthread_t threads[NUMERO_THREADS]; // Aggiungiamo uno per il thread controllore
     giocoAttivo=true;
+
+    count = 0;  // Numero di elementi nel buffer
+    in = 0;     // Indice del prossimo elemento da inserire
+    out = 0;    // Indice del prossimo elemento da prelevare
 
     while (1) {
 
@@ -597,8 +620,9 @@ void gestoreThread(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox
                   //pthread_create(&threads[i], NULL, coccodrillo, &thread_ids[i]);
                   break;
               case 9 ... 11:
-                  //pthread_create(&threads[i], NULL, pianta, &i+2);
+                  //pthread_create(&threads[i], NULL, pianta, &i);
                   break;
+                  
               case 12:
                   //pthread_create(&threads[i], NULL, timerManche, &thread_ids[i]);
                   break;
