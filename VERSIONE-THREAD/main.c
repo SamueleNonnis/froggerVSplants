@@ -15,7 +15,7 @@ int main(){
 
     while (tastoPremuto != QUIT)
     {
-        initPlayerInfo(&playerInfo);
+        initPlayerInfo();
         
         stampaSfondo(gameBox, "benvenuto", NULL);    
         
@@ -23,19 +23,19 @@ int main(){
 
         if(tastoPremuto == SPAZIO){  
 
-            while (!checkPunteggio(playerInfo)){
+            while (!checkPunteggio()){
 
-                initSegnaliManche(&playerInfo.segnaliManche);
+                initSegnaliManche();
                 
-                gestoreThread(&playerInfo, infoWin, gameBox);
+                gestoreThread();
 
-                calcolaPunteggio(&playerInfo);
+                calcolaPunteggio();
 
-                graficaFineManche(infoWin, gameBox, playerInfo);
+                graficaFineManche();
             }   
 
             //QUANDO VITE TERMINATE, O TUTTE LE TANE CHIUSE, SI STAMPA IL PUNTEGGIO DI FINE PARTITA E IL GIOCO RIPARTE
-            graficaFinePartita(gameBox, playerInfo);
+            graficaFinePartita(gameBox);
         }                              
     }
 

@@ -188,14 +188,14 @@ char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND];
 char vita[LUNGHEZZA_VITA];
 
 
-/* ----------------- PROCEDURE -----------------*/
+/* ----------------- THREADS -----------------*/
 /* --- ENTITA' ---*/
-//void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_trasporto);
-//void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso);
-//void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
-//void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id);
-//int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
-//void timerManche(int w_fd_timerManche);
+void* rana(void* arg);
+void* coccodrillo(void* arg);
+void* pianta(void* arg);
+void* proiettile(void* arg);
+void* timerManche(void* arg);
+void* mancheControl(void* arg);
 
 
 /* --- MOVIMENTI ---*/
@@ -208,9 +208,9 @@ void muoviCoccodrillo(struct posizione *coccodrillo);
 
 
 /* --- GRAFICA ---*/
-void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo);
-void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerInfo);
-void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], struct gameInfo playerInfo);
+void graficaFinePartita(WINDOW* finestra);
+void graficaFineManche();
+void aggiornaGrafica(struct posizione posizioni_entita[NUMERO_ENTITA]);
 void stampaSprite(WINDOW* finestra, struct posizione entita);
 void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
@@ -221,9 +221,9 @@ void initRana(struct posizione *rana);
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza);
 void initCoccodrillo(struct posizione *coccodrillo, int flusso);
 void initPianta(struct posizione *pianta, int id);
-void initPlayerInfo(struct gameInfo *playerInfo);
-void initSegnaliCollisioni(struct segnali *segnaliCollisioni);
-void initSegnaliManche(struct segnaliManche *segnaliManche);
+void initPlayerInfo();
+void initSegnaliCollisioni();
+void initSegnaliManche();
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
 void initTimeout(int *timeout, int flusso);
 
@@ -231,18 +231,16 @@ void setTipoCoccodrillo(struct posizione *coccodrillo);
 bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
 
 void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]);
 
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);
 int rilevaTana(struct posizione rana);
 
-bool checkPunteggio(struct gameInfo playerInfo);
-void calcolaPunteggio(struct gameInfo *playerInfo);
-bool controlloFineManche( struct gameInfo playerInfo, struct segnali segnaliCollisioni, int *status);
-void elaboraDatiFineManche(int datiFineManche, struct gameInfo *playerInfo);
-int combinaValori(struct gameInfo *playerInfo, int statusFineManche);
+bool checkPunteggio();
+void calcolaPunteggio();
+bool controlloFineManche();
 
-void gestoreThread(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+void gestoreThread();
 
 void debug(WINDOW* finestra, int x);
 
@@ -255,13 +253,11 @@ WINDOW *gameBox;
 struct gameInfo playerInfo;     //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
 struct segnali segnaliCollisioni;
 int datiFineManche;
-bool giocoAttivo;
 
 #define BUFFER_SIZE 10
-#define NUM_PRODUCERS 3
 
-struct posizione buffer[BUFFER_SIZE];
-int count;  // Numero di elementi nel buffer
+struct posizione buffer_coordinate[BUFFER_SIZE];
+int count;  // Numero di elementi nel buffer_coordinate
 int in;     // Indice del prossimo elemento da inserire
 int out;    // Indice del prossimo elemento da prelevare
 
@@ -270,12 +266,8 @@ pthread_cond_t cond_producer;
 pthread_cond_t cond_consumer;
 
 
-void* rana(void* arg);
-//int flusso
-void* coccodrillo(void* arg);
-//int id
-void* pianta(void* arg);
-//struct posizione pos_oggettoPartenza, int intervalloProiettile
-void* proiettile(void* arg);
-void* timerManche(void* arg);
-void* mancheControl(void* arg);
+
+void produciCoordinate(struct posizione oggetto);
+void consumaCoordinate(struct posizione *oggetto);
+
+bool proiettileAttivo[4];

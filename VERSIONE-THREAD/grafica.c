@@ -330,7 +330,7 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
  * @param posizioni_entita 
  * @param playerInfo 
  */
-void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], struct gameInfo playerInfo){
+void aggiornaGrafica(struct posizione posizioni_entita[NUMERO_ENTITA]){
   
   stampaInfo(infoWin, playerInfo);
   box(infoWin, 0, 0);
@@ -352,7 +352,7 @@ void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizion
  * @param gameBox 
  * @param playerInfo 
  */
-void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerInfo){
+void graficaFineManche(){
   
   clear();
   refresh(); 
@@ -377,7 +377,7 @@ void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerI
  * @param finestra 
  * @param playerInfo 
  */
-void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
+void graficaFinePartita(WINDOW* finestra){
 
   clear();
   refresh();
