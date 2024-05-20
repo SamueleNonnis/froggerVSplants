@@ -2,6 +2,7 @@
 
 
 
+
 /**
  * @brief INIZIALIZZA LA STRUTTURA DATI CHE CONTIENE LE COORDINATE DELLA RANA CON LE COORDINATE E L'ID
  * 
@@ -105,7 +106,7 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
  * @param timeout 
  * @param flusso 
  */
-void initTimeout(int *timeout, int flusso){
+void initTimeoutCoccodrillo(int *timeout, int flusso){
   //timeout = (rand()%MAX_VELOCITA_C)+MIN_VELOCITA_C;            /*TIMEOtT STABILITO CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO*/
 
   switch (flusso)
@@ -326,135 +327,6 @@ void initSegnaliCollisioni(){
 }
 
 
-/**
- * @brief 
- * 
- * @param posizioni_entita 
- * @param fd_segnali 
- */
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
-
-  //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
-  segnaliCollisioni.idCoccodrilloTrasportoRana=-1;
-  for (int i = 8; i <= 15; i++)
-  {
-    if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
-
-      //RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE
-      if(posizioni_entita[i].idOggetto==ANNEGA_RANA){
-        segnaliCollisioni.ranaAnnegata=true;
-      }
-      else{
-        segnaliCollisioni.idCoccodrilloTrasportoRana=i-7;
-        segnaliCollisioni.y_ranaSalita=posizioni_entita[0].y;
-        segnaliCollisioni.x_ranaSalita=posizioni_entita[0].x;
-      }
-    }
-  }
-  //RANA ANNEGA SE CADE IN ACQUA
-  if(segnaliCollisioni.idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
-    segnaliCollisioni.ranaAnnegata=true;
-    playerInfo.punteggio-=1;
-  }
-  //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
-  if(posizioni_entita[1].y==-1){
-    segnaliCollisioni.disattivaProiettileRana=false;
-  }
-  
-  //SE PROIETTILE COLLIDE CON COCCODRILLO BUONO VIENE DISTRUTTO
-  for (int i = 8; i <= 15; i++)
-  {
-    if(posizioni_entita[i].idOggetto==ID_BUONO_DX || posizioni_entita[i].idOggetto==ID_BUONO_SX)
-      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
-        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14)
-          segnaliCollisioni.disattivaProiettileRana=true;
-  }
-  //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI
-  if(posizioni_entita[segnaliCollisioni.nemicoColpito].tipo==1){
-    segnaliCollisioni.nemicoColpito=INIT_VAL;
-  }
-  //SE PROIETTILE COLLIDE CON COCCODRILLO NEMICO QUESTO DIVIENE BUONO
-  for (int i = 8; i <= 15; i++)
-  {
-    if(posizioni_entita[i].idOggetto==ID_NEMICO_DX || posizioni_entita[i].idOggetto==ID_NEMICO_SX)
-      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
-        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14){
-          segnaliCollisioni.disattivaProiettileRana=true;
-          segnaliCollisioni.nemicoColpito=i-7;
-        }
-  }
-  //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
-  for (int i = 2; i < 5; i++)
-  {
-    if(posizioni_entita[i].idOggetto==segnaliCollisioni.idProiettilePianta && posizioni_entita[i].x==-1){
-      segnaliCollisioni.disattivaProiettilePianta=false;
-      segnaliCollisioni.idProiettilePianta=INIT_VAL;
-    }
-  }
-  //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
-  for (int indice=2; indice<5; indice++){
-      
-      if(posizioni_entita[1].y == posizioni_entita[indice].y){
-        if(posizioni_entita[1].x == posizioni_entita[indice].x){
-          segnaliCollisioni.disattivaProiettileRana=true;
-          segnaliCollisioni.disattivaProiettilePianta=true;
-          segnaliCollisioni.idProiettilePianta=posizioni_entita[indice].idOggetto;
-        }
-      }
-  } 
-  //SE PROIETTILE DI PIANTA COLPISCE RANA, RANA ANNEGA E PROIETTILE DISTRUTTO
-  for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
-      if(posizioni_entita[0].y == posizioni_entita[indice].y){
-        if(posizioni_entita[0].x+2 == posizioni_entita[indice].x){
-          segnaliCollisioni.disattivaProiettilePianta=true;
-          segnaliCollisioni.idProiettilePianta=id;
-          segnaliCollisioni.ranaAnnegata=true;
-        }
-      }
-  } 
-  //SE RANA COLPISCE PIANTA RANA MUORE
-  for (int indice=5; indice < 8; indice++){
-      if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2){
-        if(posizioni_entita[indice].x==posizioni_entita[0].x){
-          segnaliCollisioni.ranaAnnegata=true;
-          playerInfo.punteggio-=2;
-        }
-      }
-  } 
-  //SE RANA COLPISCE PIANTA CON PROIETTILE ESSA MUORE
-  for (int indice=5; indice < 8; indice++){
-      if(posizioni_entita[indice].y == posizioni_entita[1].y){
-        if(posizioni_entita[indice].x+2==posizioni_entita[1].x){
-          segnaliCollisioni.idPiantaUccisa=posizioni_entita[indice].idOggetto;
-          segnaliCollisioni.disattivaProiettileRana=true;
-        }
-      }
-  } 
-  //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
-  if(posizioni_entita[segnaliCollisioni.idPiantaUccisa-6].x == -1){
-    segnaliCollisioni.idPiantaUccisa=INIT_VAL;
-    playerInfo.punteggio+=2;
-  }
-  //RANA ANNEGA SE ENTRA IN TANA GIÀ CHIUSA E PERDE 2 PUNTI
-  segnaliCollisioni.idTanaChiusa=rilevaTana(posizioni_entita[0]);
-  if(playerInfo.schemaTane[segnaliCollisioni.idTanaChiusa-1]==1){
-    segnaliCollisioni.ranaAnnegata=true;
-    playerInfo.punteggio-=2;
-  }
-  //2 PUNTI SE ENTRA IN UNA TANA APERTA
-  else if(segnaliCollisioni.idTanaChiusa>0){
-    playerInfo.punteggio+=2;
-  }
-  //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
-  for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
-  {
-    if(posizioni_entita[0].y == y && !segnaliCollisioni.flagPuntiProgresso[index] &&  y%2==0 ){
-      segnaliCollisioni.flagPuntiProgresso[index]=true;
-      playerInfo.punteggio+=1;
-    }
-  }
-
-}
 
 
 /**
@@ -569,66 +441,6 @@ void calcolaPunteggio(){
 }
 
 
-pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
-pthread_cond_t cond_producer = PTHREAD_COND_INITIALIZER;
-pthread_cond_t cond_consumer = PTHREAD_COND_INITIALIZER;
-
-/**
- * @brief 
- * 
- * @param infoWin 
- * @param gameBox 
- */
-void gestoreThread() {
-
-    pthread_t threads[NUMERO_THREADS]; // Aggiungiamo uno per il thread controllore
-    int statusFineManche=INIT_VAL;
-
-    memset(buffer_coordinate, 0, sizeof(buffer_coordinate));
-    count = 0;  // Numero di elementi nel buffer_coordinate
-    in = 0;     // Indice del prossimo elemento da inserire
-    out = 0;    // Indice del prossimo elemento da prelevare
-
-    int idPianta[3], idFlusso[8];
-
-    while (1) {
-
-      // Avvio dei thread
-      for (int i = 0; i < NUMERO_THREADS; i++) {
-          switch (i) {
-              case 0:
-                  pthread_create(&threads[i], NULL, rana, NULL);
-                  break;
-              case 1 ... 8:
-                  idFlusso[i-1]=i;
-                  pthread_create(&threads[i], NULL, coccodrillo, (void*)&idFlusso[i-1]);
-                  break;
-              case 9 ... 11:
-                  idPianta[i-9]=i;
-                  pthread_create(&threads[i], NULL, pianta, (void*)&idPianta[i-9]);
-                  break;
-              case 12: 
-                  pthread_create(&threads[i], NULL, timerManche, NULL);
-                  break;
-              case 13:
-                  pthread_create(&threads[i], NULL, mancheControl, NULL);
-                  break;
-          }
-      }
-
-      // Attendi il termine del thread controllore
-      pthread_join(threads[NUMERO_THREADS-1], NULL);
-      // Attendi il termine degli altri thread
-      for (int i = 0; i < NUMERO_THREADS-1; i++) {
-          pthread_cancel(threads[i]);
-      }
-
-      break;
-    }
-}
-
-
-
 
 /**
  * @brief 
@@ -664,6 +476,139 @@ bool controlloFineManche(){
 
 
 
+/**
+ * @brief 
+ * 
+ * @param posizioni_entita 
+ * @param fd_segnali 
+ */
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
+
+  //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
+  segnaliCollisioni.idCoccodrilloTrasportoRana=-1;
+  for (int i = 8; i <= 15; i++)
+  {
+    if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
+
+      //RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE
+      if(posizioni_entita[i].idOggetto==ANNEGA_RANA){
+        segnaliCollisioni.ranaAnnegata=true;
+      }
+      else{
+        segnaliCollisioni.idCoccodrilloTrasportoRana=i-7;
+        segnaliCollisioni.y_ranaSalita=posizioni_entita[0].y;
+        segnaliCollisioni.x_ranaSalita=posizioni_entita[0].x;
+      }
+    }
+  }
+  //RANA ANNEGA SE CADE IN ACQUA
+  if(segnaliCollisioni.idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
+    segnaliCollisioni.ranaAnnegata=true;
+    playerInfo.punteggio-=1;
+  }
+  /*
+  //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
+  if(posizioni_entita[1].y==-1){
+    segnaliCollisioni.disattivaProiettileRana=false;
+  }
+  
+  //SE PROIETTILE COLLIDE CON COCCODRILLO BUONO VIENE DISTRUTTO
+  for (int i = 8; i <= 15; i++)
+  {
+    if(posizioni_entita[i].idOggetto==ID_BUONO_DX || posizioni_entita[i].idOggetto==ID_BUONO_SX)
+      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
+        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14)
+          segnaliCollisioni.disattivaProiettileRana=true;
+  }
+  //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI
+  if(posizioni_entita[segnaliCollisioni.nemicoColpito].tipo==1){
+    segnaliCollisioni.nemicoColpito=INIT_VAL;
+  }
+  //SE PROIETTILE COLLIDE CON COCCODRILLO NEMICO QUESTO DIVIENE BUONO
+  for (int i = 8; i <= 15; i++)
+  {
+    if(posizioni_entita[i].idOggetto==ID_NEMICO_DX || posizioni_entita[i].idOggetto==ID_NEMICO_SX)
+      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
+        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14){
+          segnaliCollisioni.disattivaProiettileRana=true;
+          segnaliCollisioni.nemicoColpito=i-7;
+        }
+  }
+  //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
+  for (int i = 2; i < 5; i++)
+  {
+    if(posizioni_entita[i].idOggetto==segnaliCollisioni.idProiettilePianta && posizioni_entita[i].x==-1){
+      segnaliCollisioni.disattivaProiettilePianta=false;
+      segnaliCollisioni.idProiettilePianta=INIT_VAL;
+    }
+  }
+  //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
+  for (int indice=2; indice<5; indice++){
+      
+      if(posizioni_entita[1].y == posizioni_entita[indice].y){
+        if(posizioni_entita[1].x == posizioni_entita[indice].x){
+          segnaliCollisioni.disattivaProiettileRana=true;
+          segnaliCollisioni.disattivaProiettilePianta=true;
+          segnaliCollisioni.idProiettilePianta=posizioni_entita[indice].idOggetto;
+        }
+      }
+  } 
+  //SE PROIETTILE DI PIANTA COLPISCE RANA, RANA ANNEGA E PROIETTILE DISTRUTTO
+  for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+      if(posizioni_entita[0].y == posizioni_entita[indice].y){
+        if(posizioni_entita[0].x+2 == posizioni_entita[indice].x){
+          segnaliCollisioni.disattivaProiettilePianta=true;
+          segnaliCollisioni.idProiettilePianta=id;
+          segnaliCollisioni.ranaAnnegata=true;
+        }
+      }
+  } 
+  //SE RANA COLPISCE PIANTA RANA MUORE
+  for (int indice=5; indice < 8; indice++){
+      if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2){
+        if(posizioni_entita[indice].x==posizioni_entita[0].x){
+          segnaliCollisioni.ranaAnnegata=true;
+          playerInfo.punteggio-=2;
+        }
+      }
+  } 
+  //SE RANA COLPISCE PIANTA CON PROIETTILE ESSA MUORE
+  for (int indice=5; indice < 8; indice++){
+      if(posizioni_entita[indice].y == posizioni_entita[1].y){
+        if(posizioni_entita[indice].x+2==posizioni_entita[1].x){
+          segnaliCollisioni.idPiantaUccisa=posizioni_entita[indice].idOggetto;
+          segnaliCollisioni.disattivaProiettileRana=true;
+        }
+      }
+  } 
+  //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
+  if(posizioni_entita[segnaliCollisioni.idPiantaUccisa-6].x == -1){
+    segnaliCollisioni.idPiantaUccisa=INIT_VAL;
+    playerInfo.punteggio+=2;
+  }
+  //RANA ANNEGA SE ENTRA IN TANA GIÀ CHIUSA E PERDE 2 PUNTI
+  segnaliCollisioni.idTanaChiusa=rilevaTana(posizioni_entita[0]);
+  if(playerInfo.schemaTane[segnaliCollisioni.idTanaChiusa-1]==1){
+    segnaliCollisioni.ranaAnnegata=true;
+    playerInfo.punteggio-=2;
+  }
+  //2 PUNTI SE ENTRA IN UNA TANA APERTA
+  else if(segnaliCollisioni.idTanaChiusa>0){
+    playerInfo.punteggio+=2;
+  }
+  //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
+  for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
+  {
+    if(posizioni_entita[0].y == y && !segnaliCollisioni.flagPuntiProgresso[index] &&  y%2==0 ){
+      segnaliCollisioni.flagPuntiProgresso[index]=true;
+      playerInfo.punteggio+=1;
+    }
+  }
+  */
+
+}
+
+
 void produciCoordinate(struct posizione oggetto){
         pthread_mutex_lock(&mutex);
 
@@ -674,6 +619,7 @@ void produciCoordinate(struct posizione oggetto){
                 // Produci dato
                 buffer_coordinate[in] = oggetto;
                 in = (in + 1) % BUFFER_SIZE;
+
                 count++;
 
             pthread_cond_signal(&cond_consumer);
@@ -694,4 +640,76 @@ void consumaCoordinate(struct posizione *oggetto){
 
       pthread_cond_signal(&cond_producer);
     pthread_mutex_unlock(&mutex);
+}
+
+
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t cond_producer = PTHREAD_COND_INITIALIZER;
+pthread_cond_t cond_consumer = PTHREAD_COND_INITIALIZER;
+
+/**
+ * @brief 
+ * 
+ * @param infoWin 
+ * @param gameBox 
+ */
+void gestoreThread() {
+
+    pthread_t threads[NUMERO_THREADS]; // Aggiungiamo uno per il thread controllore
+    int statusFineManche=INIT_VAL;
+
+    memset(buffer_coordinate, 0, sizeof(buffer_coordinate));
+    count = 0;  // Numero di elementi nel buffer_coordinate
+    in = 0;     // Indice del prossimo elemento da inserire
+    out = 0;    // Indice del prossimo elemento da prelevare
+    segnaleTerminazione=false;
+
+    int idPianta[3], idFlusso[8];
+
+    while (1) {
+
+      // Avvio dei thread
+      for (int i = 0; i < NUMERO_THREADS; i++) {
+          switch (i) {
+              case 0:
+                  pthread_create(&threads[i], NULL, rana, NULL);
+                  break;
+              case 1 ... 8:
+                  idFlusso[i-1]=i;
+                  pthread_create(&threads[i], NULL, coccodrillo, (void*)&idFlusso[i-1]);
+                  break;
+              case 9 ... 11:
+                  idPianta[i-9]=i;
+                  pthread_create(&threads[i], NULL, pianta, (void*)&idPianta[i-9]);
+                  break;
+              case 12: 
+                  pthread_create(&threads[i], NULL, timerManche, NULL);
+                  break;
+              case 13:
+                  pthread_create(&threads[i], NULL, mancheControl, NULL);
+                  break;
+          }
+      }
+
+      // Attendi il termine del thread controllore
+      pthread_join(threads[NUMERO_THREADS-1], NULL);
+
+
+      // forza il termine degli altri thread
+      for (int i = 0; i < NUMERO_THREADS-1; i++) {
+          pthread_cancel(threads[i]);
+      }
+
+      while (proiettileAttivo[0] || proiettileAttivo[1] || proiettileAttivo[2] || proiettileAttivo[3])
+      {
+        ;
+      }
+      
+
+      pthread_mutex_destroy(&mutex);
+      pthread_cond_destroy(&cond_consumer);
+      pthread_cond_destroy(&cond_producer);
+
+      break;
+    }
 }

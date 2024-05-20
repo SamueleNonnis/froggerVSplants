@@ -15,7 +15,7 @@ void* coccodrillo(void* arg) {
     int i=0, timeout;
     bool animazione=false, giocoAttivo=true;
 
-    initTimeout(&timeout, flusso);
+    initTimeoutCoccodrillo(&timeout, flusso);
     initRana(&tmp_rana);
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
     initSegnaliCollisioni(&segnaliCollisioni);
@@ -62,9 +62,9 @@ void* coccodrillo(void* arg) {
  */
 void* rana(void* arg) {
 
-    pthread_t threadProiettile;
     struct posizione pos_rana, temp_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/   
-    int tastoPremuto, statusProiettile=0;
+    pthread_t threadProiettile;
+    int tastoPremuto;
 
     proiettileAttivo[0]=false;
 
@@ -88,11 +88,58 @@ void* rana(void* arg) {
         if(tastoPremuto==SPAZIO && proiettileAttivo[0]==false){
             pthread_create(&threadProiettile, NULL, proiettile, &pos_rana);
             pthread_detach(threadProiettile);
-            proiettileAttivo[0]=true;
         }    
     }
+
 }
 
+
+
+
+
+/**
+ * @brief 
+ * @param idPianta 
+ */
+void* pianta(void* arg) {
+    
+    srand((unsigned int)(uintptr_t)&arg);  
+
+    struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
+    pthread_t threadProiettile;
+    int idPianta = (*((int *) arg))+2;
+    double startTime, currentTime, tempoTrascorso;
+
+    proiettileAttivo[idPianta-10]=false;
+    
+    
+    initPianta(&pos_pianta, idPianta);                                /*INIZIALIZZA LA STRUTTURA DATI*/
+    
+    produciCoordinate(pos_pianta);
+
+     startTime = time(NULL);
+    while(1) {
+         currentTime = time(NULL);
+         tempoTrascorso = currentTime - startTime;
+
+        if(segnaliCollisioni.idPiantaUccisa==idPianta){
+            pos_pianta.x=HIDE;
+            initPianta(&pos_pianta, idPianta);
+            
+            produciCoordinate(pos_pianta);
+
+            napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA); 
+        }
+
+
+        if(proiettileAttivo[idPianta-10]==false && tempoTrascorso >= pos_pianta.intervalloProiettile/1000){
+            pthread_create(&threadProiettile, NULL, proiettile, &pos_pianta);
+            pthread_detach(threadProiettile);
+        }   
+        napms(PRINT_TIME_PIANTA);                                             //SI PONE IL PROCESSO IN ATTESA
+    } 
+    
+}
 
 
 
@@ -104,25 +151,23 @@ void* rana(void* arg) {
  * @param intervalloProiettile 
  */
 void* proiettile(void* arg) {
+
     struct posizione pos_oggettoPartenza = *(struct posizione*)arg;
-    
-    struct posizione pos_proiettile;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
+    struct posizione pos_proiettile;                                        /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
+    int indexProiettile;
 
     initProiettile(&pos_proiettile, pos_oggettoPartenza);                                /*INIZIALIZZA LA STRUTTURA DATI*/
-
-    int indexProiettile;
 
     if(pos_oggettoPartenza.idOggetto==ID_RANA)
         indexProiettile=0;
     else if(pos_oggettoPartenza.idOggetto >= ID_PIANTA_1 && pos_oggettoPartenza.idOggetto<= ID_PIANTA_3)
         indexProiettile=pos_oggettoPartenza.idOggetto-10;
+    proiettileAttivo[indexProiettile]=true;
 
-    if(pos_proiettile.idOggetto!=ID_RANA)
-        napms(pos_oggettoPartenza.intervalloProiettile);
     
     while(1) {
 
-        if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
+        if((pos_proiettile.y==HIDE) || (segnaleTerminazione==true) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
             pos_proiettile.y=HIDE;
             
             produciCoordinate(pos_proiettile);
@@ -146,43 +191,6 @@ void* proiettile(void* arg) {
 
 
 
-/**
- * @brief 
- * @param idPianta 
- */
-void* pianta(void* arg) {
-    int idPianta = *((int *) arg);
-    idPianta+=2;
-    proiettileAttivo[idPianta-10]=false;
-
-    srand((unsigned int)(uintptr_t)&arg);  
-    pthread_t threadProiettile;
-    struct posizione pos_pianta;                                /*STRUTTURA DATI CON LE COORDINATE DEL PROIETTILE*/
-    int statusProiettile=0;
-    
-    initPianta(&pos_pianta, idPianta);                                /*INIZIALIZZA LA STRUTTURA DATI*/
-    
-    produciCoordinate(pos_pianta);
-
-    while(1) {
-        
-        if(segnaliCollisioni.idPiantaUccisa==idPianta){
-            pos_pianta.x=HIDE;
-            initPianta(&pos_pianta, idPianta);
-            
-            produciCoordinate(pos_pianta);
-
-            napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA); 
-        }
-
-        if(proiettileAttivo[idPianta-10]==false){
-            pthread_create(&threadProiettile, NULL, proiettile, &pos_pianta);
-            pthread_detach(threadProiettile);
-            proiettileAttivo[idPianta-10]=true;
-        }   
-        napms(PRINT_TIME_PIANTA);                                             //SI PONE IL PROCESSO IN ATTESA
-    } 
-}
 
 
 
@@ -200,7 +208,6 @@ void* timerManche(void* arg) {
         napms(ISTANTE);
         playerInfo.tempoResiduo-=ISTANTE;
     }
-    pthread_exit(NULL);
 }
 
 
@@ -228,12 +235,9 @@ void* mancheControl(void* arg) {
          
         aggiornaGrafica(posizioni_entita);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
 
-        if(controlloFineManche()!=true)
+        if(controlloFineManche()!=true){
+            segnaleTerminazione=true;
             pthread_exit((void *)(intptr_t)statusFineManche);
+        }
     }
-}   
-
-
-
-
-
+}

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <unistd.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <string.h>
 #include <pthread.h>
@@ -225,7 +226,7 @@ void initPlayerInfo();
 void initSegnaliCollisioni();
 void initSegnaliManche();
 void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void initTimeout(int *timeout, int flusso);
+void initTimeoutCoccodrillo(int *timeout, int flusso);
 
 void setTipoCoccodrillo(struct posizione *coccodrillo);
 bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
@@ -271,3 +272,5 @@ void produciCoordinate(struct posizione oggetto);
 void consumaCoordinate(struct posizione *oggetto);
 
 bool proiettileAttivo[4];
+
+bool segnaleTerminazione;
