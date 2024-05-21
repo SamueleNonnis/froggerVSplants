@@ -249,65 +249,16 @@ bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
 }
 
 
-/**
- * @brief PROCEDURA CHE AGGIORNA IL VETTORE "posizioni_entita" CON LE NUOVE POSIZIONI COMUNICATE
- *        DAI PROCESSI ALLA PIPE, CON LA STRUTTURA "valore_letto"
- * 
- * @param valore_letto DATI APPENA LETTI DALLA PIPE
- * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
- */
-void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
-
-  struct posizione valore_letto;
-  consumaCoordinate(&valore_letto);
-
-  if(valore_letto.idOggetto==ID_RANA){         
-    posizioni_entita[0].idOggetto=valore_letto.idOggetto;
-    posizioni_entita[0].x=valore_letto.x;
-    posizioni_entita[0].y=valore_letto.y;
-  }
-  else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
-    posizioni_entita[1].idOggetto=valore_letto.idOggetto; 
-    posizioni_entita[1].x=valore_letto.x;
-    posizioni_entita[1].y=valore_letto.y;
-  }
-  else if(valore_letto.idOggetto>=ID_PROIETTILE_PIANTA_1 && valore_letto.idOggetto<=ID_PROIETTILE_PIANTA_3){
-    for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
-      if (valore_letto.idOggetto==id){
-        posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
-        posizioni_entita[indice].x=valore_letto.x;
-        posizioni_entita[indice].y=valore_letto.y;
-      }
-    }
-  }
-  else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
-    for (int id=ID_PIANTA_1, indice=5; id <= ID_PIANTA_3; id++, indice++){
-      if (valore_letto.idOggetto==id){
-        posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
-        posizioni_entita[indice].x=valore_letto.x;
-        posizioni_entita[indice].y=valore_letto.y;
-      }
-    }
-  }
-  else if(valore_letto.idOggetto==ID_SPAZIO_VUOTO || (valore_letto.idOggetto>=ID_BUONO_DX && valore_letto.idOggetto<=ID_NEMICO_SX)){
-    for (int y=Y_PRIMOFLUSSO, indice=8; y >= Y_OTTAVOFLUSSO; y-=3, indice++){
-      if (valore_letto.y==y){
-        posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
-        posizioni_entita[indice].x=valore_letto.x;
-        posizioni_entita[indice].y=valore_letto.y;
-        posizioni_entita[indice].direzione=valore_letto.direzione;
-        posizioni_entita[indice].tipo=valore_letto.tipo;
-      }
-    }
-  }
-}
 
 
 void initSegnaliCollisioni(){
+
+  initRana(&rana_shared);
+
   segnaliCollisioni.idCoccodrilloTrasportoRana=-1;
   segnaliCollisioni.direzioneTrasporto=0;
-  segnaliCollisioni.y_ranaSalita=INIT_VAL;
-  segnaliCollisioni.x_ranaSalita=INIT_VAL;
+
+  segnaliCollisioni.x_ranaTrasportata=INIT_VAL;
 
   segnaliCollisioni.disattivaProiettileRana=false;
 
@@ -477,13 +428,57 @@ bool controlloFineManche(){
 
 
 /**
+ * @brief PROCEDURA CHE AGGIORNA IL VETTORE "posizioni_entita" CON LE NUOVE POSIZIONI COMUNICATE
+ *        DAI PROCESSI ALLA PIPE, CON LA STRUTTURA "valore_letto"
+ * 
+ * @param valore_letto DATI APPENA LETTI DALLA PIPE
+ * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
+ */
+void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
+
+  struct posizione valore_letto;
+  consumaCoordinate(&valore_letto);
+
+  if(valore_letto.idOggetto==ID_RANA){         
+    posizioni_entita[0]=valore_letto;
+    rana_shared=valore_letto;//??
+  }
+  else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
+    posizioni_entita[1]=valore_letto;
+  }
+  else if(valore_letto.idOggetto>=ID_PROIETTILE_PIANTA_1 && valore_letto.idOggetto<=ID_PROIETTILE_PIANTA_3){
+    for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+      if (valore_letto.idOggetto==id){
+        posizioni_entita[indice]=valore_letto;
+      }
+    }
+  }
+  else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
+    for (int id=ID_PIANTA_1, indice=5; id <= ID_PIANTA_3; id++, indice++){
+      if (valore_letto.idOggetto==id){
+        posizioni_entita[indice]=valore_letto;
+      }
+    }
+  }
+  else if(valore_letto.idOggetto==ID_SPAZIO_VUOTO || (valore_letto.idOggetto>=ID_BUONO_DX && valore_letto.idOggetto<=ID_NEMICO_SX)){
+    for (int y=Y_PRIMOFLUSSO, indice=8; y >= Y_OTTAVOFLUSSO; y-=3, indice++){
+      if (valore_letto.y==y){
+        posizioni_entita[indice]=valore_letto;
+      }
+    }
+  }
+}
+
+
+
+
+/**
  * @brief 
  * 
  * @param posizioni_entita 
  * @param fd_segnali 
  */
 void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
-
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
   segnaliCollisioni.idCoccodrilloTrasportoRana=-1;
   for (int i = 8; i <= 15; i++)
@@ -496,17 +491,14 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
       }
       else{
         segnaliCollisioni.idCoccodrilloTrasportoRana=i-7;
-        segnaliCollisioni.y_ranaSalita=posizioni_entita[0].y;
-        segnaliCollisioni.x_ranaSalita=posizioni_entita[0].x;
       }
     }
   }
   //RANA ANNEGA SE CADE IN ACQUA
-  if(segnaliCollisioni.idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
+  /*if(segnaliCollisioni.idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
     segnaliCollisioni.ranaAnnegata=true;
     playerInfo.punteggio-=1;
   }
-  /*
   //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
     segnaliCollisioni.disattivaProiettileRana=false;
@@ -596,6 +588,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
   else if(segnaliCollisioni.idTanaChiusa>0){
     playerInfo.punteggio+=2;
   }
+  
   //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
   for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
   {
@@ -605,47 +598,58 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
     }
   }
   */
-
 }
 
 
+
+
+/**
+ * @brief 
+ * 
+ * @param oggetto 
+ */
 void produciCoordinate(struct posizione oggetto){
-        pthread_mutex_lock(&mutex);
+  pthread_mutex_lock(&mutex);
 
-            while (count == BUFFER_SIZE) {
-                pthread_cond_wait(&cond_producer, &mutex);
-            }
+    while (count == BUFFER_SIZE) {
+      pthread_cond_wait(&cond_producer, &mutex);
+    }
 
-                // Produci dato
-                buffer_coordinate[in] = oggetto;
-                in = (in + 1) % BUFFER_SIZE;
+      //Produci dato
+      buffer_coordinate[in] = oggetto;
+      in = (in + 1) % BUFFER_SIZE;
+      count++;
 
-                count++;
-
-            pthread_cond_signal(&cond_consumer);
-        pthread_mutex_unlock(&mutex);
+    pthread_cond_signal(&cond_consumer);
+  pthread_mutex_unlock(&mutex);
 }
 
+
+
+
+/**
+ * @brief 
+ * 
+ * @param oggetto 
+ */
 void consumaCoordinate(struct posizione *oggetto){
 
-    pthread_mutex_lock(&mutex);
-      while (count == 0) {
-          pthread_cond_wait(&cond_consumer, &mutex);
-      }
+  pthread_mutex_lock(&mutex);
+    while (count == 0) {
+      pthread_cond_wait(&cond_consumer, &mutex);
+    }
 
-        // Consuma dato
-        *oggetto = buffer_coordinate[out];
-        out = (out + 1) % BUFFER_SIZE;
-        count--;
+      // Consuma dato
+      *oggetto = buffer_coordinate[out];
+      out = (out + 1) % BUFFER_SIZE;
+      count--;
 
-      pthread_cond_signal(&cond_producer);
-    pthread_mutex_unlock(&mutex);
+    pthread_cond_signal(&cond_producer);
+  pthread_mutex_unlock(&mutex);
 }
 
 
-pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
-pthread_cond_t cond_producer = PTHREAD_COND_INITIALIZER;
-pthread_cond_t cond_consumer = PTHREAD_COND_INITIALIZER;
+
 
 /**
  * @brief 
@@ -655,16 +659,23 @@ pthread_cond_t cond_consumer = PTHREAD_COND_INITIALIZER;
  */
 void gestoreThread() {
 
-    pthread_t threads[NUMERO_THREADS]; // Aggiungiamo uno per il thread controllore
-    int statusFineManche=INIT_VAL;
+    pthread_t threads[NUMERO_THREADS];
+    pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+    pthread_cond_t cond_producer = PTHREAD_COND_INITIALIZER;
+    pthread_cond_t cond_consumer = PTHREAD_COND_INITIALIZER;
+    pthread_mutex_t mutex_trasporto = PTHREAD_MUTEX_INITIALIZER;
+    pthread_cond_t cond_producer_trasporto = PTHREAD_COND_INITIALIZER;
+    pthread_cond_t cond_consumer_trasporto = PTHREAD_COND_INITIALIZER;
 
+    
     memset(buffer_coordinate, 0, sizeof(buffer_coordinate));
     count = 0;  // Numero di elementi nel buffer_coordinate
     in = 0;     // Indice del prossimo elemento da inserire
     out = 0;    // Indice del prossimo elemento da prelevare
+
     segnaleTerminazione=false;
 
-    int idPianta[3], idFlusso[8];
+    int idPianta[3], idFlusso[8], statusFineManche=INIT_VAL;
 
     while (1) {
 
@@ -691,24 +702,23 @@ void gestoreThread() {
           }
       }
 
-      // Attendi il termine del thread controllore
-      pthread_join(threads[NUMERO_THREADS-1], NULL);
-
-
-      // forza il termine degli altri thread
+      pthread_join(threads[NUMERO_THREADS-1], NULL);  //Attende il termine del thread controllore
       for (int i = 0; i < NUMERO_THREADS-1; i++) {
-          pthread_cancel(threads[i]);
+          pthread_cancel(threads[i]);                 //Forza il termine degli altri thread
       }
 
       while (proiettileAttivo[0] || proiettileAttivo[1] || proiettileAttivo[2] || proiettileAttivo[3])
       {
-        ;
+        ; //Attende il termine dei thread proiettili
       }
       
 
       pthread_mutex_destroy(&mutex);
       pthread_cond_destroy(&cond_consumer);
       pthread_cond_destroy(&cond_producer);
+      pthread_mutex_destroy(&mutex_trasporto);
+      pthread_cond_destroy(&cond_consumer_trasporto);
+      pthread_cond_destroy(&cond_producer_trasporto);
 
       break;
     }

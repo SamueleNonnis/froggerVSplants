@@ -103,7 +103,7 @@
 #define ISTANTE 1000                /*VALORE APPROSSIMATIVO DI UN SECONDO*/
 #define NUMERO_VITE 5               /*NUMERO VITE INIZIALI*/
 #define NUMERO_TANE 6               /*NUMERO TANE INIZIALI (+1 PER AGGIRARE UN BUG)*/
-#define TEMPO_MANCHE 50             /*TEMPO MASSIMO MANCHE*/
+#define TEMPO_MANCHE 20             /*TEMPO MASSIMO MANCHE*/
 #define PUNTEGGIO_INIZIALE 0        /*VALORE INIZIALE PUNTEGGIO*/
 
 
@@ -163,8 +163,6 @@ struct gameInfo {
 struct segnali {
     int idCoccodrilloTrasportoRana;	    /* ID COCCODRILLO CHE TRASPORTA LA RANA*/
     int direzioneTrasporto;             /* DIREZIONE DI TRASPORTO DEL COCCODRILLO*/
-    int y_ranaSalita;                   /* COORDINATA Y NEL MOMENTO IN CUI LA RANA SALE SUL COCCODRILLO*/
-    int x_ranaSalita;                   /* COORDINATA X NEL MOMENTO IN CUI LA RANA SALE SUL COCCODRILLO*/
     bool disattivaProiettileRana;       /* FLAG PER DISATTIVARE IL PROIETTILE DELLA RANA*/
     bool ranaAnnegata;                  /* FLAG PER SEGNALARE IN GENERALE LA MORTE DELLA RANA NELLE COLLISIONI*/
 
@@ -176,6 +174,9 @@ struct segnali {
 
     int idTanaChiusa;                   /* NUMERO DELLA TANA CHIUSA*/
     bool flagPuntiProgresso[8];         /* FLAG PER ATTRIBUZIONE DEI PUNTI BASATI SUL PROGRESSO DELLA RANA NEL GIOCO*/
+
+    int x_ranaTrasportata;
+
 };
 
 
@@ -248,29 +249,30 @@ void debug(WINDOW* finestra, int x);
 /********************/
 
 
+#define BUFFER_SIZE 10
 
 WINDOW *infoWin;
 WINDOW *gameBox;
-struct gameInfo playerInfo;     //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
-struct segnali segnaliCollisioni;
-int datiFineManche;
-
-#define BUFFER_SIZE 10
 
 struct posizione buffer_coordinate[BUFFER_SIZE];
 int count;  // Numero di elementi nel buffer_coordinate
 int in;     // Indice del prossimo elemento da inserire
 int out;    // Indice del prossimo elemento da prelevare
 
+struct posizione rana_shared;
+
 pthread_mutex_t mutex;
 pthread_cond_t cond_producer;
 pthread_cond_t cond_consumer;
-
 
 
 void produciCoordinate(struct posizione oggetto);
 void consumaCoordinate(struct posizione *oggetto);
 
 bool proiettileAttivo[4];
-
 bool segnaleTerminazione;
+
+
+struct gameInfo playerInfo;     //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
+struct segnali segnaliCollisioni;
+int datiFineManche;

@@ -10,15 +10,12 @@ void* coccodrillo(void* arg) {
     
     srand((unsigned int)(uintptr_t)&arg);  
                                                  
-    struct posizione pos_coccodrillo, tmp_rana;                                  
-    struct segnali segnaliCollisioni;
+    struct posizione pos_coccodrillo;                                  
     int i=0, timeout;
-    bool animazione=false, giocoAttivo=true;
+    bool animazione=false;
 
     initTimeoutCoccodrillo(&timeout, flusso);
-    initRana(&tmp_rana);
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
-    initSegnaliCollisioni(&segnaliCollisioni);
         
     int idCoccodrillo=pos_coccodrillo.idOggetto;
     
@@ -40,13 +37,13 @@ void* coccodrillo(void* arg) {
             muoviCoccodrillo(&pos_coccodrillo);             
 
             if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
-                if(segnaliCollisioni.y_ranaSalita==pos_coccodrillo.y){
-                    if(pos_coccodrillo.direzione==VERSO_DESTRA)
-                        tmp_rana.x=segnaliCollisioni.x_ranaSalita+PASSOX;
-                    else
-                        tmp_rana.x=segnaliCollisioni.x_ranaSalita-PASSOX;
-                    produciCoordinate(tmp_rana);
-                }
+
+                if(pos_coccodrillo.direzione==VERSO_DESTRA)
+                    muoviDestra(&rana_shared);
+                else
+                    muoviSinistra(&rana_shared);
+                //??
+                produciCoordinate(rana_shared);
             } 
         }
 
@@ -62,26 +59,27 @@ void* coccodrillo(void* arg) {
  */
 void* rana(void* arg) {
 
-    struct posizione pos_rana, temp_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/   
+    struct posizione pos_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/   
     pthread_t threadProiettile;
     int tastoPremuto;
 
     proiettileAttivo[0]=false;
 
     initRana(&pos_rana);                                            /*INIZIALIZZA LA STRUTTURA DATI*/
-    initRana(&temp_rana);
 
     produciCoordinate(pos_rana);
 
     while(1) {
 
-        if(segnaliCollisioni.idCoccodrilloTrasportoRana>0)
-            if(segnaliCollisioni.y_ranaSalita==pos_rana.y && segnaliCollisioni.x_ranaSalita==pos_rana.x)
-                pos_rana.x=temp_rana.x;
+        if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){
+            pos_rana.x = rana_shared.x;//???
+        }
+                
         
         timeout(1);
         tastoPremuto = getch();  //tasto scelto dall'utente
         muoviRana(&pos_rana, tastoPremuto);                                   //FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE
+        //rana_shared=pos_rana; ???
 
         produciCoordinate(pos_rana);
 
@@ -111,7 +109,6 @@ void* pianta(void* arg) {
     double startTime, currentTime, tempoTrascorso;
 
     proiettileAttivo[idPianta-10]=false;
-    
     
     initPianta(&pos_pianta, idPianta);                                /*INIZIALIZZA LA STRUTTURA DATI*/
     
