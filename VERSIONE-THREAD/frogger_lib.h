@@ -259,7 +259,7 @@ int count;  // Numero di elementi nel buffer_coordinate
 int in;     // Indice del prossimo elemento da inserire
 int out;    // Indice del prossimo elemento da prelevare
 
-struct posizione rana_shared;
+struct posizione pos_rana;
 
 pthread_mutex_t mutex;
 pthread_cond_t cond_producer;

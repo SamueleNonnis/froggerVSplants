@@ -253,8 +253,6 @@ bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
 
 void initSegnaliCollisioni(){
 
-  initRana(&rana_shared);
-
   segnaliCollisioni.idCoccodrilloTrasportoRana=-1;
   segnaliCollisioni.direzioneTrasporto=0;
 
@@ -441,7 +439,6 @@ void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   if(valore_letto.idOggetto==ID_RANA){         
     posizioni_entita[0]=valore_letto;
-    rana_shared=valore_letto;//??
   }
   else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
     posizioni_entita[1]=valore_letto;
@@ -484,18 +481,15 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
   for (int i = 8; i <= 15; i++)
   {
     if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
-
       //RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE
-      if(posizioni_entita[i].idOggetto==ANNEGA_RANA){
+      if(posizioni_entita[i].idOggetto==ANNEGA_RANA)
         segnaliCollisioni.ranaAnnegata=true;
-      }
-      else{
+      else
         segnaliCollisioni.idCoccodrilloTrasportoRana=i-7;
-      }
     }
   }
   //RANA ANNEGA SE CADE IN ACQUA
-  /*if(segnaliCollisioni.idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
+  if(segnaliCollisioni.idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
     segnaliCollisioni.ranaAnnegata=true;
     playerInfo.punteggio-=1;
   }
@@ -597,7 +591,6 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
       playerInfo.punteggio+=1;
     }
   }
-  */
 }
 
 
@@ -716,9 +709,6 @@ void gestoreThread() {
       pthread_mutex_destroy(&mutex);
       pthread_cond_destroy(&cond_consumer);
       pthread_cond_destroy(&cond_producer);
-      pthread_mutex_destroy(&mutex_trasporto);
-      pthread_cond_destroy(&cond_consumer_trasporto);
-      pthread_cond_destroy(&cond_producer_trasporto);
 
       break;
     }

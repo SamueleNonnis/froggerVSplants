@@ -37,13 +37,16 @@ void* coccodrillo(void* arg) {
             muoviCoccodrillo(&pos_coccodrillo);             
 
             if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
+                pthread_mutex_lock(&mutex);
 
                 if(pos_coccodrillo.direzione==VERSO_DESTRA)
-                    muoviDestra(&rana_shared);
+                    muoviDestra(&pos_rana);
                 else
-                    muoviSinistra(&rana_shared);
-                //??
-                produciCoordinate(rana_shared);
+                    muoviSinistra(&pos_rana);
+
+                pthread_mutex_unlock(&mutex);
+                
+                produciCoordinate(pos_rana);
             } 
         }
 
@@ -59,7 +62,7 @@ void* coccodrillo(void* arg) {
  */
 void* rana(void* arg) {
 
-    struct posizione pos_rana;                                      /*STRUTTURA DATI CON LE COORDINATE DELLA RANA*/   
+    //pos_rana è condivisa per facilitare lo spostamento sui coccodrilli
     pthread_t threadProiettile;
     int tastoPremuto;
 
@@ -69,20 +72,17 @@ void* rana(void* arg) {
 
     produciCoordinate(pos_rana);
 
-    while(1) {
-
-        if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){
-            pos_rana.x = rana_shared.x;//???
-        }
-                
+    while(1) {   
         
         timeout(1);
-        tastoPremuto = getch();  //tasto scelto dall'utente
-        muoviRana(&pos_rana, tastoPremuto);                                   //FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE
-        //rana_shared=pos_rana; ???
+        tastoPremuto = getch(); 
 
+        pthread_mutex_lock(&mutex);
+            muoviRana(&pos_rana, tastoPremuto);                                   //FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE
+        pthread_mutex_unlock(&mutex);
+        
         produciCoordinate(pos_rana);
-
+        
         if(tastoPremuto==SPAZIO && proiettileAttivo[0]==false){
             pthread_create(&threadProiettile, NULL, proiettile, &pos_rana);
             pthread_detach(threadProiettile);
@@ -114,10 +114,10 @@ void* pianta(void* arg) {
     
     produciCoordinate(pos_pianta);
 
-     startTime = time(NULL);
+    startTime = time(NULL);
     while(1) {
-         currentTime = time(NULL);
-         tempoTrascorso = currentTime - startTime;
+        currentTime = time(NULL);
+        tempoTrascorso = currentTime - startTime;
 
         if(segnaliCollisioni.idPiantaUccisa==idPianta){
             pos_pianta.x=HIDE;
@@ -127,7 +127,6 @@ void* pianta(void* arg) {
 
             napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA); 
         }
-
 
         if(proiettileAttivo[idPianta-10]==false && tempoTrascorso >= pos_pianta.intervalloProiettile/1000){
             pthread_create(&threadProiettile, NULL, proiettile, &pos_pianta);
@@ -222,8 +221,6 @@ void* mancheControl(void* arg) {
     initPosizioniEntita(posizioni_entita);                          /*INIZIALIZZAZIONE STRUTTURA PER LE POSIZIONI DELLE ENTITA*/
     initSegnaliCollisioni();
 
-    int statusFineManche=INIT_VAL;
-
     while(1){
 
         aggiornaPosizioni(posizioni_entita);              /*AGGIORNA IL VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA*/
@@ -234,7 +231,7 @@ void* mancheControl(void* arg) {
 
         if(controlloFineManche()!=true){
             segnaleTerminazione=true;
-            pthread_exit((void *)(intptr_t)statusFineManche);
+            pthread_exit(NULL);
         }
     }
 }
