@@ -1,28 +1,31 @@
 #include"frogger_lib.h"
 
 
+
 /**
  * @brief 
- * @param flusso 
+ * 
+ * @param arg 
  */
 void* coccodrillo(void* arg) {
-    int flusso = *((int *) arg);
+    int flusso = *((int *) arg);                                            //ID DEL FLUSSO PASSATO PER ARGOMENTO
     
-    srand((unsigned int)(uintptr_t)&arg);  
+    srand((unsigned int)(uintptr_t)&arg);                                   //COME SEED SI È SCELTO DI UTILIZZARE L'INDIRIZZO DEL PARAMETRO "ARG"
                                                  
     struct posizione pos_coccodrillo;                                  
-    int i=0, timeout;
+    int i=0, timeout;                                                       //i: UTILIZZATA PER CONTEGGIO ITERAZIONI
+                                                                            //timeout: TEMPO ATTESO PRIMA DI GENERARE NUOVE COORDINATE
     bool animazione=false;
 
-    initTimeoutCoccodrillo(&timeout, flusso);
-    initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
+    initTimeoutCoccodrillo(&timeout, flusso);                               //TIMEOUT INIZIALIZZATO IN BASE AL FLUSSO (OPZIONE MODIFICABILE, VEDI DEFINIZIONE)
+    initCoccodrillo(&pos_coccodrillo, flusso);                              //DATI DEL COCCODRILLO INIZIALIZZATI IN BASE AL FLUSSO (IDEM COME SOPRA)
         
     int idCoccodrillo=pos_coccodrillo.idOggetto;
     
     produciCoordinate(pos_coccodrillo);
-
+                
     while(1) {
-        
+                             
         if(segnaliCollisioni.nemicoColpito==flusso)
         {
             pos_coccodrillo.tipo=BUONO;
@@ -38,12 +41,10 @@ void* coccodrillo(void* arg) {
 
             if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
                 pthread_mutex_lock(&mutex);
-
                 if(pos_coccodrillo.direzione==VERSO_DESTRA)
                     muoviDestra(&pos_rana);
                 else
                     muoviSinistra(&pos_rana);
-
                 pthread_mutex_unlock(&mutex);
                 
                 produciCoordinate(pos_rana);
@@ -59,6 +60,8 @@ void* coccodrillo(void* arg) {
 
 /**
  * @brief 
+ * 
+ * @param arg 
  */
 void* rana(void* arg) {
 
@@ -68,7 +71,7 @@ void* rana(void* arg) {
 
     proiettileAttivo[0]=false;
 
-    initRana(&pos_rana);                                            /*INIZIALIZZA LA STRUTTURA DATI*/
+    initRana(&pos_rana);                                            
 
     produciCoordinate(pos_rana);
 
@@ -78,7 +81,7 @@ void* rana(void* arg) {
         tastoPremuto = getch(); 
 
         pthread_mutex_lock(&mutex);
-            muoviRana(&pos_rana, tastoPremuto);                                   //FUNZIONE CHE RILEVA I TASTI E MODIFICA COORDINATE
+            muoviRana(&pos_rana, tastoPremuto);                                   
         pthread_mutex_unlock(&mutex);
         
         produciCoordinate(pos_rana);
@@ -88,16 +91,14 @@ void* rana(void* arg) {
             pthread_detach(threadProiettile);
         }    
     }
-
 }
-
-
 
 
 
 /**
  * @brief 
- * @param idPianta 
+ * 
+ * @param arg 
  */
 void* pianta(void* arg) {
     
@@ -139,12 +140,10 @@ void* pianta(void* arg) {
 
 
 
-
-
 /**
  * @brief 
- * @param pos_oggettoPartenza 
- * @param intervalloProiettile 
+ * 
+ * @param arg 
  */
 void* proiettile(void* arg) {
 
@@ -163,7 +162,7 @@ void* proiettile(void* arg) {
     
     while(1) {
 
-        if((pos_proiettile.y==HIDE) || (segnaleTerminazione==true) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
+        if((pos_proiettile.y==HIDE) || (termineManche==true) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
             pos_proiettile.y=HIDE;
             
             produciCoordinate(pos_proiettile);
@@ -184,17 +183,10 @@ void* proiettile(void* arg) {
 
 
 
-
-
-
-
-
-
-
-
-
 /**
  * @brief 
+ * 
+ * @param arg 
  */
 void* timerManche(void* arg) {
     playerInfo.tempoResiduo=ISTANTE*TEMPO_MANCHE;
@@ -209,10 +201,9 @@ void* timerManche(void* arg) {
 
 
 /**
- * @brief
- * @param playerInfo 
- * @param infoWin 
- * @param gameBox 
+ * @brief 
+ * 
+ * @param arg 
  */
 void* mancheControl(void* arg) {
 
@@ -230,7 +221,7 @@ void* mancheControl(void* arg) {
         aggiornaGrafica(posizioni_entita);                  /*STAMPA LE DIVERSE ENTITA SU FINESTRA ADEGUATA*/
 
         if(controlloFineManche()!=true){
-            segnaleTerminazione=true;
+            termineManche=true;
             pthread_exit(NULL);
         }
     }

@@ -643,6 +643,19 @@ void consumaCoordinate(struct posizione *oggetto){
 
 
 
+void initDatiThread(){
+
+  pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+  pthread_cond_t cond_producer = PTHREAD_COND_INITIALIZER;
+  pthread_cond_t cond_consumer = PTHREAD_COND_INITIALIZER;
+    
+  memset(buffer_coordinate, 0, sizeof(buffer_coordinate));
+  count = 0;  // Numero di elementi nel buffer_coordinate
+  in = 0;     // Indice del prossimo elemento da inserire
+  out = 0;    // Indice del prossimo elemento da prelevare
+
+  termineManche=false;
+} 
 
 /**
  * @brief 
@@ -652,64 +665,55 @@ void consumaCoordinate(struct posizione *oggetto){
  */
 void gestoreThread() {
 
-    pthread_t threads[NUMERO_THREADS];
-    pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
-    pthread_cond_t cond_producer = PTHREAD_COND_INITIALIZER;
-    pthread_cond_t cond_consumer = PTHREAD_COND_INITIALIZER;
-    pthread_mutex_t mutex_trasporto = PTHREAD_MUTEX_INITIALIZER;
-    pthread_cond_t cond_producer_trasporto = PTHREAD_COND_INITIALIZER;
-    pthread_cond_t cond_consumer_trasporto = PTHREAD_COND_INITIALIZER;
+  pthread_t threads[NUMERO_THREADS];
+  int idPianta[3], idFlusso[8];
+  
+  initDatiThread();
 
-    
-    memset(buffer_coordinate, 0, sizeof(buffer_coordinate));
-    count = 0;  // Numero di elementi nel buffer_coordinate
-    in = 0;     // Indice del prossimo elemento da inserire
-    out = 0;    // Indice del prossimo elemento da prelevare
+  while (1) {
+    // Avvio dei thread
+    for (int i = 0; i < NUMERO_THREADS; i++) {
 
-    segnaleTerminazione=false;
+      switch (i) {
 
-    int idPianta[3], idFlusso[8], statusFineManche=INIT_VAL;
+        case 0:
+          pthread_create(&threads[i], NULL, rana, NULL);
+          break;
 
-    while (1) {
+        case 1 ... 8:
+          idFlusso[i-1]=i;
+          pthread_create(&threads[i], NULL, coccodrillo, (void*)&idFlusso[i-1]);
+          break;
 
-      // Avvio dei thread
-      for (int i = 0; i < NUMERO_THREADS; i++) {
-          switch (i) {
-              case 0:
-                  pthread_create(&threads[i], NULL, rana, NULL);
-                  break;
-              case 1 ... 8:
-                  idFlusso[i-1]=i;
-                  pthread_create(&threads[i], NULL, coccodrillo, (void*)&idFlusso[i-1]);
-                  break;
-              case 9 ... 11:
-                  idPianta[i-9]=i;
-                  pthread_create(&threads[i], NULL, pianta, (void*)&idPianta[i-9]);
-                  break;
-              case 12: 
-                  pthread_create(&threads[i], NULL, timerManche, NULL);
-                  break;
-              case 13:
-                  pthread_create(&threads[i], NULL, mancheControl, NULL);
-                  break;
-          }
+        case 9 ... 11:
+          idPianta[i-9]=i;
+          pthread_create(&threads[i], NULL, pianta, (void*)&idPianta[i-9]);
+          break;
+
+        case 12: 
+          pthread_create(&threads[i], NULL, timerManche, NULL);
+          break;
+          
+        case 13:
+          pthread_create(&threads[i], NULL, mancheControl, NULL);
+          break;
       }
-
-      pthread_join(threads[NUMERO_THREADS-1], NULL);  //Attende il termine del thread controllore
-      for (int i = 0; i < NUMERO_THREADS-1; i++) {
-          pthread_cancel(threads[i]);                 //Forza il termine degli altri thread
-      }
-
-      while (proiettileAttivo[0] || proiettileAttivo[1] || proiettileAttivo[2] || proiettileAttivo[3])
-      {
-        ; //Attende il termine dei thread proiettili
-      }
-      
-
-      pthread_mutex_destroy(&mutex);
-      pthread_cond_destroy(&cond_consumer);
-      pthread_cond_destroy(&cond_producer);
-
-      break;
     }
+
+    pthread_join(threads[NUMERO_THREADS-1], NULL);  //Attende il termine del thread controllore
+    for (int i = 0; i < NUMERO_THREADS-1; i++) {
+      pthread_cancel(threads[i]);                 //Forza il termine degli altri thread
+    }
+
+    while (proiettileAttivo[0] || proiettileAttivo[1] || proiettileAttivo[2] || proiettileAttivo[3])
+    {
+      ; //Attende il termine dei thread proiettili
+    }
+      
+    pthread_mutex_destroy(&mutex);
+    pthread_cond_destroy(&cond_consumer);
+    pthread_cond_destroy(&cond_producer);
+
+    break;
+  }
 }

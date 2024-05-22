@@ -210,12 +210,12 @@ void muoviCoccodrillo(struct posizione *coccodrillo);
 
 
 /* --- GRAFICA ---*/
-void graficaFinePartita(WINDOW* finestra);
+void graficaFinePartita();
 void graficaFineManche();
 void aggiornaGrafica(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void stampaSprite(WINDOW* finestra, struct posizione entita);
-void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]);
-void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
+void stampaSprite(struct posizione entita);
+void stampaSfondo(char *sfondo, int schemaTane[5]);
+void stampaInfo(struct gameInfo playerInfo);
 void gameColors();
 
 /* --- LOGICA --- */
@@ -249,7 +249,7 @@ void debug(WINDOW* finestra, int x);
 /********************/
 
 
-#define BUFFER_SIZE 10
+#define BUFFER_SIZE 15
 
 WINDOW *infoWin;
 WINDOW *gameBox;
@@ -268,11 +268,11 @@ pthread_cond_t cond_consumer;
 
 void produciCoordinate(struct posizione oggetto);
 void consumaCoordinate(struct posizione *oggetto);
+void initDatiThread();
 
 bool proiettileAttivo[4];
-bool segnaleTerminazione;
+bool termineManche;
 
 
 struct gameInfo playerInfo;     //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
 struct segnali segnaliCollisioni;
-int datiFineManche;

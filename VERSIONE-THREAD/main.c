@@ -17,7 +17,7 @@ int main(){
     {
         initPlayerInfo();
         
-        stampaSfondo(gameBox, "benvenuto", NULL);    
+        stampaSfondo("benvenuto", NULL);    
         
         tastoPremuto = getch();   
 
@@ -35,7 +35,7 @@ int main(){
             }   
 
             //QUANDO VITE TERMINATE, O TUTTE LE TANE CHIUSE, SI STAMPA IL PUNTEGGIO DI FINE PARTITA E IL GIOCO RIPARTE
-            graficaFinePartita(gameBox);
+            graficaFinePartita();
         }                              
     }
 
