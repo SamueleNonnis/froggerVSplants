@@ -171,7 +171,7 @@ struct segnali {
     int idPiantaUccisa;                 /* ID PIANTA COLPITA DA RANA*/
 
     bool disattivaProiettilePianta;     /* FLAG PER DISATTIVARE IL PROIETTILE DELLA PIANTA*/
-    int idProiettilePiantaColliso;             /* ID DEL PROIETTILE DELLA PIANTA INTERESSATO*/
+    int idProiettilePiantaColliso;      /* ID DEL PROIETTILE DELLA PIANTA INTERESSATO*/
 
     int idTanaChiusa;                   /* NUMERO DELLA TANA CHIUSA*/
     bool flagPuntiProgresso[8];         /* FLAG PER ATTRIBUZIONE DEI PUNTI BASATI SUL PROGRESSO DELLA RANA NEL GIOCO*/
@@ -193,7 +193,7 @@ char vita[LUNGHEZZA_VITA];
 /* --- PROCESSI ENTITA' ---*/
 void rana(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int r_fd_trasporto);
 void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_mancheAttiva, int r_fd_segnali, int flusso);
-void pianta(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int id);
+void pianta(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int idPianta);
 void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
 void timerManche(int w_fd_timerManche);
 int mancheControl(int w_fd_mancheAttiva, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
@@ -252,4 +252,3 @@ int combinaValori(struct gameInfo *playerInfo, int statusFineManche);
 
 
 void debug(WINDOW* finestra, int x);
-

@@ -279,6 +279,3 @@ void calcolaPunteggio();
 
 
 void debug(WINDOW* finestra, int x);
-
-
-

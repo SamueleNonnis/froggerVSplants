@@ -1,8 +1,11 @@
-a.out: main.o entita.o grafica.o movimenti.o logica.o
-	gcc  entita.o grafica.o movimenti.o logica.o main.o -lncurses -lpthread
+a.out: main.o thread.o entita.o grafica.o movimenti.o logica.o
+	gcc  entita.o thread.o grafica.o movimenti.o logica.o main.o -lncurses -lpthread
 
 main.o: frogger_lib.h main.c 
 	gcc -c main.c -o main.o -lncurses -lpthread
+
+thread.o: frogger_lib.h thread.c
+	gcc -c thread.c -o thread.o -lncurses
 
 entita.o: frogger_lib.h entita.c
 	gcc -c entita.c -o entita.o -lncurses -lpthread
@@ -17,4 +20,4 @@ logica.o: frogger_lib.h logica.c
 	gcc -c logica.c -o logica.o -lncurses -lpthread
 
 clean:
-	rm a.out main.o entita.o grafica.o movimenti.o logica.o
+	rm a.out main.o thread.o entita.o grafica.o movimenti.o logica.o
