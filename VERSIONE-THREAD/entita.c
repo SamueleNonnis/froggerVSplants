@@ -225,9 +225,9 @@ void* mancheControl(void* arg) {
 
     while(1){
 
-        aggiornaPosizioni(posizioni_entita);                                //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITÀ*/
+        aggiornaPosizioni(posizioni_entita);                                //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITÀ (LEGGE DA BUFFER)
 
-        gestoreCollisioni(posizioni_entita);                                //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE COLLISIONI TRA ENTITÀ*/
+        gestoreCollisioni(posizioni_entita);                                //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE COLLISIONI TRA ENTITÀ
          
         aggiornaGrafica(posizioni_entita);                                  //STAMPA A VIDEO INFORMAZIONI DI GIOCO E OGGETTI
 

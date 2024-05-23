@@ -80,15 +80,15 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
 
   if(coccodrillo->tipo==BUONO){
     if(coccodrillo->direzione==VERSO_DESTRA)
-      coccodrillo->idOggetto=1;
+      coccodrillo->idOggetto=ID_BUONO_DX;
     else
-      coccodrillo->idOggetto=2;
+      coccodrillo->idOggetto=ID_BUONO_SX;
   }
   else{
     if(coccodrillo->direzione==VERSO_DESTRA)
-      coccodrillo->idOggetto=3;
+      coccodrillo->idOggetto=ID_NEMICO_DX;
     else
-      coccodrillo->idOggetto=4;
+      coccodrillo->idOggetto=ID_NEMICO_SX;
     do{
       coccodrillo->x_immersione = coordinateImmersione[(rand()%16)+0];
     }while(coccodrillo->x_immersione%2==0);
@@ -270,179 +270,6 @@ void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
 }
 
 
-/**
- * @brief PROCEDURA CHE AGGIORNA IL VETTORE "posizioni_entita" CON LE NUOVE POSIZIONI COMUNICATE
- *        DAI PROCESSI ALLA PIPE, CON LA STRUTTURA "valore_letto"
- * 
- * @param valore_letto DATI APPENA LETTI DALLA PIPE
- * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
- */
-void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
-
-  struct posizione valore_letto;
-  read(r_fd_coordinate,&valore_letto,sizeof(valore_letto));
-
-  if(valore_letto.idOggetto==ID_RANA){         
-    posizioni_entita[0]=valore_letto;
-  }
-  else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
-    posizioni_entita[1]=valore_letto;
-  }
-  else if(valore_letto.idOggetto>=ID_PROIETTILE_PIANTA_1 && valore_letto.idOggetto<=ID_PROIETTILE_PIANTA_3){
-    for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
-      if (valore_letto.idOggetto==id){
-        posizioni_entita[indice]=valore_letto;
-      }
-    }
-  }
-  else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
-    for (int id=ID_PIANTA_1, indice=5; id <= ID_PIANTA_3; id++, indice++){
-      if (valore_letto.idOggetto==id){
-        posizioni_entita[indice]=valore_letto;
-      }
-    }
-  }
-  else if(valore_letto.idOggetto==ID_SPAZIO_VUOTO || (valore_letto.idOggetto>=ID_BUONO_DX && valore_letto.idOggetto<=ID_NEMICO_SX)){
-    for (int y=Y_PRIMOFLUSSO, indice=8; y >= Y_OTTAVOFLUSSO; y-=3, indice++){
-      if (valore_letto.y==y){
-        posizioni_entita[indice]=valore_letto;
-      }
-    }
-  }
-}
-
-
-
-/**
- * @brief 
- * 
- * @param posizioni_entita 
- * @param fd_segnali 
- */
-void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo){
-
-  read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
-  
-  //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
-  segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
-  for (int i = 8; i <= 15; i++)
-  {
-    if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
-
-      //RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE
-      if(posizioni_entita[i].idOggetto==ANNEGA_RANA){
-        segnaliCollisioni->ranaAnnegata=true;
-      }
-      else{
-        segnaliCollisioni->idCoccodrilloTrasportoRana=i-7;
-        segnaliCollisioni->y_ranaSalita=posizioni_entita[0].y;
-        segnaliCollisioni->x_ranaSalita=posizioni_entita[0].x;
-      }
-    }
-  }
-  //RANA ANNEGA SE CADE IN ACQUA
-  if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
-    segnaliCollisioni->ranaAnnegata=true;
-    playerInfo->punteggio-=1;
-  }
-  //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
-  if(posizioni_entita[1].y==-1){
-    segnaliCollisioni->disattivaProiettileRana=false;
-  }
-  
-  //SE PROIETTILE COLLIDE CON COCCODRILLO BUONO VIENE DISTRUTTO
-  for (int i = 8; i <= 15; i++)
-  {
-    if(posizioni_entita[i].idOggetto==ID_BUONO_DX || posizioni_entita[i].idOggetto==ID_BUONO_SX)
-      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
-        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14)
-          segnaliCollisioni->disattivaProiettileRana=true;
-  }
-  //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI
-  if(posizioni_entita[segnaliCollisioni->nemicoColpito].tipo==1){
-    segnaliCollisioni->nemicoColpito=INIT_VAL;
-  }
-  //SE PROIETTILE COLLIDE CON COCCODRILLO NEMICO QUESTO DIVIENE BUONO
-  for (int i = 8; i <= 15; i++)
-  {
-    if(posizioni_entita[i].idOggetto==ID_NEMICO_DX || posizioni_entita[i].idOggetto==ID_NEMICO_SX)
-      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
-        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14){
-          segnaliCollisioni->disattivaProiettileRana=true;
-          segnaliCollisioni->nemicoColpito=i-7;
-        }
-  }
-  //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
-  for (int i = 2; i < 5; i++)
-  {
-    if(posizioni_entita[i].idOggetto==segnaliCollisioni->idProiettilePiantaColliso && posizioni_entita[i].x==-1){
-      segnaliCollisioni->disattivaProiettilePianta=false;
-      segnaliCollisioni->idProiettilePiantaColliso=INIT_VAL;
-    }
-  }
-  //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
-  for (int indice=2; indice<5; indice++){
-      
-      if(posizioni_entita[1].y == posizioni_entita[indice].y){
-        if(posizioni_entita[1].x == posizioni_entita[indice].x){
-          segnaliCollisioni->disattivaProiettileRana=true;
-          segnaliCollisioni->disattivaProiettilePianta=true;
-          segnaliCollisioni->idProiettilePiantaColliso=posizioni_entita[indice].idOggetto;
-        }
-      }
-  } 
-  //SE PROIETTILE DI PIANTA COLPISCE RANA, RANA ANNEGA E PROIETTILE DISTRUTTO
-  for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
-      if(posizioni_entita[0].y == posizioni_entita[indice].y){
-        if(posizioni_entita[0].x+2 == posizioni_entita[indice].x){
-          segnaliCollisioni->disattivaProiettilePianta=true;
-          segnaliCollisioni->idProiettilePiantaColliso=id;
-          segnaliCollisioni->ranaAnnegata=true;
-        }
-      }
-  } 
-  //SE RANA COLPISCE PIANTA RANA MUORE
-  for (int indice=5; indice < 8; indice++){
-      if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2){
-        if(posizioni_entita[indice].x==posizioni_entita[0].x){
-          segnaliCollisioni->ranaAnnegata=true;
-          playerInfo->punteggio-=2;
-        }
-      }
-  } 
-  //SE RANA COLPISCE PIANTA CON PROIETTILE ESSA MUORE
-  for (int indice=5; indice < 8; indice++){
-      if(posizioni_entita[indice].y == posizioni_entita[1].y){
-        if(posizioni_entita[indice].x+2==posizioni_entita[1].x){
-          segnaliCollisioni->idPiantaUccisa=posizioni_entita[indice].idOggetto;
-          segnaliCollisioni->disattivaProiettileRana=true;
-        }
-      }
-  } 
-  //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
-  if(posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){
-    segnaliCollisioni->idPiantaUccisa=INIT_VAL;
-    playerInfo->punteggio+=2;
-  }
-  //RANA ANNEGA SE ENTRA IN TANA GIÀ CHIUSA E PERDE 2 PUNTI
-  segnaliCollisioni->idTanaChiusa=rilevaTana(posizioni_entita[0]);
-  if(playerInfo->schemaTane[segnaliCollisioni->idTanaChiusa-1]==1){
-    segnaliCollisioni->ranaAnnegata=true;
-    playerInfo->punteggio-=2;
-  }
-  //2 PUNTI SE ENTRA IN UNA TANA APERTA
-  else if(segnaliCollisioni->idTanaChiusa>0){
-    playerInfo->punteggio+=2;
-  }
-  //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
-  for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
-  {
-    if(posizioni_entita[0].y == y && !segnaliCollisioni->flagPuntiProgresso[index] &&  y%2==0 ){
-      segnaliCollisioni->flagPuntiProgresso[index]=true;
-      playerInfo->punteggio+=1;
-    }
-  }
-}
 
 
 /**
@@ -662,6 +489,183 @@ int combinaValori(struct gameInfo *playerInfo, int statusFineManche) {
 
 
 /**
+ * @brief PROCEDURA CHE AGGIORNA IL VETTORE "posizioni_entita" CON LE NUOVE POSIZIONI COMUNICATE
+ *        DAI PROCESSI ALLA PIPE, CON LA STRUTTURA "valore_letto"
+ * 
+ * @param valore_letto DATI APPENA LETTI DALLA PIPE
+ * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
+ */
+void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
+
+  struct posizione valore_letto;
+  read(r_fd_coordinate,&valore_letto,sizeof(valore_letto));
+
+  if(valore_letto.idOggetto==ID_RANA){         
+    posizioni_entita[0]=valore_letto;
+  }
+  else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
+    posizioni_entita[1]=valore_letto;
+  }
+  else if(valore_letto.idOggetto>=ID_PROIETTILE_PIANTA_1 && valore_letto.idOggetto<=ID_PROIETTILE_PIANTA_3){
+    for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+      if (valore_letto.idOggetto==id){
+        posizioni_entita[indice]=valore_letto;
+      }
+    }
+  }
+  else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
+    for (int id=ID_PIANTA_1, indice=5; id <= ID_PIANTA_3; id++, indice++){
+      if (valore_letto.idOggetto==id){
+        posizioni_entita[indice]=valore_letto;
+      }
+    }
+  }
+  else if(valore_letto.idOggetto==ID_SPAZIO_VUOTO || (valore_letto.idOggetto>=ID_BUONO_DX && valore_letto.idOggetto<=ID_NEMICO_SX)){
+    for (int y=Y_PRIMOFLUSSO, indice=8; y >= Y_OTTAVOFLUSSO; y-=3, indice++){
+      if (valore_letto.y==y){
+        posizioni_entita[indice]=valore_letto;
+      }
+    }
+  }
+}
+
+
+
+/**
+ * @brief 
+ * 
+ * @param posizioni_entita 
+ * @param fd_segnali 
+ */
+void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo){
+
+  read(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
+  
+  //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
+  segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
+  for (int i = 8; i <= 15; i++)
+  {
+    if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
+
+      //RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE
+      if(posizioni_entita[i].idOggetto==ANNEGA_RANA){
+        segnaliCollisioni->ranaAnnegata=true;
+      }
+      else{
+        segnaliCollisioni->idCoccodrilloTrasportoRana=i-7;
+        segnaliCollisioni->y_ranaSalita=posizioni_entita[0].y;
+        segnaliCollisioni->x_ranaSalita=posizioni_entita[0].x;
+      }
+    }
+  }
+  //RANA ANNEGA SE CADE IN ACQUA
+  if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
+    segnaliCollisioni->ranaAnnegata=true;
+    playerInfo->punteggio-=1;
+  }
+  //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
+  if(posizioni_entita[1].y==-1){
+    segnaliCollisioni->disattivaProiettileRana=false;
+  }
+  
+  //SE PROIETTILE COLLIDE CON COCCODRILLO BUONO VIENE DISTRUTTO
+  for (int i = 8; i <= 15; i++)
+  {
+    if(posizioni_entita[i].idOggetto==ID_BUONO_DX || posizioni_entita[i].idOggetto==ID_BUONO_SX)
+      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
+        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14)
+          segnaliCollisioni->disattivaProiettileRana=true;
+  }
+  //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI
+  if(posizioni_entita[segnaliCollisioni->nemicoColpito].tipo==1){
+    segnaliCollisioni->nemicoColpito=INIT_VAL;
+  }
+  //SE PROIETTILE COLLIDE CON COCCODRILLO NEMICO QUESTO DIVIENE BUONO
+  for (int i = 8; i <= 15; i++)
+  {
+    if(posizioni_entita[i].idOggetto==ID_NEMICO_DX || posizioni_entita[i].idOggetto==ID_NEMICO_SX)
+      if(posizioni_entita[1].y >= posizioni_entita[i].y && posizioni_entita[1].y <= posizioni_entita[i].y)
+        if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14){
+          segnaliCollisioni->disattivaProiettileRana=true;
+          segnaliCollisioni->nemicoColpito=i-7;
+        }
+  }
+  //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
+  for (int i = 2; i < 5; i++)
+  {
+    if(posizioni_entita[i].idOggetto==segnaliCollisioni->idProiettilePiantaColliso && posizioni_entita[i].x==-1){
+      segnaliCollisioni->disattivaProiettilePianta=false;
+      segnaliCollisioni->idProiettilePiantaColliso=INIT_VAL;
+    }
+  }
+  //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
+  for (int indice=2; indice<5; indice++){
+      
+      if(posizioni_entita[1].y == posizioni_entita[indice].y){
+        if(posizioni_entita[1].x == posizioni_entita[indice].x){
+          segnaliCollisioni->disattivaProiettileRana=true;
+          segnaliCollisioni->disattivaProiettilePianta=true;
+          segnaliCollisioni->idProiettilePiantaColliso=posizioni_entita[indice].idOggetto;
+        }
+      }
+  } 
+  //SE PROIETTILE DI PIANTA COLPISCE RANA, RANA ANNEGA E PROIETTILE DISTRUTTO
+  for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+      if(posizioni_entita[0].y == posizioni_entita[indice].y){
+        if(posizioni_entita[0].x+2 == posizioni_entita[indice].x){
+          segnaliCollisioni->disattivaProiettilePianta=true;
+          segnaliCollisioni->idProiettilePiantaColliso=id;
+          segnaliCollisioni->ranaAnnegata=true;
+        }
+      }
+  } 
+  //SE RANA COLPISCE PIANTA RANA MUORE
+  for (int indice=5; indice < 8; indice++){
+      if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2){
+        if(posizioni_entita[indice].x==posizioni_entita[0].x){
+          segnaliCollisioni->ranaAnnegata=true;
+          playerInfo->punteggio-=2;
+        }
+      }
+  } 
+  //SE RANA COLPISCE PIANTA CON PROIETTILE ESSA MUORE
+  for (int indice=5; indice < 8; indice++){
+      if(posizioni_entita[indice].y == posizioni_entita[1].y){
+        if(posizioni_entita[indice].x+2==posizioni_entita[1].x){
+          segnaliCollisioni->idPiantaUccisa=posizioni_entita[indice].idOggetto;
+          segnaliCollisioni->disattivaProiettileRana=true;
+        }
+      }
+  } 
+  //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
+  if(posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){
+    segnaliCollisioni->idPiantaUccisa=INIT_VAL;
+    playerInfo->punteggio+=2;
+  }
+  //RANA ANNEGA SE ENTRA IN TANA GIÀ CHIUSA E PERDE 2 PUNTI
+  segnaliCollisioni->idTanaChiusa=rilevaTana(posizioni_entita[0]);
+  if(playerInfo->schemaTane[segnaliCollisioni->idTanaChiusa-1]==1){
+    segnaliCollisioni->ranaAnnegata=true;
+    playerInfo->punteggio-=2;
+  }
+  //2 PUNTI SE ENTRA IN UNA TANA APERTA
+  else if(segnaliCollisioni->idTanaChiusa>0){
+    playerInfo->punteggio+=2;
+  }
+  //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
+  for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
+  {
+    if(posizioni_entita[0].y == y && !segnaliCollisioni->flagPuntiProgresso[index] &&  y%2==0 ){
+      segnaliCollisioni->flagPuntiProgresso[index]=true;
+      playerInfo->punteggio+=1;
+    }
+  }
+}
+
+
+
+
+/**
  * @brief 
  * 
  * @param infoWin 
@@ -670,7 +674,7 @@ int combinaValori(struct gameInfo *playerInfo, int statusFineManche) {
 void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox) {
 
     int fd_coordinate[2];         // Pipe per la comunicazione dal primo figlio al padre
-    int fd_giocoAttivo[2];        // Pipe per la comunicazione dal padre al primo figlio
+    int fd_mancheAttiva[2];        // Pipe per la comunicazione dal padre al primo figlio
     int fd_segnali[2];            // Pipe per la comunicazione dal padre al primo figlio
     int fd_trasporto[2];            // Pipe per la comunicazione TRA FIGLIO COCCODRILLO SCRIVE A RANA CHE LEGGE
     int fd_timerManche[2];            
@@ -679,7 +683,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
     int i;
 
     // Creo le pipe
-    if (pipe(fd_coordinate) < 0 || pipe(fd_giocoAttivo) < 0 || pipe(fd_segnali) < 0 || pipe(fd_trasporto) < 0 || pipe(fd_timerManche) < 0) {
+    if (pipe(fd_coordinate) < 0 || pipe(fd_mancheAttiva) < 0 || pipe(fd_segnali) < 0 || pipe(fd_trasporto) < 0 || pipe(fd_timerManche) < 0) {
         perror("Pipe error");
         exit(1);
     }
@@ -702,43 +706,43 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
           switch (i) { 	
 		        case 0: 
               close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3
-              close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+              close(fd_mancheAttiva[1]); // Chiudo il lato di scrittura della pipe1
               close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
               close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
               close(fd_timerManche[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
               close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
 
-              rana(fd_coordinate[1], fd_giocoAttivo[0], fd_segnali[0], fd_trasporto[0]);
+              rana(fd_coordinate[1], fd_mancheAttiva[0], fd_segnali[0], fd_trasporto[0]);
 			        break;//causa l'uscita immediata dallo switch  
 
 		        case 1 ... 8: 
               close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3
               close(fd_trasporto[0]); // Chiudo il lato di scrittura della pipe2
-              close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+              close(fd_mancheAttiva[1]); // Chiudo il lato di scrittura della pipe1
               close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
               close(fd_timerManche[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
               close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
 
-              coccodrillo(fd_coordinate[1], fd_trasporto[1], fd_giocoAttivo[0], fd_segnali[0], i);
+              coccodrillo(fd_coordinate[1], fd_trasporto[1], fd_mancheAttiva[0], fd_segnali[0], i);
 			        break;//causa l'uscita immediata dallo switch  
 
 		        case 9 ... 11: 
               close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3
-              close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+              close(fd_mancheAttiva[1]); // Chiudo il lato di scrittura della pipe1
               close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
               close(fd_trasporto[0]); // Chiudo il lato di scrittura della pipe2
               close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
               close(fd_timerManche[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
               close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
 
-              pianta(fd_coordinate[1], fd_giocoAttivo[0], fd_segnali[0], i+2);
+              pianta(fd_coordinate[1], fd_mancheAttiva[0], fd_segnali[0], i+2);
 			        break;//causa l'uscita immediata dallo switch  
 
 		        case 12: 
               close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe3
               close(fd_coordinate[1]); // Chiudo il lato di lettura della pipe3
-              close(fd_giocoAttivo[0]); // Chiudo il lato di scrittura della pipe1
-              close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe1
+              close(fd_mancheAttiva[0]); // Chiudo il lato di scrittura della pipe1
+              close(fd_mancheAttiva[1]); // Chiudo il lato di scrittura della pipe1
               close(fd_segnali[0]); // Chiudo il lato di scrittura della pipe2
               close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2
               close(fd_trasporto[0]); // Chiudo il lato di scrittura della pipe2
@@ -749,14 +753,14 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 			        break;//causa l'uscita immediata dallo switch   
 
             case 13: 
-              close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe1
+              close(fd_mancheAttiva[0]); // Chiudo il lato di lettura della pipe1
               close(fd_segnali[0]); // Chiudo il lato di lettura della pipe3
               close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe3
               close(fd_timerManche[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
               close(fd_trasporto[0]); // Chiudo il lato di scrittura della pipe2
               close(fd_trasporto[1]); // Chiudo il lato di scrittura della pipe2
 
-              int datiFineManche=mancheControl(fd_giocoAttivo[1], fd_segnali[1], fd_coordinate[0], fd_timerManche[0], playerInfo, infoWin, gameBox);
+              int datiFineManche=mancheControl(fd_mancheAttiva[1], fd_segnali[1], fd_coordinate[0], fd_timerManche[0], playerInfo, infoWin, gameBox);
 
               exit(datiFineManche);
 			        break; 
@@ -772,8 +776,8 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 
       close(fd_coordinate[0]); // Chiudo il lato di lettura della pipe1 nel processo padre
       close(fd_coordinate[1]); // Chiudo il lato di scrittura della pipe1 nel processo padre
-      close(fd_giocoAttivo[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
-      close(fd_giocoAttivo[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
+      close(fd_mancheAttiva[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
+      close(fd_mancheAttiva[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
       close(fd_segnali[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
       close(fd_segnali[1]); // Chiudo il lato di scrittura della pipe2 nel processo padre
       close(fd_trasporto[0]); // Chiudo il lato di lettura della pipe2 nel processo padre
