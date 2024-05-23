@@ -16,9 +16,9 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
     struct posizione pos_coccodrillo, tmp_rana;                                  
     struct segnali segnaliCollisioni;
     int i=0, timeout;
-    bool animazione=false, giocoAttivo=true;
+    bool immersione=false, giocoAttivo=true;
 
-    initTimeout(&timeout, flusso);
+    initTimeoutCoccodrillo(&timeout, flusso);
     initRana(&tmp_rana);
     initCoccodrillo(&pos_coccodrillo, flusso);        /*INIZIALIZZA LA STRUTTURA DATI E INIZIALIZZA LA DIREZIONE*/
     initSegnaliCollisioni(&segnaliCollisioni);
@@ -41,7 +41,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
             idCoccodrillo=pos_coccodrillo.idOggetto;
         }
             
-        if(!animazione){
+        if(!immersione){
             muoviCoccodrillo(&pos_coccodrillo);             
 
             if(segnaliCollisioni.idCoccodrilloTrasportoRana ==flusso){
@@ -55,7 +55,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, 
             } 
         }
 
-        animazione = animazioneCoccodrillo(timeout, &i, &pos_coccodrillo, &idCoccodrillo);
+        immersione = immersioneCoccodrillo(timeout, &i, &pos_coccodrillo, &idCoccodrillo);
 
         write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));     /*SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/          
     }
@@ -150,7 +150,7 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
     while(1) {
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));
 
-        if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePianta == pos_proiettile.idOggetto)){
+        if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePiantaColliso == pos_proiettile.idOggetto)){
             pos_proiettile.y=HIDE;
             write(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile));       /*SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA*/
             exit(0);

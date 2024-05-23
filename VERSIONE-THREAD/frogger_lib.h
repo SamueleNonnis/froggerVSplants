@@ -60,7 +60,7 @@
 
 /*--- LOGICA ---*/
 #define NUMERO_ENTITA 16            /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
-#define NUMERO_THREADS 14          /*NUMERO DEI PROCESSI FIGLI AVVIATI DALLA PROCEDURA "gestoreThread()"*/
+#define NUMERO_THREADS 14           /*NUMERO DEI PROCESSI FIGLI AVVIATI DALLA PROCEDURA "gestoreThread()"*/
 #define PRIMO_FLUSSO 1              /*ID DEL PRIMO FLUSSO*/
 #define OTTAVO_FLUSSO 8             /*ID DELL'OTTAVO FLUSSO*/
 #define BUONO 1                     /*ID COCCODRILLO BUONO*/
@@ -71,7 +71,7 @@
 
 
 /*--- TIMEOUT E TEMPISTICHE---*/
-#define TIMEOUT_ANIMAZIONE 100      /*TIMEOUT PER ANIMAZIONE COCCODRILLO (LAMPEGGIA IN CASO DI IMMERSIONE/RAGGIUNGIMENTO BORDO)*/
+#define TIMEOUT_IMMERSIONE 100      /*TIMEOUT PER ANIMAZIONE COCCODRILLO (LAMPEGGIA IN CASO DI IMMERSIONE/RAGGIUNGIMENTO BORDO)*/
 #define MAX_VELOCITA_C 450          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 1 E 8*/
 #define MIN_VELOCITA_C 150          /*VELOCITA MINIMA PER COCCODRILLI NEI FLUSSI 1 E 8*/
 
@@ -103,12 +103,12 @@
 #define ISTANTE 1000                /*VALORE APPROSSIMATIVO DI UN SECONDO*/
 #define NUMERO_VITE 5               /*NUMERO VITE INIZIALI*/
 #define NUMERO_TANE 6               /*NUMERO TANE INIZIALI (+1 PER AGGIRARE UN BUG)*/
-#define TEMPO_MANCHE 20             /*TEMPO MASSIMO MANCHE*/
+#define TEMPO_MANCHE 45             /*TEMPO MASSIMO MANCHE*/
 #define PUNTEGGIO_INIZIALE 0        /*VALORE INIZIALE PUNTEGGIO*/
 
 
 /*--- ID OGGETTI ---*/
-#define ID_RANA -1
+#define ID_RANA -1                  
 #define ID_BUONO_DX 1
 #define ID_BUONO_SX 2
 #define ID_NEMICO_DX 3
@@ -127,13 +127,13 @@
 /*--- STRUTTURE DATI ---*/
 /*UTILIZZATA PER RAPPRESENTARE ENTITA' NELL'AREA DI GIOCO*/ 
 struct posizione {
-    int idOggetto;	        /* IDENTIFICATIVO OGGETTO DINAMICO'*/
-    int x;	                /* COORDINATA X */
-    int y;	                /* COORDINATA Y */
-    int direzione;          /* 1=DESTRA - 2=SINISTRA */
-    int tipo;               /* 1=BUONO - 2=NEMICO */
-    int x_immersione;       /* COORDINATA X DOVE IL COCCODRILLO NEMICO SI IMMERGERA' (SCELTA CASUALMENTE)*/
-    int intervalloProiettile;
+    int idOggetto;	            /* IDENTIFICATIVO OGGETTO (RANA,PIANTA,COCCODRILLO,PROIETTILE)'*/
+    int x;	                    /* COORDINATA X */
+    int y;	                    /* COORDINATA Y */
+    int direzione;              /* 1=DESTRA - 2=SINISTRA */
+    int tipo;                   /* 1=BUONO - 2=NEMICO */
+    int x_immersione;           /* COORDINATA X DOVE IL COCCODRILLO NEMICO SI IMMERGERA' (SCELTA CASUALMENTE)*/
+    int intervalloProiettile;   /* VALORE INTERVALLO PER PROIETTILE DI PIANTE (RANA INTERVALLO=0)*/
 };
  
 
@@ -170,13 +170,10 @@ struct segnali {
     int idPiantaUccisa;                 /* ID PIANTA COLPITA DA RANA*/
 
     bool disattivaProiettilePianta;     /* FLAG PER DISATTIVARE IL PROIETTILE DELLA PIANTA*/
-    int idProiettilePianta;             /* ID DEL PROIETTILE DELLA PIANTA INTERESSATO*/
+    int idProiettilePiantaColliso;      /* ID DEL PROIETTILE DELLA PIANTA CHE HA COLLISO*/
 
     int idTanaChiusa;                   /* NUMERO DELLA TANA CHIUSA*/
     bool flagPuntiProgresso[8];         /* FLAG PER ATTRIBUZIONE DEI PUNTI BASATI SUL PROGRESSO DELLA RANA NEL GIOCO*/
-
-    int x_ranaTrasportata;
-
 };
 
 
@@ -189,15 +186,56 @@ char tempoScaduto[Y_PLAYGROUND][X_PLAYGROUND];
 char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND];
 char vita[LUNGHEZZA_VITA];
 
+/* ----------------- STRUTTURE DATI SPECIFICHE PER LA VERSIONE THREAD -----------------*/
 
-/* ----------------- THREADS -----------------*/
-/* --- ENTITA' ---*/
+
+#define BUFFER_SIZE 15                              //DIMENSIONE BUFFER COORDINATE CONDIVISO                              
+
+struct posizione buffer_coordinate[BUFFER_SIZE];    //BUFFER COORDINATE CONDIVISO 
+int count;                                          //NUMERO DI ELEMENTI NEL BUFFER
+int in;                                             //INDICE PROSSIMO ELEMENTO DA INSERIRE
+int out;                                            //INDICE PROSSIMO ELEMENTO DA PRELEVARE
+
+pthread_mutex_t mutex;                              //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
+pthread_cond_t cond_producer;                       //VARIABILE DI CONDIZIONE PER PRODUTTORI
+pthread_cond_t cond_consumer;                       //VARTIABILE DI CONDIZIONE PER CONSUMATORE
+
+WINDOW *infoWin;                                    //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
+WINDOW *gameBox;                                    //FINESTRA PER STAMPA AREA DI GIOCO
+
+bool proiettileAttivo[4];                           //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI 
+bool termineManche;                                 //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROIETTILE
+
+struct posizione pos_rana;                          //STRUTTURA DATI CHE CONTIENE TUTTE LE INFORMAZIONI DELLA RANA
+                                                    //NECESSARIO CONDIVIDERE POS_RANA TRA IL THREAD RANA E I THREAD COCCODRILLI
+                                                    //PER AGGIORNARE LA POSIZIONE DELLA RANA IN BASE AL MOVIMENTO DEI COCCODRILLI
+
+struct gameInfo playerInfo;                         //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
+struct segnali segnaliCollisioni;                   //STRUTTURA DATI CHE CONTIENE INFORMAZIONI SULLE COLLISIONI
+
+
+void produciCoordinate(struct posizione oggetto);   //PROCEDURE SPECIFICHE PER LA VERSIONE THREAD
+void consumaCoordinate(struct posizione *oggetto);
+void initDatiThread();
+
+/* ----------------- PROCEDURE E FUNZIONI -----------------*/
+/* --- THREAD ENTITA' ---*/
 void* rana(void* arg);
 void* coccodrillo(void* arg);
 void* pianta(void* arg);
 void* proiettile(void* arg);
 void* timerManche(void* arg);
 void* mancheControl(void* arg);
+
+
+/* --- GRAFICA ---*/
+void graficaFinePartita();
+void graficaFineManche();
+void aggiornaGrafica(struct posizione posizioni_entita[NUMERO_ENTITA]);
+void stampaSprite(struct posizione entita);
+void stampaSfondo(char *sfondo, int schemaTane[5]);
+void stampaInfo();
+void gameColors();
 
 
 /* --- MOVIMENTI ---*/
@@ -209,70 +247,38 @@ void muoviRana(struct posizione *posizioneOggetto, int tastoPremuto);
 void muoviCoccodrillo(struct posizione *coccodrillo);
 
 
-/* --- GRAFICA ---*/
-void graficaFinePartita();
-void graficaFineManche();
-void aggiornaGrafica(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void stampaSprite(struct posizione entita);
-void stampaSfondo(char *sfondo, int schemaTane[5]);
-void stampaInfo(struct gameInfo playerInfo);
-void gameColors();
-
-/* --- LOGICA --- */
+/* --- DATI DEGLI OGGETTI --- */
 void initRana(struct posizione *rana);
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza);
-void initCoccodrillo(struct posizione *coccodrillo, int flusso);
 void initPianta(struct posizione *pianta, int id);
-void initPlayerInfo();
-void initSegnaliCollisioni();
-void initSegnaliManche();
-void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
+void initCoccodrillo(struct posizione *coccodrillo, int flusso);
 void initTimeoutCoccodrillo(int *timeout, int flusso);
-
 void setTipoCoccodrillo(struct posizione *coccodrillo);
-bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
+bool immersioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
 
-void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]);
 
+/* --- RILEVAMENTO COLLISIONI --- */
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);
 int rilevaTana(struct posizione rana);
 
-bool checkPunteggio();
-void calcolaPunteggio();
+
+/* --- GESTIONE DELLA MANCHE --- */
+void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
+void initSegnaliCollisioni();
+void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]);
+void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]);
 bool controlloFineManche();
 
+
+/* --- GESTIONE DELLA PARTITA --- */
+void initPlayerInfo();
+bool checkFinePartita();
+void initSegnaliManche();
 void gestoreThread();
+void calcolaPunteggio();
+
 
 void debug(WINDOW* finestra, int x);
 
-/********************/
 
 
-#define BUFFER_SIZE 15
-
-WINDOW *infoWin;
-WINDOW *gameBox;
-
-struct posizione buffer_coordinate[BUFFER_SIZE];
-int count;  // Numero di elementi nel buffer_coordinate
-int in;     // Indice del prossimo elemento da inserire
-int out;    // Indice del prossimo elemento da prelevare
-
-struct posizione pos_rana;
-
-pthread_mutex_t mutex;
-pthread_cond_t cond_producer;
-pthread_cond_t cond_consumer;
-
-
-void produciCoordinate(struct posizione oggetto);
-void consumaCoordinate(struct posizione *oggetto);
-void initDatiThread();
-
-bool proiettileAttivo[4];
-bool termineManche;
-
-
-struct gameInfo playerInfo;     //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
-struct segnali segnaliCollisioni;

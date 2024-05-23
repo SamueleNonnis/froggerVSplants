@@ -83,15 +83,15 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
 
   if(coccodrillo->tipo==BUONO){
     if(coccodrillo->direzione==VERSO_DESTRA)
-      coccodrillo->idOggetto=1;
+      coccodrillo->idOggetto=ID_BUONO_DX;
     else
-      coccodrillo->idOggetto=2;
+      coccodrillo->idOggetto=ID_BUONO_SX;
   }
   else{
     if(coccodrillo->direzione==VERSO_DESTRA)
-      coccodrillo->idOggetto=3;
+      coccodrillo->idOggetto=ID_NEMICO_DX;
     else
-      coccodrillo->idOggetto=4;
+      coccodrillo->idOggetto=ID_NEMICO_SX;
     do{
       coccodrillo->x_immersione = coordinateImmersione[(rand()%16)+0];
     }while(coccodrillo->x_immersione%2==0);
@@ -207,15 +207,15 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
  * @return true 
  * @return false 
  */
-bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo){
+bool immersioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo){
 
-  bool animazione = false, azzera=false;
+  bool immersione = false, azzera=false;
 
   if((pos_coccodrillo->tipo==NEMICO && pos_coccodrillo->x == pos_coccodrillo->x_immersione) 
     ||(pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO >= X_PLAYGROUND) 
     ||(pos_coccodrillo->x <= BORDO_SINISTRO+1))
   {
-      animazione=true;
+      immersione=true;
             
       if(*i%2==0)
         pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
@@ -224,7 +224,7 @@ bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
       if(*i==9)
         pos_coccodrillo->idOggetto=ANNEGA_RANA;
       if(*i>9){
-        animazione=false;
+        immersione=false;
         *i=0;
         setTipoCoccodrillo(pos_coccodrillo);
         *idCoccodrillo=pos_coccodrillo->idOggetto;
@@ -238,32 +238,33 @@ bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
       }
     
     (*i)++;
-    napms(TIMEOUT_ANIMAZIONE);
+    napms(TIMEOUT_IMMERSIONE);
   }
   else{
     *i=0;
     napms(timeout);       
   }
 
-  return animazione;
+  return immersione;
 }
 
 
 
-
+/**
+ * @brief 
+ * 
+ */
 void initSegnaliCollisioni(){
 
   segnaliCollisioni.idCoccodrilloTrasportoRana=-1;
   segnaliCollisioni.direzioneTrasporto=0;
-
-  segnaliCollisioni.x_ranaTrasportata=INIT_VAL;
 
   segnaliCollisioni.disattivaProiettileRana=false;
 
   segnaliCollisioni.nemicoColpito=INIT_VAL;
 
   segnaliCollisioni.disattivaProiettilePianta=false;
-  segnaliCollisioni.idProiettilePianta=INIT_VAL;
+  segnaliCollisioni.idProiettilePiantaColliso=INIT_VAL;
 
   segnaliCollisioni.idPiantaUccisa=INIT_VAL;
 
@@ -277,14 +278,13 @@ void initSegnaliCollisioni(){
 
 
 
-
 /**
- * @brief FUNZIONE CHE RILEVA SOVRAPPOSIZIONE TRA L'OGGETTO RANA E ALBERO
+ * @brief RILEVA SOVRAPPOSIZIONE TRA L'OGGETTO RANA E ALBERO
  * 
- * @param albero STRUTTURA DATI CONTENENTE LA POSIZIONE DELL'ALBERO
- * @param rana STRUTTURA DATI CONTENENTE LA POSIZIONE DELLA RANA
- * @return TRUE SE RANA SOPRA ALBERO 
- * @return FALSE SE RANA FUORI DALL'ALBERO 
+ * @param coccodrillo CONTENENTE LA POSIZIONE DEL COCCODRILLO
+ * @param rana CONTENENTE LA POSIZIONE DELLA RANA
+ * @return TRUE SE RANA SOPRA COCCODRILLO
+ * @return FALSE SE RANA FUORI DA COCCODRILLO
  */
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana){
 
@@ -331,10 +331,19 @@ int rilevaTana(struct posizione rana){
 }
 
 
+
+/**
+ * @brief DEBUG
+ * 
+ * @param finestra 
+ * @param x 
+ */
 void debug(WINDOW* finestra, int x){
   mvwprintw(finestra, 2, 3, "x- %d", x);
   wrefresh(finestra);
 }
+
+
 
 /**
  * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI GIOCO
@@ -351,12 +360,20 @@ void initPlayerInfo(){
 
 }
 
+
+
+/**
+ * @brief 
+ * 
+ */
 void initSegnaliManche(){
   playerInfo.segnaliManche.ranaMorta=false;
   playerInfo.segnaliManche.tempoScaduto=false;
   playerInfo.segnaliManche.tanaChiusa=false;
   playerInfo.segnaliManche.idTanaChiusa=INIT_VAL;
 }
+
+
 
 /**
  * @brief 
@@ -365,17 +382,17 @@ void initSegnaliManche(){
  * @return true 
  * @return false 
  */
-bool checkPunteggio(){
+bool checkFinePartita(){
 
   if(playerInfo.vite==0 || playerInfo.taneRimaste==0)
     return true;
 }
 
 
+
 /**
  * @brief 
  * 
- * @param playerInfo 
  */
 void calcolaPunteggio(){
   if(playerInfo.segnaliManche.ranaMorta==true)
@@ -394,10 +411,6 @@ void calcolaPunteggio(){
 /**
  * @brief 
  * 
- * @param r_fd_timerManche 
- * @param playerInfo 
- * @param segnaliCollisioni 
- * @param status 
  * @return true 
  * @return false 
  */
@@ -406,31 +419,29 @@ bool controlloFineManche(){
   if(segnaliCollisioni.ranaAnnegata){
     playerInfo.segnaliManche.ranaMorta=true;
     
-    return false;
+    return true;
   }
   else if (segnaliCollisioni.idTanaChiusa>0)
   {
     playerInfo.segnaliManche.tanaChiusa=true;
     playerInfo.segnaliManche.idTanaChiusa=segnaliCollisioni.idTanaChiusa;
-    return false;  
+    return true;  
   }
   else if (playerInfo.tempoResiduo==0)
   {
     playerInfo.segnaliManche.tempoScaduto=true;
-    return false;  
+    return true;  
   }
 
-  return true;
+  return false;
 }
 
 
 
 /**
- * @brief PROCEDURA CHE AGGIORNA IL VETTORE "posizioni_entita" CON LE NUOVE POSIZIONI COMUNICATE
- *        DAI PROCESSI ALLA PIPE, CON LA STRUTTURA "valore_letto"
+ * @brief 
  * 
- * @param valore_letto DATI APPENA LETTI DALLA PIPE
- * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
+ * @param posizioni_entita 
  */
 void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
@@ -473,7 +484,6 @@ void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
  * @brief 
  * 
  * @param posizioni_entita 
- * @param fd_segnali 
  */
 void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
@@ -523,9 +533,9 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
   //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
   for (int i = 2; i < 5; i++)
   {
-    if(posizioni_entita[i].idOggetto==segnaliCollisioni.idProiettilePianta && posizioni_entita[i].x==-1){
+    if(posizioni_entita[i].idOggetto==segnaliCollisioni.idProiettilePiantaColliso && posizioni_entita[i].x==-1){
       segnaliCollisioni.disattivaProiettilePianta=false;
-      segnaliCollisioni.idProiettilePianta=INIT_VAL;
+      segnaliCollisioni.idProiettilePiantaColliso=INIT_VAL;
     }
   }
   //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
@@ -535,7 +545,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
         if(posizioni_entita[1].x == posizioni_entita[indice].x){
           segnaliCollisioni.disattivaProiettileRana=true;
           segnaliCollisioni.disattivaProiettilePianta=true;
-          segnaliCollisioni.idProiettilePianta=posizioni_entita[indice].idOggetto;
+          segnaliCollisioni.idProiettilePiantaColliso=posizioni_entita[indice].idOggetto;
         }
       }
   } 
@@ -544,7 +554,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
       if(posizioni_entita[0].y == posizioni_entita[indice].y){
         if(posizioni_entita[0].x+2 == posizioni_entita[indice].x){
           segnaliCollisioni.disattivaProiettilePianta=true;
-          segnaliCollisioni.idProiettilePianta=id;
+          segnaliCollisioni.idProiettilePiantaColliso=id;
           segnaliCollisioni.ranaAnnegata=true;
         }
       }
@@ -643,6 +653,10 @@ void consumaCoordinate(struct posizione *oggetto){
 
 
 
+/**
+ * @brief 
+ * 
+ */
 void initDatiThread(){
 
   pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -657,11 +671,11 @@ void initDatiThread(){
   termineManche=false;
 } 
 
+
+
 /**
  * @brief 
  * 
- * @param infoWin 
- * @param gameBox 
  */
 void gestoreThread() {
 

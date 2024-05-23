@@ -23,7 +23,7 @@ int main(){
 
         if(tastoPremuto == SPAZIO){  
 
-            while (!checkPunteggio()){
+            while (!checkFinePartita()){
 
                 initSegnaliManche();
                 

@@ -71,7 +71,7 @@
 
 
 /*--- TIMEOUT E TEMPISTICHE---*/
-#define TIMEOUT_ANIMAZIONE 100      /*TIMEOUT PER ANIMAZIONE COCCODRILLO (LAMPEGGIA IN CASO DI IMMERSIONE/RAGGIUNGIMENTO BORDO)*/
+#define TIMEOUT_IMMERSIONE 100      /*TIMEOUT PER ANIMAZIONE COCCODRILLO (LAMPEGGIA IN CASO DI IMMERSIONE/RAGGIUNGIMENTO BORDO)*/
 #define MAX_VELOCITA_C 450          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 1 E 8*/
 #define MIN_VELOCITA_C 150          /*VELOCITA MINIMA PER COCCODRILLI NEI FLUSSI 1 E 8*/
 
@@ -103,7 +103,7 @@
 #define ISTANTE 1000                /*VALORE APPROSSIMATIVO DI UN SECONDO*/
 #define NUMERO_VITE 5               /*NUMERO VITE INIZIALI*/
 #define NUMERO_TANE 6               /*NUMERO TANE INIZIALI (+1 PER AGGIRARE UN BUG)*/
-#define TEMPO_MANCHE 50             /*TEMPO MASSIMO MANCHE*/
+#define TEMPO_MANCHE 45             /*TEMPO MASSIMO MANCHE*/
 #define PUNTEGGIO_INIZIALE 0        /*VALORE INIZIALE PUNTEGGIO*/
 
 
@@ -171,7 +171,7 @@ struct segnali {
     int idPiantaUccisa;                 /* ID PIANTA COLPITA DA RANA*/
 
     bool disattivaProiettilePianta;     /* FLAG PER DISATTIVARE IL PROIETTILE DELLA PIANTA*/
-    int idProiettilePianta;             /* ID DEL PROIETTILE DELLA PIANTA INTERESSATO*/
+    int idProiettilePiantaColliso;             /* ID DEL PROIETTILE DELLA PIANTA INTERESSATO*/
 
     int idTanaChiusa;                   /* NUMERO DELLA TANA CHIUSA*/
     bool flagPuntiProgresso[8];         /* FLAG PER ATTRIBUZIONE DEI PUNTI BASATI SUL PROGRESSO DELLA RANA NEL GIOCO*/
@@ -188,23 +188,15 @@ char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND];
 char vita[LUNGHEZZA_VITA];
 
 
-/* ----------------- PROCEDURE -----------------*/
-/* --- ENTITA' ---*/
+/* ----------------- PROCEDURE E FUNZIONI -----------------*/
+
+/* --- PROCESSI ENTITA' ---*/
 void rana(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int r_fd_trasporto);
 void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_giocoAttivo, int r_fd_segnali, int flusso);
-void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
 void pianta(int w_fd_coordinate, int r_fd_giocoAttivo, int r_fd_segnali, int id);
-int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
 void timerManche(int w_fd_timerManche);
-
-
-/* --- MOVIMENTI ---*/
-void muoviSopra(struct posizione *posizioneOggetto);
-void muoviSotto(struct posizione *posizioneOggetto);
-void muoviDestra(struct posizione *posizioneOggetto);
-void muoviSinistra(struct posizione *posizioneOggetto);
-void muoviRana(struct posizione *posizioneOggetto, int tastoPremuto);
-void muoviCoccodrillo(struct posizione *coccodrillo);
+int mancheControl(int w_fd_giocoAttivo, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
 
 
 /* --- GRAFICA ---*/
@@ -216,33 +208,48 @@ void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);
 void gameColors();
 
-/* --- LOGICA --- */
+
+/* --- MOVIMENTI ---*/
+void muoviSopra(struct posizione *posizioneOggetto);
+void muoviSotto(struct posizione *posizioneOggetto);
+void muoviDestra(struct posizione *posizioneOggetto);
+void muoviSinistra(struct posizione *posizioneOggetto);
+void muoviRana(struct posizione *posizioneOggetto, int tastoPremuto);
+void muoviCoccodrillo(struct posizione *coccodrillo);
+
+
+/* --- DATI DEGLI OGGETTI --- */
 void initRana(struct posizione *rana);
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza);
-void initCoccodrillo(struct posizione *coccodrillo, int flusso);
 void initPianta(struct posizione *pianta, int id);
-void initPlayerInfo(struct gameInfo *playerInfo);
-void initSegnaliCollisioni(struct segnali *segnaliCollisioni);
-void initSegnaliManche(struct segnaliManche *segnaliManche);
-void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
-void initTimeout(int *timeout, int flusso);
-
+void initCoccodrillo(struct posizione *coccodrillo, int flusso);
+void initTimeoutCoccodrillo(int *timeout, int flusso);
 void setTipoCoccodrillo(struct posizione *coccodrillo);
-bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
+bool immersioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo);
 
-void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]);
-void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);
 
+/* --- RILEVAMENTO COLLISIONI --- */
 bool isSopraCoccodrillo(struct posizione coccodrillo, struct posizione rana);
 int rilevaTana(struct posizione rana);
 
-bool checkPunteggio(struct gameInfo playerInfo);
-void calcolaPunteggio(struct gameInfo *playerInfo);
+
+/* --- GESTIONE DELLA MANCHE --- */
+void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]);
+void initSegnaliCollisioni(struct segnali *segnaliCollisioni);
+void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]);
+void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);
 bool controlloFineManche( struct gameInfo playerInfo, struct segnali segnaliCollisioni, int *status);
+
+
+/* --- GESTIONE DELLA PARTITA --- */
+void initPlayerInfo(struct gameInfo *playerInfo);
+bool checkFinePartita(struct gameInfo playerInfo);
+void initSegnaliManche(struct segnaliManche *segnaliManche);
+void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+void calcolaPunteggio(struct gameInfo *playerInfo);
 void elaboraDatiFineManche(int datiFineManche, struct gameInfo *playerInfo);
 int combinaValori(struct gameInfo *playerInfo, int statusFineManche);
 
-void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
 
 void debug(WINDOW* finestra, int x);
 

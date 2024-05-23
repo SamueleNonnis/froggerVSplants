@@ -103,7 +103,7 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
  * @param timeout 
  * @param flusso 
  */
-void initTimeout(int *timeout, int flusso){
+void initTimeoutCoccodrillo(int *timeout, int flusso){
   //timeout = (rand()%MAX_VELOCITA_C)+MIN_VELOCITA_C;            /*TIMEOtT STABILITO CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO*/
 
   switch (flusso)
@@ -202,15 +202,15 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
  * @return true 
  * @return false 
  */
-bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo){
+bool immersioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo){
 
-  bool animazione = false, azzera=false;
+  bool immersione = false, azzera=false;
 
   if((pos_coccodrillo->tipo==NEMICO && pos_coccodrillo->x == pos_coccodrillo->x_immersione) 
     ||(pos_coccodrillo->x + LUNGHEZZA_COCCODRILLO >= X_PLAYGROUND) 
     ||(pos_coccodrillo->x <= BORDO_SINISTRO+1))
   {
-      animazione=true;
+      immersione=true;
             
       if(*i%2==0)
         pos_coccodrillo->idOggetto=ID_SPAZIO_VUOTO;
@@ -219,7 +219,7 @@ bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
       if(*i==9)
         pos_coccodrillo->idOggetto=ANNEGA_RANA;
       if(*i>9){
-        animazione=false;
+        immersione=false;
         *i=0;
         setTipoCoccodrillo(pos_coccodrillo);
         *idCoccodrillo=pos_coccodrillo->idOggetto;
@@ -233,71 +233,17 @@ bool animazioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
       }
     
     (*i)++;
-    napms(TIMEOUT_ANIMAZIONE);
+    napms(TIMEOUT_IMMERSIONE);
   }
   else{
     *i=0;
     napms(timeout);       
   }
 
-  return animazione;
+  return immersione;
 }
 
 
-/**
- * @brief PROCEDURA CHE AGGIORNA IL VETTORE "posizioni_entita" CON LE NUOVE POSIZIONI COMUNICATE
- *        DAI PROCESSI ALLA PIPE, CON LA STRUTTURA "valore_letto"
- * 
- * @param valore_letto DATI APPENA LETTI DALLA PIPE
- * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
- */
-void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
-
-  struct posizione valore_letto;
-
-    read(r_fd_coordinate,&valore_letto,sizeof(valore_letto));
-
-    if(valore_letto.idOggetto==ID_RANA){         
-      posizioni_entita[0].idOggetto=valore_letto.idOggetto;
-      posizioni_entita[0].x=valore_letto.x;
-      posizioni_entita[0].y=valore_letto.y;
-    }
-    else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
-      posizioni_entita[1].idOggetto=valore_letto.idOggetto; 
-      posizioni_entita[1].x=valore_letto.x;
-      posizioni_entita[1].y=valore_letto.y;
-    }
-    else if(valore_letto.idOggetto>=ID_PROIETTILE_PIANTA_1 && valore_letto.idOggetto<=ID_PROIETTILE_PIANTA_3){
-      for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
-        if (valore_letto.idOggetto==id){
-          posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
-          posizioni_entita[indice].x=valore_letto.x;
-          posizioni_entita[indice].y=valore_letto.y;
-        }
-      }
-    }
-    else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
-      for (int id=ID_PIANTA_1, indice=5; id <= ID_PIANTA_3; id++, indice++){
-        if (valore_letto.idOggetto==id){
-          posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
-          posizioni_entita[indice].x=valore_letto.x;
-          posizioni_entita[indice].y=valore_letto.y;
-        }
-      }
-    }
-    else if(valore_letto.idOggetto==ID_SPAZIO_VUOTO || (valore_letto.idOggetto>=ID_BUONO_DX && valore_letto.idOggetto<=ID_NEMICO_SX)){
-      for (int y=Y_PRIMOFLUSSO, indice=8; y >= Y_OTTAVOFLUSSO; y-=3, indice++){
-        if (valore_letto.y==y){
-          posizioni_entita[indice].idOggetto=valore_letto.idOggetto;  
-          posizioni_entita[indice].x=valore_letto.x;
-          posizioni_entita[indice].y=valore_letto.y;
-          posizioni_entita[indice].direzione=valore_letto.direzione;
-          posizioni_entita[indice].tipo=valore_letto.tipo;
-        }
-      }
-    }
-  
-}
 
 
 void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
@@ -311,7 +257,7 @@ void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
   segnaliCollisioni->nemicoColpito=INIT_VAL;
 
   segnaliCollisioni->disattivaProiettilePianta=false;
-  segnaliCollisioni->idProiettilePianta=INIT_VAL;
+  segnaliCollisioni->idProiettilePiantaColliso=INIT_VAL;
 
   segnaliCollisioni->idPiantaUccisa=INIT_VAL;
 
@@ -322,6 +268,49 @@ void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
     segnaliCollisioni->flagPuntiProgresso[i]=false;
   
 }
+
+
+/**
+ * @brief PROCEDURA CHE AGGIORNA IL VETTORE "posizioni_entita" CON LE NUOVE POSIZIONI COMUNICATE
+ *        DAI PROCESSI ALLA PIPE, CON LA STRUTTURA "valore_letto"
+ * 
+ * @param valore_letto DATI APPENA LETTI DALLA PIPE
+ * @param posizioni_entita VETTORE CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA"
+ */
+void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
+
+  struct posizione valore_letto;
+  read(r_fd_coordinate,&valore_letto,sizeof(valore_letto));
+
+  if(valore_letto.idOggetto==ID_RANA){         
+    posizioni_entita[0]=valore_letto;
+  }
+  else if(valore_letto.idOggetto==ID_PROIETTILE_RANA){
+    posizioni_entita[1]=valore_letto;
+  }
+  else if(valore_letto.idOggetto>=ID_PROIETTILE_PIANTA_1 && valore_letto.idOggetto<=ID_PROIETTILE_PIANTA_3){
+    for (int id=ID_PROIETTILE_PIANTA_3, indice=2; id >= ID_PROIETTILE_PIANTA_1; id--, indice++){
+      if (valore_letto.idOggetto==id){
+        posizioni_entita[indice]=valore_letto;
+      }
+    }
+  }
+  else if(valore_letto.idOggetto>=ID_PIANTA_1 && valore_letto.idOggetto<=ID_PIANTA_3){
+    for (int id=ID_PIANTA_1, indice=5; id <= ID_PIANTA_3; id++, indice++){
+      if (valore_letto.idOggetto==id){
+        posizioni_entita[indice]=valore_letto;
+      }
+    }
+  }
+  else if(valore_letto.idOggetto==ID_SPAZIO_VUOTO || (valore_letto.idOggetto>=ID_BUONO_DX && valore_letto.idOggetto<=ID_NEMICO_SX)){
+    for (int y=Y_PRIMOFLUSSO, indice=8; y >= Y_OTTAVOFLUSSO; y-=3, indice++){
+      if (valore_letto.y==y){
+        posizioni_entita[indice]=valore_letto;
+      }
+    }
+  }
+}
+
 
 
 /**
@@ -386,9 +375,9 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
   for (int i = 2; i < 5; i++)
   {
-    if(posizioni_entita[i].idOggetto==segnaliCollisioni->idProiettilePianta && posizioni_entita[i].x==-1){
+    if(posizioni_entita[i].idOggetto==segnaliCollisioni->idProiettilePiantaColliso && posizioni_entita[i].x==-1){
       segnaliCollisioni->disattivaProiettilePianta=false;
-      segnaliCollisioni->idProiettilePianta=INIT_VAL;
+      segnaliCollisioni->idProiettilePiantaColliso=INIT_VAL;
     }
   }
   //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
@@ -398,7 +387,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         if(posizioni_entita[1].x == posizioni_entita[indice].x){
           segnaliCollisioni->disattivaProiettileRana=true;
           segnaliCollisioni->disattivaProiettilePianta=true;
-          segnaliCollisioni->idProiettilePianta=posizioni_entita[indice].idOggetto;
+          segnaliCollisioni->idProiettilePiantaColliso=posizioni_entita[indice].idOggetto;
         }
       }
   } 
@@ -407,7 +396,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       if(posizioni_entita[0].y == posizioni_entita[indice].y){
         if(posizioni_entita[0].x+2 == posizioni_entita[indice].x){
           segnaliCollisioni->disattivaProiettilePianta=true;
-          segnaliCollisioni->idProiettilePianta=id;
+          segnaliCollisioni->idProiettilePiantaColliso=id;
           segnaliCollisioni->ranaAnnegata=true;
         }
       }
@@ -453,7 +442,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       playerInfo->punteggio+=1;
     }
   }
-
 }
 
 
@@ -510,10 +498,17 @@ int rilevaTana(struct posizione rana){
 }
 
 
+/**
+ * @brief 
+ * 
+ * @param finestra 
+ * @param x 
+ */
 void debug(WINDOW* finestra, int x){
   mvwprintw(finestra, 2, 3, "x- %d", x);
   wrefresh(finestra);
 }
+
 
 /**
  * @brief PROCEDURA CHE INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER LE INFORMAZIONI DI GIOCO
@@ -532,12 +527,21 @@ void initPlayerInfo(struct gameInfo *playerInfo){
 
 }
 
+
+
+/**
+ * @brief 
+ * 
+ * @param segnaliManche 
+ */
 void initSegnaliManche(struct segnaliManche *segnaliManche){
   segnaliManche->ranaMorta=false;
   segnaliManche->tempoScaduto=false;
   segnaliManche->tanaChiusa=false;
   segnaliManche->idTanaChiusa=INIT_VAL;
 }
+
+
 
 /**
  * @brief 
@@ -546,7 +550,7 @@ void initSegnaliManche(struct segnaliManche *segnaliManche){
  * @return true 
  * @return false 
  */
-bool checkPunteggio(struct gameInfo playerInfo){
+bool checkFinePartita(struct gameInfo playerInfo){
 
   if(playerInfo.vite==0 || playerInfo.taneRimaste==0)
     return true;
@@ -569,6 +573,92 @@ void calcolaPunteggio(struct gameInfo *playerInfo){
   }
 
 }
+
+
+
+
+/**
+ * @brief 
+ * 
+ * @param datiFineManche 
+ * @param playerInfo 
+ */
+void elaboraDatiFineManche(int datiFineManche, struct gameInfo *playerInfo){
+      int statusFineManche;
+      
+      playerInfo->punteggio=((WEXITSTATUS(datiFineManche) >> 3) & 0b11111);
+      statusFineManche= WEXITSTATUS(datiFineManche) & 0b111;
+
+      if (WIFEXITED(datiFineManche)) {
+
+        if(statusFineManche==6)
+          playerInfo->segnaliManche.ranaMorta=true;
+        else if(statusFineManche>=1 && statusFineManche<=5){
+          playerInfo->segnaliManche.tanaChiusa=true;
+          playerInfo->segnaliManche.idTanaChiusa=statusFineManche;
+        }
+        else if(statusFineManche==0)
+          playerInfo->segnaliManche.tempoScaduto=true;
+      }
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param r_fd_timerManche 
+ * @param playerInfo 
+ * @param segnaliCollisioni 
+ * @param status 
+ * @return true 
+ * @return false 
+ */
+bool controlloFineManche(struct gameInfo playerInfo, struct segnali segnaliCollisioni, int *status){
+
+  if(segnaliCollisioni.ranaAnnegata){
+    *status=6;
+    return false;
+  }
+  else if (segnaliCollisioni.idTanaChiusa>0)
+  {
+    *status=segnaliCollisioni.idTanaChiusa;
+    return false;  
+  }
+  else if (playerInfo.tempoResiduo==0)
+  {
+    *status=0;
+    return false;  
+  }
+
+  return true;
+}
+
+
+/**
+ * @brief 
+ * 
+ * @param playerInfo 
+ * @param statusFineManche 
+ * @return int 
+ */
+int combinaValori(struct gameInfo *playerInfo, int statusFineManche) {
+    if(playerInfo->punteggio<0)
+        playerInfo->punteggio=0;
+    
+    else if(playerInfo->punteggio>31)
+        playerInfo->punteggio=31;
+
+    unsigned char status = 0; // Usiamo un byte per la variabile status
+
+    // Memorizziamo i 5 bit del primo valore negli 5 bit più significativi
+    status |= playerInfo->punteggio << 3;
+
+    // Memorizziamo i 3 bit del secondo valore negli 3 bit meno significativi
+    status |= statusFineManche & 0b111;
+
+    return status;
+}
+
 
 
 /**
@@ -703,87 +793,4 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 
       break;
     }
-}
-
-
-/**
- * @brief 
- * 
- * @param datiFineManche 
- * @param playerInfo 
- */
-void elaboraDatiFineManche(int datiFineManche, struct gameInfo *playerInfo){
-      int statusFineManche;
-      
-      playerInfo->punteggio=((WEXITSTATUS(datiFineManche) >> 3) & 0b11111);
-      statusFineManche= WEXITSTATUS(datiFineManche) & 0b111;
-
-      if (WIFEXITED(datiFineManche)) {
-
-        if(statusFineManche==6)
-          playerInfo->segnaliManche.ranaMorta=true;
-        else if(statusFineManche>=1 && statusFineManche<=5){
-          playerInfo->segnaliManche.tanaChiusa=true;
-          playerInfo->segnaliManche.idTanaChiusa=statusFineManche;
-        }
-        else if(statusFineManche==0)
-          playerInfo->segnaliManche.tempoScaduto=true;
-      }
-}
-
-
-/**
- * @brief 
- * 
- * @param r_fd_timerManche 
- * @param playerInfo 
- * @param segnaliCollisioni 
- * @param status 
- * @return true 
- * @return false 
- */
-bool controlloFineManche(struct gameInfo playerInfo, struct segnali segnaliCollisioni, int *status){
-
-  if(segnaliCollisioni.ranaAnnegata){
-    *status=6;
-    return false;
-  }
-  else if (segnaliCollisioni.idTanaChiusa>0)
-  {
-    *status=segnaliCollisioni.idTanaChiusa;
-    return false;  
-  }
-  else if (playerInfo.tempoResiduo==0)
-  {
-    *status=0;
-    return false;  
-  }
-
-  return true;
-}
-
-
-/**
- * @brief 
- * 
- * @param playerInfo 
- * @param statusFineManche 
- * @return int 
- */
-int combinaValori(struct gameInfo *playerInfo, int statusFineManche) {
-    if(playerInfo->punteggio<0)
-        playerInfo->punteggio=0;
-    
-    else if(playerInfo->punteggio>31)
-        playerInfo->punteggio=31;
-
-    unsigned char status = 0; // Usiamo un byte per la variabile status
-
-    // Memorizziamo i 5 bit del primo valore negli 5 bit più significativi
-    status |= playerInfo->punteggio << 3;
-
-    // Memorizziamo i 3 bit del secondo valore negli 3 bit meno significativi
-    status |= statusFineManche & 0b111;
-
-    return status;
 }

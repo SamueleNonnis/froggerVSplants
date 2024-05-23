@@ -5,7 +5,6 @@
 /**
  * @brief 
  * 
- * @param gameBox 
  * @param sfondo 
  * @param schemaTane 
  */
@@ -164,13 +163,12 @@ void stampaSfondo(char *sfondo, int schemaTane[5]){
 }
 
 
+
 /**
  * @brief 
  * 
- * @param finestra 
- * @param playerInfo 
  */
-void stampaInfo(struct gameInfo playerInfo){
+void stampaInfo(){
 
   // Pulisce lo spazio sulla finestra
   for (int y = 1; y <= 3; y++) 
@@ -223,10 +221,10 @@ void stampaInfo(struct gameInfo playerInfo){
 }
 
 
+
 /**
  * @brief 
  * 
- * @param finestra 
  * @param entita 
  */
 void stampaSprite(struct posizione entita){
@@ -322,13 +320,11 @@ void stampaSprite(struct posizione entita){
 }
 
 
+
 /**
  * @brief 
  * 
- * @param infoWin 
- * @param gameBox 
  * @param posizioni_entita 
- * @param playerInfo 
  */
 void aggiornaGrafica(struct posizione posizioni_entita[NUMERO_ENTITA]){
   
@@ -345,12 +341,10 @@ void aggiornaGrafica(struct posizione posizioni_entita[NUMERO_ENTITA]){
 }
   
 
+
 /**
  * @brief 
  * 
- * @param infoWin 
- * @param gameBox 
- * @param playerInfo 
  */
 void graficaFineManche(){
   
@@ -371,11 +365,10 @@ void graficaFineManche(){
 }
 
 
+
 /**
  * @brief 
  * 
- * @param finestra 
- * @param playerInfo 
  */
 void graficaFinePartita(){
 
@@ -392,6 +385,7 @@ void graficaFinePartita(){
   napms(INTERVALLO_FINE_GIOCO);
 }
     
+
 
 /**
  * @brief 
@@ -411,7 +405,6 @@ void gameColors(){
   init_pair(6, COLOR_GREEN, COLOR_BLUE);
   init_pair(7, COLOR_BLACK, MARRONE_CUSTOM_COLOR);
 }
-
 
 /*---------------INIZIALIZZAZIONE DELLE SPRITE---------------*/
 
