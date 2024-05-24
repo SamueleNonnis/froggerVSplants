@@ -1,29 +1,34 @@
 #include "frogger_lib.h"
 
 
+
 /**
- * @brief 
+ * @brief ESEGUE LE PROCEDURE DI MOVIMENTO SULLA STRUTTURA DATI DEL COCCODRILLO
+ *        PER SPOSTARLO IN FUNZIONE DEL VALORE DEL PARAMETRO "DIREZIONE"
  * 
- * @param coccodrillo 
+ * @param coccodrillo PUNTATORE ALLA STRUTTURA DATI CONTENENTE LE COORDINATE DEL COCCODRILLO
  */
 void muoviCoccodrillo(struct posizione *coccodrillo)
 {
-  if (coccodrillo->direzione == 1)
-    muoviDestra(coccodrillo);
+  if (coccodrillo->direzione == VERSO_DESTRA) //SPOSTAMENTO A DESTRA
+    muoviDestra(coccodrillo);                 
   else
-    muoviSinistra(coccodrillo);
+    muoviSinistra(coccodrillo);               //SPOSTAMENTO A SINISTRA
 }
 
 
+
 /**
- * @brief 
+ * @brief ESEGUE LE PROCEDURE DI MOVIMENTO SULLA STRUTTURA DATI DELLA RANA PER SPOSTARLA
+ *        IN FUNZIONE DEL VALORE DEL TASTO PREMUTO DALL'UTENTE
  * 
- * @param posizioneOggetto 
- * @param tastoPremuto 
+ * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI CONTENENTE LE COORDINATE DELLA RANA
+ * @param tastoPremuto     VARIABILE CHE CONTIENE IL VALORE INTERO DEL TASTO PREMUTO DALL'UTENTE
  */
 void muoviRana(struct posizione *posizioneOggetto, int tastoPremuto)
 {
-  switch (tastoPremuto)
+  //SWITCH CASE SUL VALORE DEL TASTO PREMUTO E SUCCESSIVA MODIFICA DELLE COORDINATE DELL'OGGETTO
+  switch (tastoPremuto)            
   {
     case SU: 
       muoviSopra(posizioneOggetto);
@@ -44,25 +49,26 @@ void muoviRana(struct posizione *posizioneOggetto, int tastoPremuto)
 }
 
 
+
 /**
- * @brief 
+ * @brief DECREMENTA LE COORDINATE Y DI UN OGGETTO PER SPOSTARLO VERSO L'ALTO
  * 
- * @param posizioneOggetto 
+ * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DELL'OGGETTO DA SPOSTARE
  */
 void muoviSopra(struct posizione *posizioneOggetto)
 {
 
-  // Gestisce proiettile di rana
+  //GESTISCE MOVIMENTO PROIETTILE DI RANA
   if (posizioneOggetto->idOggetto == ID_PROIETTILE_RANA) {
     if (posizioneOggetto->y == 5)
-      posizioneOggetto->y = -1; // flag che disattiva il proiettile 
+      posizioneOggetto->y = HIDE;                             //NASCONDE L'OGGETTO 
     else if (posizioneOggetto->y > 5)
-      posizioneOggetto->y -= 1; // Sposta l'oggetto verso l'alto
+      posizioneOggetto->y -= PASSO_PROIETTILE_Y;              //SPOSTA IL PROIETTILE VERSO L'ALTO
   } 
-  // Gestisce rana
+  //GESTISCE MOVIMENTO RANA
   else{
     
-    // gestisce i bordi delle tane
+    //GESTISCE I BORDI DELLE TANE
     if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 1 && posizioneOggetto->x <= 10) || (posizioneOggetto->x + 3 >= 1 && posizioneOggetto->x + 3 <= 10)))
       posizioneOggetto->y += PASSOY;
     if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 21 && posizioneOggetto->x <= 35) || (posizioneOggetto->x + 3 >= 21 && posizioneOggetto->x + 3 <= 35)))
@@ -76,70 +82,73 @@ void muoviSopra(struct posizione *posizioneOggetto)
     if (posizioneOggetto->y - PASSOY < 5 && ((posizioneOggetto->x >= 121 && posizioneOggetto->x <= 130) || (posizioneOggetto->x + 3 >= 121 && posizioneOggetto->x + 3 <= 130)))
       posizioneOggetto->y += PASSOY;
 
-    // Verifica e gestisce gli overflow del bordo SUPERIORE della finestra ed il movimento della rana
+    //VERIFICA E GESTISCE GLI OVERFLOW DEL BORDO SUPERIORE DELLA FINESTRA ED IL MOVIMENTO DELLA RANA
     if (posizioneOggetto->y - ALTEZZA_OGGETTO - PASSOY < 0 || (posizioneOggetto->y > 0 && posizioneOggetto->y - 1 != 0)) {
       posizioneOggetto->y = (posizioneOggetto->y - PASSOY < 0) ? 2 : posizioneOggetto->y - PASSOY;
     }
   }
-
 }
 
+
+
 /**
- * @brief 
+ * @brief INCREMENTA LE COORDINATE Y DI UN OGGETTO PER SPOSTARLO VERSO IL BASSO
  * 
- * @param posizioneOggetto 
+ * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DELL'OGGETTO DA SPOSTARE
  */
 void muoviSotto(struct posizione *posizioneOggetto)
 {
-  // Se l'oggetto è un proiettile di pianta
+  //SE L'OGGETTO È UN PROIETTILE DI PIANTA
   if (posizioneOggetto->idOggetto >= ID_PROIETTILE_PIANTA_1 && posizioneOggetto->idOggetto <= ID_PROIETTILE_PIANTA_3) {
-    // Controlla e gestisce overflow del bordo INFERIORE
-    if (posizioneOggetto->y == Y_PLAYGROUND)
-      posizioneOggetto->y = -1; // nasconde l'oggetto
+    if (posizioneOggetto->y == Y_PLAYGROUND)                    //CONTROLLA E GESTISCE OVERFLOW DEL BORDO INFERIORE
+      posizioneOggetto->y = HIDE;                               //NASCONDE L'OGGETTO
     else if (posizioneOggetto->y < Y_PLAYGROUND)
-      posizioneOggetto->y += 1; // Sposta l'oggetto verso il basso
+      posizioneOggetto->y += PASSO_PROIETTILE_Y;                //OPPURE SPOSTA L'OGGETTO VERSO IL BASSO
   } 
-  else { // Altrimenti (rana)
-    // Controlla e gestisce overflow del bordo INFERIORE
-    if (posizioneOggetto->y + ALTEZZA_OGGETTO > MAXY)
-      posizioneOggetto->y = Y_PLAYGROUND - ALTEZZA_OGGETTO; // Riporta l'oggetto all'interno della finestra
+  //SE L'OGGETTO È LA RANA
+  else {
+    if (posizioneOggetto->y + ALTEZZA_OGGETTO > MAXY)           //CONTROLLA E GESTISCE OVERFLOW DEL BORDO INFERIORE
+      posizioneOggetto->y = Y_PLAYGROUND - ALTEZZA_OGGETTO;     //RIPORTA L'OGGETTO ALL'INTERNO DELLA FINESTRA
     else if (posizioneOggetto->y < Y_PLAYGROUND - ALTEZZA_OGGETTO)
-      posizioneOggetto->y += PASSOY; // Sposta l'oggetto verso il basso
+      posizioneOggetto->y += PASSOY;                            //ALTRIMENTI SPOSTA L'OGGETTO VERSO IL BASSO
   }
 }
 
 
+
 /**
- * @brief 
+ * @brief INCREMENTA LE COORDINATE X DI UN OGGETTO PER SPOSTARLO A DESTRA
  * 
- * @param posizioneOggetto 
+ * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DELL'OGGETTO DA SPOSTARE
  */
 void muoviDestra(struct posizione *posizioneOggetto)
 {
-  // in caso di overflow, ricolloca la rana all'interno della finestra
+  //IN CASO DI OVERFLOW, RICOLLOCA LA RANA ALL'INTERNO DELLA FINESTRA
   if (posizioneOggetto->x + LUNGHEZZA_RANA + PASSOX > X_PLAYGROUND-PASSOX){
     posizioneOggetto->x = X_PLAYGROUND - LUNGHEZZA_RANA;
   }
   else {
-    if (posizioneOggetto->idOggetto == ID_RANA) // Se è la rana
-      posizioneOggetto->x += PASSOX; // Sposta verso destra
-    else if (posizioneOggetto->x < X_PLAYGROUND) // Altrimenti, se non è la rana e non ha raggiunto il bordo DESTRO
-      posizioneOggetto->x += PASSOX; // Sposta verso destra
+    if (posizioneOggetto->idOggetto == ID_RANA)   //SE È LA RANA
+      posizioneOggetto->x += PASSOX;              //SPOSTA OGGETTO VERSO DESTRA
+    else if (posizioneOggetto->x < X_PLAYGROUND)  //ALTRIMENTI, SE NON È LA RANA E NON HA RAGGIUNTO IL BORDO DESTRO
+      posizioneOggetto->x += PASSOX;              //SPOSTA OGGETTO VERSO DESTRA
   }
 }
 
 
+
 /**
- * @brief 
+ * @brief DECREMENTA LE COORDINATE X DI UN OGGETTO PER SPOSTARLO A SINISTRA
  * 
- * @param posizioneOggetto 
+ * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DELL'OGGETTO DA SPOSTARE
  */
 void muoviSinistra(struct posizione *posizioneOggetto) {
-    // Controlla se l'oggetto è la rana e se la sua posizione consente lo spostamento verso sinistra
+    //CONTROLLA SE L'OGGETTO È LA RANA E SE LA SUA POSIZIONE CONSENTE LO SPOSTAMENTO VERSO SINISTRA
     if ((posizioneOggetto->idOggetto == ID_RANA && posizioneOggetto->x > 1 && posizioneOggetto->x - PASSOX != 2) || 
-        // Oppure, se l'oggetto non è la rana, controlla se la sua posizione consente lo spostamento verso sinistra
-        (posizioneOggetto->idOggetto != ID_RANA && posizioneOggetto->x > BORDO_SINISTRO)) {
-        // Sposta l'oggetto verso sinistra di un passo
-        posizioneOggetto->x -= PASSOX;
+      //OPPURE, SE L'OGGETTO NON È LA RANA, CONTROLLA SE LA SUA POSIZIONE CONSENTE LO SPOSTAMENTO VERSO SINISTRA
+      (posizioneOggetto->idOggetto != ID_RANA && posizioneOggetto->x > BORDO_SINISTRO)) 
+    {
+      // SPOSTA L'OGGETTO VERSO SINISTRA DI UN PASSO
+      posizioneOggetto->x -= PASSOX;
     }
 }

@@ -22,8 +22,9 @@
 
 
 /*--- MOVIMENTO ---*/
-#define PASSOY 3                    /*VALORE SPOSTAMENTO VERTICALE*/
-#define PASSOX 5                    /*VALORE SPOSTAMENTO ORIZZONTALE */
+#define PASSOY 3                    /*VALORE SPOSTAMENTO VERTICALE DEGLI OGGETTI*/
+#define PASSOX 5                    /*VALORE SPOSTAMENTO ORIZZONTALE DEGLI OGGETTI*/
+#define PASSO_PROIETTILE_Y 1        /*VALORE SPOSTAMENTO VERTICALE DEL PROIETTILE*/
 #define VERSO_DESTRA 1              /*DIREZIONE DI MOVIMENTO*/
 #define VERSO_SINISTRA 2            /*DIREZIONE DI MOVIMENTO*/
 
@@ -214,7 +215,7 @@ struct gameInfo playerInfo;                         //INFORMAZIONI SUL PROGRESSO
 struct segnali segnaliCollisioni;                   //STRUTTURA DATI CHE CONTIENE INFORMAZIONI SULLE COLLISIONI
 
 
-void produciCoordinate(struct posizione oggetto);   //PROCEDURE SPECIFICHE PER LA VERSIONE THREAD
+void produciCoordinate(struct posizione oggetto);   //PROCEDURE SPECIFICHE DELLA VERSIONE THREAD (NON EREDITATE DALLA VERSIONE PROCESSI)
 void consumaCoordinate(struct posizione *oggetto);
 void initDatiThread();
 
