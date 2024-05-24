@@ -3,10 +3,10 @@
 
 
 /**
- * @brief STAMPA L'AREA DI GIOCO OPPURE ALCUNE SCHERMATE
+ * @brief STAMPA L'AREA DI GIOCO E ALTRE SCHERMATE
  * 
  * @param finestra    PUNTATORE FINESTRA PER STAMPA AREA DI GIOCO O SCHERMATE DI GIOCO
- * @param sfondo      PUNTATIRE PER PASSAGGIO ID SFONDO
+ * @param sfondo      PUNTATORE PER PASSAGGIO ID SFONDO
  * @param schemaTane  SCHEMA PER TENERE TRACCIA DI QUALI TANE DEVONO ESSERE CHIUSE
  */
 void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]){        
@@ -187,7 +187,6 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
     for (int x = 1; x <= X_PLAYGROUND; x++) 
       mvwprintw(finestra, y, x, " ");
     
-
   //STAMPA BARRA DI AVANZAMENTO DEL TEMPO
   mvwprintw(finestra, 3, 14, "[");
   int num_caratteri = (int)((playerInfo.tempoResiduo/ISTANTE) * 115 / TEMPO_MANCHE);
@@ -361,8 +360,8 @@ void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizion
   wrefresh(infoWin);                                          //AGGIORNA FINESTRA INFORMAZIONI
   stampaSfondo(gameBox, "playGround", playerInfo.schemaTane); //STAMPA SPRITE AREA DI GIOCO SU FINESTRA ADEGUATA
   
-  for (int index = NUMERO_ENTITA-1; index >= 0; index--)      //STAMPA TUTTI GLI OGGETTI IN MOVIMENTO SULLA MAPPA
-    stampaSprite(gameBox, posizioni_entita[index]);          
+  for (int index = NUMERO_ENTITA-1; index >= 0; index--)      
+    stampaSprite(gameBox, posizioni_entita[index]);           //STAMPA TUTTI GLI OGGETTI IN MOVIMENTO SULLA MAPPA
 
   box(gameBox, 0, 0);                                         //STAMPA BORDO DELL'AREA DI GIOCO
   wrefresh(gameBox);                                          //AGGIORNA LA FINESTRA PER L'AREA DI GIOCO
@@ -461,7 +460,6 @@ char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    " _____   ____     ___     ____ 
 
 //SCHERMATA DI VINCITA
 char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND]={ 
-
                                                 "__   _____  _   _  __        _____ _   _ _",
                                                 "\\ \\ / / _ \\| | | | \\ \\      / /_ _| \\ | | |",
                                                 " \\ V / | | | | | |  \\ \\ /\\ / / | ||  \\| | |",
