@@ -88,7 +88,7 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
 
         if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){                 //SE RANA TRASPORTATA DA QUALCHE COCCODRILLO
             if(read(r_fd_trasporto,&ranaTrasportata,sizeof(ranaTrasportata))>0)//LETTURA DA PIPE DI COORDINATE AGGIORNATE DA THREAD COCCODRILLO
-                pos_rana.x=ranaTrasportata.x;                               //AGGIORNA LE COORDINATE DELLA RANA CON QUELLE DELLA RANA TRASPORTATA
+                pos_rana.x=ranaTrasportata.x;                               //AGGIORNA LE COORDINATE DELLA RANA CON QUELLE MODIFICATE DAL THREAD COCCODRILLO
         } 
         
         timeout(1);

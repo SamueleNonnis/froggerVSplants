@@ -24,6 +24,10 @@ void* coccodrillo(void* arg) {
     produciCoordinate(pos_coccodrillo);                                     //SI CARICANO LE COORDINATE SUL BUFFER CONDIVISO DAI THREAD
                 
     while(1) {
+
+        while (pause_flag) {
+            sleep(1);                                                       //ATTENDE FINO A QUANDO PAUSA VIENE INTERROTTA
+        }
                              
         if(segnaliCollisioni.nemicoColpito==flusso)                         //SE IL COCCODRILLO NEMICO VIENE COLPITO SI TRASFORMA IN BUONO
         {
@@ -80,8 +84,10 @@ void* rana(void* arg) {
 
     while(1) {   
         
-        timeout(1);
         tastoPremuto = getch();                                             //UTENTE PREME UN TASTO
+
+        if (tastoPremuto == PAUSA)                                          //PONE IN PAUSA LA MANCHE
+            pausaManche();
 
         pthread_mutex_lock(&mutex);
         muoviRana(&pos_rana, tastoPremuto);                                 //SI EFFETTUA IL MOVIMENTO DELLA RANA                            
@@ -121,6 +127,12 @@ void* pianta(void* arg) {
 
     startTime = time(NULL);                                                 //VIENE SALVATO IL VALORE DEL TEMPO ALL'AVVIO DEL THREAD
     while(1) {
+
+        while (pause_flag) {
+            sleep(1);                                                       //ATTENDE FINO A QUANDO PAUSA VIENE INTERROTTA
+        }
+
+
         currentTime = time(NULL);                                           //SI SALVA COSTANTEMENTE IL TEMPO ATTUALE
         tempoTrascorso = currentTime - startTime;                           //E SI CALCOLA IL TEMPO TRASCORSO
 
@@ -169,6 +181,10 @@ void* proiettile(void* arg) {
 
     while(1) {
 
+        while (pause_flag) {
+            sleep(1);                                                       //ATTENDE FINO A QUANDO PAUSA VIENE INTERROTTA
+        }
+
         //SE PROIETTILE E' ARRIVATO AL BORDO, HA COLLISO O MANCHE TERMINATA
         if((pos_proiettile.y==HIDE) || (termineManche==true) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePiantaColliso == pos_proiettile.idOggetto)){
             
@@ -202,6 +218,11 @@ void* timerManche(void* arg) {
 
     while (playerInfo.tempoResiduo>0)                                       //CICLO FINO A QUANDO IL TEMPO E' MAGGIORE DI 0
     {
+
+        while (pause_flag) {
+            sleep(1);                                                       //ATTENDE FINO A QUANDO PAUSA VIENE INTERROTTA
+        }
+
         napms(ISTANTE);                                                     //1 SECONDO DI ATTESA
         playerInfo.tempoResiduo-=ISTANTE;                                   //SI SOTTRAE 1 UNITA' AL TEMPO RESIDUO
     }
@@ -222,6 +243,10 @@ void* mancheControl(void* arg) {
     initSegnaliCollisioni();                                                //INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER SEGNALARE COLLISIONI
 
     while(1){
+
+        while (pause_flag) {
+            sleep(1);                                                       //ATTENDE FINO A QUANDO PAUSA VIENE INTERROTTA
+        }
 
         aggiornaPosizioni(posizioni_entita);                                //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA' (LEGGE DA BUFFER)
 

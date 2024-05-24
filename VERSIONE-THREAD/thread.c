@@ -85,8 +85,11 @@ void initDatiThread(){
 
   //INIZIALIZZA SEGNALE PER LO STATO DELLA MANCHE
   termineManche=false;
-} 
 
+  //INIZIALIZZA SEMAFORO, VARIABILI CONDIZIONALI E FLAG PER FUNZIONALITA' PAUSA DI GIOCO
+  pthread_mutex_t pause_mutex = PTHREAD_MUTEX_INITIALIZER;
+  pause_flag = false;
+} 
 
 
 /**
@@ -129,4 +132,17 @@ void consumaCoordinate(struct posizione *oggetto){
 
     pthread_cond_signal(&cond_producer);          //SEGNALA CONSUMO AL PRODUTTORE
   pthread_mutex_unlock(&mutex);                   //UNLOCK SUL MUTEX
+}
+
+
+
+/**
+ * @brief PROCEDURA CHE PONE IN PAUSA LA MANCHE QUANDO CHIAMATA
+ */
+void pausaManche() {
+
+  //MODIFICA IN MODO SICURO IL VALORE DEL FLAG
+  pthread_mutex_lock(&pause_mutex);
+  pause_flag = !pause_flag;
+  pthread_mutex_unlock(&pause_mutex);
 }

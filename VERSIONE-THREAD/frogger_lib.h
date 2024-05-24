@@ -57,6 +57,7 @@
 #define DESTRA 67                   /*FRECCIA DESTRA*/
 #define SPAZIO 32                   /*BARRA SPAZIATRICE*/
 #define QUIT 113                    /*TASTO 'Q'- QUIT*/
+#define PAUSA 112                   /*TASTO 'P'- PAUSA*/
 
 
 /*--- LOGICA ---*/
@@ -201,6 +202,9 @@ pthread_mutex_t mutex;                              //SEMAFORO PER EVITARE RACE 
 pthread_cond_t cond_producer;                       //VARIABILE DI CONDIZIONE PER PRODUTTORI
 pthread_cond_t cond_consumer;                       //VARTIABILE DI CONDIZIONE PER CONSUMATORE
 
+pthread_mutex_t pause_mutex;                        //SEMAFORO PER EVITARE RACE CONDITION SUL FLAG PAUSA    
+bool pause_flag;                                     //FLAG PER SEGNALARE LA PAUSA DI GIOCO
+
 WINDOW *infoWin;                                    //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
 WINDOW *gameBox;                                    //FINESTRA PER STAMPA AREA DI GIOCO
 
@@ -218,6 +222,7 @@ struct segnali segnaliCollisioni;                   //STRUTTURA DATI CHE CONTIEN
 void produciCoordinate(struct posizione oggetto);   //PROCEDURE SPECIFICHE DELLA VERSIONE THREAD (NON EREDITATE DALLA VERSIONE PROCESSI)
 void consumaCoordinate(struct posizione *oggetto);
 void initDatiThread();
+void pausaManche(); 
 
 /* ----------------- PROCEDURE E FUNZIONI -----------------*/
 /* --- THREAD ENTITA' ---*/
