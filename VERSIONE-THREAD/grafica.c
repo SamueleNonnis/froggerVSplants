@@ -375,7 +375,7 @@ void graficaFineManche(){
     stampaSfondo("tempoScaduto", NULL);           //STAMPA SCHERMATA CHE INDICA LA FINE DEL TEMPO CONCESSO PER LA MANCHE
   
   else if(playerInfo.segnaliManche.tanaChiusa)
-    stampaSfondo("tanaChiusa", NULL);             //STAMPA SCHERMATA CHE INDICA CHE È STATA RAGGIUNTA UNA TANA
+    stampaSfondo("tanaChiusa", NULL);             //STAMPA SCHERMATA CHE INDICA CHE E' STATA RAGGIUNTA UNA TANA
   
   napms(INTERVALLO_FINE_MANCHE);                  //TIMEOUT PRIMA DI INIZIARE NUOVA MANCHE
 }
@@ -393,7 +393,7 @@ void graficaFinePartita(){
   if(playerInfo.vite==0)
     stampaSfondo("sconfitta", NULL);                                        //SCHERMATA DI SCONFITTA SE VITE TERMINATE
   else
-    stampaSfondo("vittoria", NULL);                                         //SCHERMATA DI VITTORIA -> SIAMO A FINE PARTITA PERCHÈ TANE ESAURITE
+    stampaSfondo("vittoria", NULL);                                         //SCHERMATA DI VITTORIA -> SIAMO A FINE PARTITA PERCHE' TANE ESAURITE
 
   mvwprintw(gameBox,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio*1000);  //STAMPA PUNTEGGIO RAGGIUNTO
   wrefresh(gameBox);                                                        //REFRESH FINESTRA

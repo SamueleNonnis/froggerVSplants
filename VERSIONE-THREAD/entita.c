@@ -9,7 +9,7 @@
 void* coccodrillo(void* arg) {
     int flusso = *((int *) arg);                                            //ID DEL FLUSSO PASSATO PER ARGOMENTO
     
-    srand((unsigned int)(uintptr_t)&arg);                                   //COME SEED SI È SCELTO DI UTILIZZARE L'INDIRIZZO DEL PARAMETRO "ARG"
+    srand((unsigned int)(uintptr_t)&arg);                                   //COME SEED SI E' SCELTO DI UTILIZZARE L'INDIRIZZO DEL PARAMETRO "ARG"
                                                  
     struct posizione pos_coccodrillo;                                       //CONTIENE TUTTE LE INFORMAZIONI DEL COCCODRILLO
     bool immersione=false;                                                  //SI RIFERISCE ALL'IMMERSIONE DEL COCCODRILLO CATTIVO
@@ -69,7 +69,7 @@ void* rana(void* arg) {
     pthread_t threadProiettile;                                             //HANDLE PER IL THREAD PROIETTILE
     int tastoPremuto;                                                       //ID TASTO PREMUTO DALL'UTENTE
 
-    proiettileAttivo[0]=false;                                              //SEGNALA CHE IL PROIETTILE DELLA RANA NON È ATTIVO
+    proiettileAttivo[0]=false;                                              //SEGNALA CHE IL PROIETTILE DELLA RANA NON E' ATTIVO
 
     //NECESSARIO CONDIVIDERE POS_RANA TRA IL THREAD RANA E I THREAD COCCODRILLI
     //PER AGGIORNARE LA POSIZIONE DELLA RANA IN BASE AL MOVIMENTO DEI COCCODRILLI
@@ -89,7 +89,7 @@ void* rana(void* arg) {
         
         produciCoordinate(pos_rana);                                        //SI CARICANO LE COORDINATE SUL BUFFER CONDIVISO
         
-        if(tastoPremuto==SPAZIO && proiettileAttivo[0]==false){             //SE UTENTE SPARA PROIETTILE E PROIETTILE NON È GIÀ STATO SPARATO
+        if(tastoPremuto==SPAZIO && proiettileAttivo[0]==false){             //SE UTENTE SPARA PROIETTILE E PROIETTILE NON E' GIA' STATO SPARATO
             pthread_create(&threadProiettile, NULL, proiettile, &pos_rana); //AVVIO DEL THREAD PROIETTILE
             pthread_detach(threadProiettile);                               //IL THREAD PRINCIPALE SI DISTACCA DAL THREAD PROIETTILE PER NON BLOCCARE L'ELABORAZIONE
         }    
@@ -106,14 +106,14 @@ void* rana(void* arg) {
  */
 void* pianta(void* arg) {
     
-    srand((unsigned int)(uintptr_t)&arg);                                   //COME SEED SI È SCELTO DI UTILIZZARE L'INDIRIZZO DEL PARAMETRO "ARG"
+    srand((unsigned int)(uintptr_t)&arg);                                   //COME SEED SI E' SCELTO DI UTILIZZARE L'INDIRIZZO DEL PARAMETRO "ARG"
 
     struct posizione pos_pianta;                                            //CONTIENE TUTTE LE INFORMAZIONI DELLA PIANTA
     pthread_t threadProiettile;
     int idPianta = (*((int *) arg))+2;                                      //ID DELLA PIANTA PASSATO PER ARGOMENTO
     double startTime, currentTime, tempoTrascorso;                          //VARIABILI NECESSARIE PER TEMPORIZZARE LA GENERAZIONE DEL THREAD PROIETTILE
 
-    proiettileAttivo[idPianta-10]=false;                                    //SEGNALA CHE IL PROIETTILE DELLA PIANTA NON È ATTIVO
+    proiettileAttivo[idPianta-10]=false;                                    //SEGNALA CHE IL PROIETTILE DELLA PIANTA NON E' ATTIVO
     
     initPianta(&pos_pianta, idPianta);                                      //INIZIALIZZA LA STRUTTURA DATI IN BASE ALL'ID DELLA PIANTA
     
@@ -133,7 +133,7 @@ void* pianta(void* arg) {
             napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA);    //SI ATTENTE UN TEMPO CASUALE PRIMA CHE LA RANA RIAPPAIA
         }
 
-        //SE IL PROIETTILE NON È GIÀ STATO SPARATO ED È TRASCORSO L'INTERVALLO STABILITO
+        //SE IL PROIETTILE NON E' GIA' STATO SPARATO ED E' TRASCORSO L'INTERVALLO STABILITO
         //VIENE AVVIATO IL THREAD PROIETTILE
         if(proiettileAttivo[idPianta-10]==false && tempoTrascorso >= pos_pianta.intervalloProiettile/1000){
             pthread_create(&threadProiettile, NULL, proiettile, &pos_pianta);
@@ -165,23 +165,23 @@ void* proiettile(void* arg) {
     else if(pos_oggettoPartenza.idOggetto >= ID_PIANTA_1 && pos_oggettoPartenza.idOggetto<= ID_PIANTA_3)
         indexProiettile=pos_oggettoPartenza.idOggetto-10;                   //ID ARRAY PER SEGNALARE STATO PROIETTILI PIANTE
 
-    proiettileAttivo[indexProiettile]=true;                                 //VIENE SEGNALATO CHE IL PROIETTILE RELATIVO AL THREAD È ATTIVO
+    proiettileAttivo[indexProiettile]=true;                                 //VIENE SEGNALATO CHE IL PROIETTILE RELATIVO AL THREAD E' ATTIVO
 
     while(1) {
 
-        //SE PROIETTILE È ARRIVATO AL BORDO, HA COLLISO O MANCHE TERMINATA
+        //SE PROIETTILE E' ARRIVATO AL BORDO, HA COLLISO O MANCHE TERMINATA
         if((pos_proiettile.y==HIDE) || (termineManche==true) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePiantaColliso == pos_proiettile.idOggetto)){
             
             pos_proiettile.y=HIDE;                                          //PROIETTILE NASCOSTO DALLA MAPPA
             produciCoordinate(pos_proiettile);                              //SI CARICANO LE COORDINATE SUL BUFFER CONDIVISO
-            proiettileAttivo[indexProiettile]=false;                        //VIENE SEGNALATO CHE IL PROIETTILE NON È PIÙ ATTIVO
+            proiettileAttivo[indexProiettile]=false;                        //VIENE SEGNALATO CHE IL PROIETTILE NON E' PIU' ATTIVO
             pthread_exit(NULL);                                             //IL THREAD VIENE FATTO TERMINARE
         }
         //ALTRIMENTI SI ESEGUE IL MOVIMENTO
         else if(pos_proiettile.idOggetto == ID_PROIETTILE_RANA)
-	        muoviSopra(&pos_proiettile);                                    //SE IL PROIETTILE È DELLA RANA SI MUOVE VERSO L'ALTO
+	        muoviSopra(&pos_proiettile);                                    //SE IL PROIETTILE E' DELLA RANA SI MUOVE VERSO L'ALTO
         else 
-            muoviSotto(&pos_proiettile);                                    //SE È DELLA PIANTA SI MUOVE VERSO IL BASSO
+            muoviSotto(&pos_proiettile);                                    //SE E' DELLA PIANTA SI MUOVE VERSO IL BASSO
         
         produciCoordinate(pos_proiettile);                                  //SI CARICANO LE COORDINATE SUL BUFFER CONDIVISO
 
@@ -200,10 +200,10 @@ void* proiettile(void* arg) {
 void* timerManche(void* arg) {
     playerInfo.tempoResiduo=ISTANTE*TEMPO_MANCHE;                           //SI IMPOSTA IL TEMPO INIZIALE DELLA MANCHE
 
-    while (playerInfo.tempoResiduo>0)                                       //CICLO FINO A QUANDO IL TEMPO È MAGGIORE DI 0
+    while (playerInfo.tempoResiduo>0)                                       //CICLO FINO A QUANDO IL TEMPO E' MAGGIORE DI 0
     {
         napms(ISTANTE);                                                     //1 SECONDO DI ATTESA
-        playerInfo.tempoResiduo-=ISTANTE;                                   //SI SOTTRAE 1 UNITÀ AL TEMPO RESIDUO
+        playerInfo.tempoResiduo-=ISTANTE;                                   //SI SOTTRAE 1 UNITA' AL TEMPO RESIDUO
     }
 }
 
@@ -223,9 +223,9 @@ void* mancheControl(void* arg) {
 
     while(1){
 
-        aggiornaPosizioni(posizioni_entita);                                //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITÀ (LEGGE DA BUFFER)
+        aggiornaPosizioni(posizioni_entita);                                //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA' (LEGGE DA BUFFER)
 
-        gestoreCollisioni(posizioni_entita);                                //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE COLLISIONI TRA ENTITÀ
+        gestoreCollisioni(posizioni_entita);                                //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE COLLISIONI TRA ENTITA'
          
         aggiornaGrafica(posizioni_entita);                                  //STAMPA A VIDEO INFORMAZIONI DI GIOCO E OGGETTI
 

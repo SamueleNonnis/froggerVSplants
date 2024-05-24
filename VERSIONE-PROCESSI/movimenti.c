@@ -96,14 +96,14 @@ void muoviSopra(struct posizione *posizioneOggetto)
  */
 void muoviSotto(struct posizione *posizioneOggetto)
 {
-  //SE L'OGGETTO È UN PROIETTILE DI PIANTA
+  //SE L'OGGETTO E' UN PROIETTILE DI PIANTA
   if (posizioneOggetto->idOggetto >= ID_PROIETTILE_PIANTA_1 && posizioneOggetto->idOggetto <= ID_PROIETTILE_PIANTA_3) {
     if (posizioneOggetto->y == Y_PLAYGROUND)                    //CONTROLLA E GESTISCE OVERFLOW DEL BORDO INFERIORE
       posizioneOggetto->y = HIDE;                               //NASCONDE L'OGGETTO
     else if (posizioneOggetto->y < Y_PLAYGROUND)
       posizioneOggetto->y += PASSO_PROIETTILE_Y;                //OPPURE SPOSTA L'OGGETTO VERSO IL BASSO
   } 
-  //SE L'OGGETTO È LA RANA
+  //SE L'OGGETTO E' LA RANA
   else {
     if (posizioneOggetto->y + ALTEZZA_OGGETTO > MAXY)           //CONTROLLA E GESTISCE OVERFLOW DEL BORDO INFERIORE
       posizioneOggetto->y = Y_PLAYGROUND - ALTEZZA_OGGETTO;     //RIPORTA L'OGGETTO ALL'INTERNO DELLA FINESTRA
@@ -126,9 +126,9 @@ void muoviDestra(struct posizione *posizioneOggetto)
     posizioneOggetto->x = X_PLAYGROUND - LUNGHEZZA_RANA;
   }
   else {
-    if (posizioneOggetto->idOggetto == ID_RANA)   //SE È LA RANA
+    if (posizioneOggetto->idOggetto == ID_RANA)   //SE E' LA RANA
       posizioneOggetto->x += PASSOX;              //SPOSTA OGGETTO VERSO DESTRA
-    else if (posizioneOggetto->x < X_PLAYGROUND)  //ALTRIMENTI, SE NON È LA RANA E NON HA RAGGIUNTO IL BORDO DESTRO
+    else if (posizioneOggetto->x < X_PLAYGROUND)  //ALTRIMENTI, SE NON E' LA RANA E NON HA RAGGIUNTO IL BORDO DESTRO
       posizioneOggetto->x += PASSOX;              //SPOSTA OGGETTO VERSO DESTRA
   }
 }
@@ -141,9 +141,9 @@ void muoviDestra(struct posizione *posizioneOggetto)
  * @param posizioneOggetto PUNTATORE ALLA STRUTTURA DATI DELL'OGGETTO DA SPOSTARE
  */
 void muoviSinistra(struct posizione *posizioneOggetto) {
-    //CONTROLLA SE L'OGGETTO È LA RANA E SE LA SUA POSIZIONE CONSENTE LO SPOSTAMENTO VERSO SINISTRA
+    //CONTROLLA SE L'OGGETTO E' LA RANA E SE LA SUA POSIZIONE CONSENTE LO SPOSTAMENTO VERSO SINISTRA
     if ((posizioneOggetto->idOggetto == ID_RANA && posizioneOggetto->x > 1 && posizioneOggetto->x - PASSOX != 2) || 
-      //OPPURE, SE L'OGGETTO NON È LA RANA, CONTROLLA SE LA SUA POSIZIONE CONSENTE LO SPOSTAMENTO VERSO SINISTRA
+      //OPPURE, SE L'OGGETTO NON E' LA RANA, CONTROLLA SE LA SUA POSIZIONE CONSENTE LO SPOSTAMENTO VERSO SINISTRA
       (posizioneOggetto->idOggetto != ID_RANA && posizioneOggetto->x > BORDO_SINISTRO)) 
     {
       // SPOSTA L'OGGETTO VERSO SINISTRA DI UN PASSO

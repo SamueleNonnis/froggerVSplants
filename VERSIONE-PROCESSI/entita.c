@@ -11,7 +11,7 @@
  */
 void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int flusso){
     
-    srand(getpid());                                                        //COME SEED SI È SCELTO DI UTILIZZARE IL PID DEL PROCESSO               
+    srand(getpid());                                                        //COME SEED SI E' SCELTO DI UTILIZZARE IL PID DEL PROCESSO               
     struct posizione pos_coccodrillo, tmp_rana;                             //CONTENGONO TUTTE LE INFORMAZIONI DEL COCCODRILLO E DELLA RANA DA TRASPORTARE
     struct segnali segnaliCollisioni;                                       //CONTIENE TUTTE LE INFORMAZIONI SULLE COLLISIONI
     bool immersione=false;                                                  //immersione: SI RIFERISCE ALL'IMMERSIONE DEL COCCODRILLO CATTIVO
@@ -96,8 +96,8 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
         muoviRana(&pos_rana, tastoPremuto);                                 //SI EFFETTUA IL MOVIMENTO DELLA RANA                            
         write(w_fd_coordinate,&pos_rana,sizeof(pos_rana));                  //SCRITTURA SU PIPE DELLE COORDINATE
 
-        waitpid(pid_proiettile, &statusProiettile, WNOHANG);                //SI ATTENTE LA TERMINAZIONE DI UN EVENTUALE PROCESSO PROIETTILE CHE È STATO AVVIATO
-        if(tastoPremuto==SPAZIO && statusProiettile==0){                    //SE UTENTE SPARA PROIETTILE E PROIETTILE NON È GIÀ STATO SPARATO
+        waitpid(pid_proiettile, &statusProiettile, WNOHANG);                //SI ATTENTE LA TERMINAZIONE DI UN EVENTUALE PROCESSO PROIETTILE CHE E' STATO AVVIATO
+        if(tastoPremuto==SPAZIO && statusProiettile==0){                    //SE UTENTE SPARA PROIETTILE E PROIETTILE NON E' GIA' STATO SPARATO
             pid_proiettile=fork();                                          //AVVIO DEL PROCESSO PROIETTILE
             statusProiettile=1;                                             //SEGNALA ATTIVAZIONE PROIETTILE
             //FIGLIO PROIETTILE
@@ -125,7 +125,7 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
  */
 void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
 
-    srand(getpid());                                                        //COME SEED SI È SCELTO DI UTILIZZARE IL PID DEL PROCESSO
+    srand(getpid());                                                        //COME SEED SI E' SCELTO DI UTILIZZARE IL PID DEL PROCESSO
     struct posizione pos_pianta;                                            //CONTIENE TUTTE LE INFORMAZIONI DELLA PIANTA
     struct segnali segnaliCollisioni;                                       //CONTIENE LE INFORMAZIONI RIGUARDO LE COLLISIONI
     int pid_proiettile, statusProiettile=0;                                 //PID DEL PROIETTILE, VARIABILE CHE SEGNALA LO STATUS DEL PROIETTILE
@@ -148,7 +148,7 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
         }
 
         waitpid(pid_proiettile, &statusProiettile, WNOHANG);                //ATTENTE UN EVENTUALE PROCESSO PROIETTILE AVVIATO
-        if(statusProiettile==0){                                            //SE PROIETTILE NON È GIÀ STATO SPARATO
+        if(statusProiettile==0){                                            //SE PROIETTILE NON E' GIA' STATO SPARATO
             pid_proiettile=fork();                                          //ESEGUE FORK E AVVIA PROCESSO PROIETTILE
             statusProiettile=1;
             //FIGLIO PROIETTILE
@@ -181,7 +181,7 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
  */
 void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile){
 
-    srand(getpid());                                                        //COME SEED SI È SCELTO DI UTILIZZARE IL PID DEL PROCESSO
+    srand(getpid());                                                        //COME SEED SI E' SCELTO DI UTILIZZARE IL PID DEL PROCESSO
     struct posizione pos_proiettile;                                        //CONTIENE TUTTE LE INFORMAZIONI DEL PROIETTILE
     struct segnali segnaliCollisioni;                                       //CONTIENE LE INFORMAZIONI RIGUARDO LE COLLISIONI
   
@@ -193,7 +193,7 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
     while(1) {
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
 
-        //SE PROIETTILE È ARRIVATO AL BORDO O HA COLLISO
+        //SE PROIETTILE E' ARRIVATO AL BORDO O HA COLLISO
         if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePiantaColliso == pos_proiettile.idOggetto)){
             pos_proiettile.y=HIDE;                                          //NASCONDE PROIETTILE DA MAPPA
             write(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile));  //SCRITTURA SU PIPE DELLE COORDINATE DEL PROIETTILE NASCOSTO
@@ -222,11 +222,11 @@ void timerManche(int w_fd_timerManche){
 
     int tempoResiduo=ISTANTE*TEMPO_MANCHE;                                  //SI IMPOSTA IL TEMPO INIZIALE DELLA MANCHE
 
-    while (tempoResiduo>0)                                                  //CICLO FINO A QUANDO IL TEMPO È MAGGIORE DI 0
+    while (tempoResiduo>0)                                                  //CICLO FINO A QUANDO IL TEMPO E' MAGGIORE DI 0
     {
         write(w_fd_timerManche,&tempoResiduo,sizeof(int));                  //SCRIVE SU PIPE IL VALORE DEL TEMPO
         napms(ISTANTE);                                                     //1 SECONDO DI ATTESA
-        tempoResiduo-=ISTANTE;                                              //SI SOTTRAE 1 UNITÀ AL TEMPO RESIDUO
+        tempoResiduo-=ISTANTE;                                              //SI SOTTRAE 1 UNITA' AL TEMPO RESIDUO
     }
     write(w_fd_timerManche,&tempoResiduo,sizeof(int));                      //SCRIVE SU PIPE IL VALORE DEL TEMPO
     exit(0);                                                                //TERMINA IL PROCESSO SE tempoResiduo==0
@@ -253,14 +253,14 @@ int mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, s
     initPosizioniEntita(posizioni_entita);                                  //INIZIALIZZA LA STRUTTURA DATI PER LE POSIZIONI DELLE ENTITA
     initSegnaliCollisioni(&segnaliCollisioni);                              //INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER SEGNALARE COLLISIONI
 
-    bool mancheAttiva=true;                                                 //SEGNALA CHE LA MANCHE È INIZIATA
+    bool mancheAttiva=true;                                                 //SEGNALA CHE LA MANCHE E' INIZIATA
     int statusFineManche=INIT_VAL;                                          //INIZIALISSA LA VARIABILE PER LO STATUS DELLA MANCHE     
 
     while(mancheAttiva){
             
-        aggiornaPosizioni(r_fd_coordinate, posizioni_entita);               //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITÀ (LEGGE DA PIPE COORDINATE)
+        aggiornaPosizioni(r_fd_coordinate, posizioni_entita);               //AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE POSIZIONI DELLE ENTITA' (LEGGE DA PIPE COORDINATE)
 
-        gestoreCollisioni(r_fd_timerManche, posizioni_entita, &segnaliCollisioni, playerInfo);//AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE COLLISIONI TRA ENTITÀ E LEGGE IL TEMPO MANCHE
+        gestoreCollisioni(r_fd_timerManche, posizioni_entita, &segnaliCollisioni, playerInfo);//AGGIORNA LA STRUTTURA DATI CHE TIENE TRACCIA DELLE COLLISIONI TRA ENTITA' E LEGGE IL TEMPO MANCHE
            
         aggiornaGrafica(infoWin, gameBox, posizioni_entita, *playerInfo);   //STAMPA A VIDEO INFORMAZIONI DI GIOCO E OGGETTI
 
