@@ -191,12 +191,12 @@ char vita[LUNGHEZZA_VITA];
 /* ----------------- PROCEDURE E FUNZIONI -----------------*/
 
 /* --- PROCESSI ENTITA' ---*/
-void rana(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int r_fd_trasporto);
-void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_mancheAttiva, int r_fd_segnali, int flusso);
-void pianta(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int idPianta);
+void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto);
+void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int flusso);
+void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta);
 void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
 void timerManche(int w_fd_timerManche);
-int mancheControl(int w_fd_mancheAttiva, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+int mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
 
 
 /* --- GRAFICA ---*/

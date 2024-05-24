@@ -6,17 +6,15 @@
  * 
  * @param w_fd_coordinate       FILE DESCRIPTOR SCRITTURA PIPE COORDINATE
  * @param w_fd_trasporto        FILE DESCRIPTOR SCRITTURA PIPE COORDINATE TRASPORTO RANA
- * @param r_fd_mancheAttiva     FILE DESCRIPTOR LETTURA PIPE SEGNALE MANCHE
  * @param r_fd_segnali          FILE DESCRIPTOR LETTURA PIPE SEGNALI COLLISIONI
  * @param flusso                ID FLUSSO COCCODRILLO
  */
-void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_mancheAttiva, int r_fd_segnali, int flusso){
+void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int flusso){
     
     srand(getpid());                                                        //COME SEED SI È SCELTO DI UTILIZZARE IL PID DEL PROCESSO               
     struct posizione pos_coccodrillo, tmp_rana;                             //CONTENGONO TUTTE LE INFORMAZIONI DEL COCCODRILLO E DELLA RANA DA TRASPORTARE
     struct segnali segnaliCollisioni;                                       //CONTIENE TUTTE LE INFORMAZIONI SULLE COLLISIONI
-    bool immersione=false, mancheAttiva=true;                               //immersione: SI RIFERISCE ALL'IMMERSIONE DEL COCCODRILLO CATTIVO
-                                                                            //mancheAttiva: SEGNALA LO STATO DELLA MANCHE AL PROCESSO
+    bool immersione=false;                                                  //immersione: SI RIFERISCE ALL'IMMERSIONE DEL COCCODRILLO CATTIVO
     int i=0, timeout;                                                       //i: UTILIZZATA PER CONTEGGIO ITERAZIONI
                                                                             //timeout: TEMPO ATTESO PRIMA DI GENERARE NUOVE COORDINATE
 
@@ -29,8 +27,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_mancheAttiva,
         
     write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));        //SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA
     
-    while(mancheAttiva) {
-        read(r_fd_mancheAttiva,&mancheAttiva,sizeof(mancheAttiva));         //LEGGE DA PIPE LO STATO DELLA MANCHE
+    while(1) {
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
             
         if(segnaliCollisioni.nemicoColpito==flusso)                         //SE IL COCCODRILLO NEMICO VIENE COLPITO SI TRASFORMA IN BUONO
@@ -59,7 +56,6 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_mancheAttiva,
 
         write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));    //SCRITTURA SU PIPE DELLE COORDINATE DEL COCCODRILLO    
     }
-    exit(0);                                                                //TERMINA IL PROCESSO SE mancheAttiva=FALSE
 }
 
 
@@ -69,11 +65,10 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_mancheAttiva,
  * @brief PROCESSO RANA
  * 
  * @param w_fd_coordinate       FILE DESCRIPTOR SCRITTURA PIPE COORDINATE
- * @param r_fd_mancheAttiva     FILE DESCRIPTOR LETTURA PIPE SEGNALE MANCHE
  * @param r_fd_segnali          FILE DESCRIPTOR LETTURA PIPE SEGNALI COLLISIONI
  * @param r_fd_trasporto        FILE DESCRIPTOR LETTURA PIPE COORDINATE TRASPORTO RANA
  */
-void rana(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int r_fd_trasporto){
+void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
 
     struct posizione pos_rana, ranaTrasportata;                             //CONTENGONO TUTTE LE INFORMAZIONI DELLA RANA E DELLA RANA TRASPORTATA   
     struct segnali segnaliCollisioni;                                       //CONTIENE TUTTE LE INFORMAZIONI SULLE COLLISIONI
@@ -81,7 +76,6 @@ void rana(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int r_fd
     int pid_proiettile, tastoPremuto, statusProiettile=0;                   //pid_proiettile: PID DEL PROIETTILE
                                                                             //tastoPremuto: ID TASTO PREMUTO DALL'UTENTE
                                                                             //statusProiettile: MEMORIZZA LO STATO DEL PROIETTILE 
-    bool mancheAttiva=true;                                                 //SEGNALA LO STATO DELLA MANCHE AL PROCESSO
 
     initRana(&pos_rana);                                                    //INIZIALIZZA LA STRUTTURA CHE CONTIENE I DATI DELLA RANA        
     initRana(&ranaTrasportata);                                             //INIZIALIZZA LA STRUTTURA CHE CONTIENE I DATI DELLA RANA TRASPORTATA    
@@ -89,8 +83,7 @@ void rana(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int r_fd
     
     write(w_fd_coordinate,&pos_rana,sizeof(pos_rana));                      //SCRITTURA SU PIPE DELLE COORDINATE
 
-    while(mancheAttiva) {
-        read(r_fd_mancheAttiva,&mancheAttiva,sizeof(mancheAttiva));         //LEGGE DA PIPE LO STATO DELLA MANCHE
+    while(1) {
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
 
         if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){                 //SE RANA TRASPORTATA DA QUALCHE COCCODRILLO
@@ -118,7 +111,6 @@ void rana(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int r_fd
             }
         }                                           
     }
-    exit(0);                                                                //TERMINA IL PROCESSO SE mancheAttiva=FALSE
 }
 
 
@@ -128,18 +120,16 @@ void rana(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int r_fd
  *        I PROCESSI PIANTA SONO 3, IDENTIFICATI IN BASE AL LORO ID
  * 
  * @param w_fd_coordinate       FILE DESCRIPTOR SCRITTURA PIPE COORDINATE
- * @param r_fd_mancheAttiva     FILE DESCRIPTOR LETTURA PIPE SEGNALE MANCHE
  * @param r_fd_segnali          FILE DESCRIPTOR LETTURA PIPE SEGNALI COLLISIONI
  * @param idPianta              ID PIANTA
  */
-void pianta(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int idPianta){
+void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
 
     srand(getpid());                                                        //COME SEED SI È SCELTO DI UTILIZZARE IL PID DEL PROCESSO
     struct posizione pos_pianta;                                            //CONTIENE TUTTE LE INFORMAZIONI DELLA PIANTA
     struct segnali segnaliCollisioni;                                       //CONTIENE LE INFORMAZIONI RIGUARDO LE COLLISIONI
     int pid_proiettile, statusProiettile=0;                                 //PID DEL PROIETTILE, VARIABILE CHE SEGNALA LO STATUS DEL PROIETTILE
     int intervalloProiettile=(rand()%MAX_INTERVALLO_P)+MIN_INTERVALLO_P;    //INTERVALLO PER GENERARE PROIETTILE PIANTA
-    bool mancheAttiva=true;                                                 //SEGNALA LO STATO DELLA MANCHE
     
 
     initPianta(&pos_pianta, idPianta);                                      //INIZIALIZZA LA STRUTTURA PER I DATI DELLA PIANTA
@@ -147,8 +137,7 @@ void pianta(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int id
     
     write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));                  //SCRITTURA SU PIPE DELLE COORDINATE INIZIALIZZATE
     
-    while(mancheAttiva){
-        read(r_fd_mancheAttiva,&mancheAttiva,sizeof(mancheAttiva));         //LEGGE DA PIPE LO STATO DELLA MANCHE
+    while(1){
         read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
         
         if(segnaliCollisioni.idPiantaUccisa==idPianta){                     //SE L'ID DELLA PIANTA UCCISA CORRISPONDE A QUELLO DEL PROCESSO
@@ -176,7 +165,6 @@ void pianta(int w_fd_coordinate, int r_fd_mancheAttiva, int r_fd_segnali, int id
 
         napms(PRINT_TIME_PIANTA);                                           //TEMPORIZZAZIONE DELL'ELABORAZIONE
     } 
-    exit(0);                                                                //TERMINA IL PROCESSO SE mancheAttiva=FALSE
 }
 
 
@@ -249,7 +237,6 @@ void timerManche(int w_fd_timerManche){
 /**
  * @brief PROCESSO MANCHE CONTROL
  * 
- * @param w_fd_mancheAttiva     FILE DESCRIPTOR SCRITTURA PIPE SEGNALI STATO MANCHE
  * @param w_fd_segnali          FILE DESCRIPTOR SCRITTURA PIPE SEGNALI COLLISIONI
  * @param r_fd_coordinate       FILE DESCRIPTOR LETTURA PIPE COORDINATE
  * @param r_fd_timerManche      FILE DESCRIPTOR LETTURA PIPE TEMPO RESIDUO MANCHE
@@ -258,7 +245,7 @@ void timerManche(int w_fd_timerManche){
  * @param gameBox               PUNTATORE FINESTRA PER STAMPARE AREA DI GIOCO
  * @return int                  VALORE DI RITORNO PER TRASMETTERE IL PUNTEGGIO E LO STATUS AL TERMINE DELLA MANCHE
  */
-int mancheControl(int w_fd_mancheAttiva, int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox){
+int mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox){
 
     struct posizione posizioni_entita[NUMERO_ENTITA];                       //STRUTTURA DATI PER MEMORIZZARE LE POSIZIONI DELLE ENTITA
     struct segnali segnaliCollisioni;                                       //STRUTTURA DATI UTILIZZATA PER SEGNALARE COLLISIONI
@@ -280,7 +267,6 @@ int mancheControl(int w_fd_mancheAttiva, int w_fd_segnali, int r_fd_coordinate, 
         mancheAttiva=controlloFineManche(*playerInfo, segnaliCollisioni, &statusFineManche);//CHECK DELLO STATO DELLA MANCHE
         
         write(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));   //SCRIVE SU PIPE LA STRUTTURA DATI AGGIORNATA PER LE COLLISIONI
-        write(w_fd_mancheAttiva,&mancheAttiva,sizeof(mancheAttiva));        //SCRIVE SU PIPE IL SEGNALE PER LO STATO DELLA MANCHE
     }
 
     return combinaValori(playerInfo, statusFineManche);                     //RESTITUISCE LE INFORMAZIONI SULLA MANCHE E DEL GIOCATORE (PUNTEGGIO, ETC)
