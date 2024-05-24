@@ -220,6 +220,18 @@ void stampaInfo(){
   else
     mvwprintw(infoWin, 1, 1, "[%d TANA RIMASTA]", playerInfo.taneRimaste - 1);
   
+  //STAMPA OPZIONE PAUSA E SEGNALA CHE IL GIOCO E' IN PAUSA
+  if(!pause_flag){
+    wattron(infoWin, COLOR_PAIR(2));
+      mvwprintw(infoWin, 1, 23, "[PRESS <P> TO PAUSE   THE GAME]");
+    wattroff(infoWin, COLOR_PAIR(2));
+  }
+  else if(pause_flag) {
+    wattron(infoWin, COLOR_PAIR(1));
+      mvwprintw(infoWin, 1, 23, "[PRESS <P> TO RESTART THE GAME]");
+    wattroff(infoWin, COLOR_PAIR(1));
+  }
+
   //STAMPA IL PUNTEGGIO
   mvwprintw(infoWin, 1, X_PLAYGROUND / 2 - 5, "[SCORE: %d]", playerInfo.punteggio * 1000);
   
