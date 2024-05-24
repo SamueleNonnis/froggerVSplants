@@ -130,8 +130,3 @@ void consumaCoordinate(struct posizione *oggetto){
     pthread_cond_signal(&cond_producer);          //SEGNALA CONSUMO AL PRODUTTORE
   pthread_mutex_unlock(&mutex);                   //UNLOCK SUL MUTEX
 }
-
-
-
-
-
