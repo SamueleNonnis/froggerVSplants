@@ -1,7 +1,5 @@
 #include "frogger_lib.h"
 
-
-
 /**
  * @brief STAMPA L'AREA DI GIOCO E ALTRE SCHERMATE
  * 

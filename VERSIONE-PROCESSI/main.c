@@ -1,44 +1,46 @@
 #include "frogger_lib.h"
+
 int main(){
 
-    int tastoPremuto;               /*TASTO PREMUTO DALL'UTENTE*/
-    struct gameInfo playerInfo;     /*INFORMAZIONI SUL PROGRESSO DEL GIOCATORE*/
+    int tastoPremuto;                                               //CONTIENE IL VALORE DEL TASTO PREMUTO DALL'UTENTE
+    struct gameInfo playerInfo;                                     //STRUTTURA DATI CHE CONTIENE LE INFORMAZIONI SUL GIOCATORE
     
-    initscr();     
-    gameColors();
-    noecho();                       
-    curs_set(0); 
-    refresh();
+    initscr();                                                      //INIZIALIZZA SCHERMO NCURSES
+    gameColors();                                                   //INIZIALIZZA COLORI
+    noecho();                                                       //DISABILITA STAMPA CARATTERI INSERITI DA TASTIERA
+    curs_set(0);                                                    //NASCONDE CURSORE
+    refresh();                                                      //AGGIORNA SCHERMO
 
-    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       /*FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
-    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            /*FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO*/
+    WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       //CREA FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO
+    WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            //CREA FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO
 
-    while (tastoPremuto != QUIT)
+    while (tastoPremuto != QUIT)                                    //CICLO FINO A QUANDO L'UTENTE PREME TASTO PER TERMINARE IL PROGRAMMA
     {
-        initPlayerInfo(&playerInfo);
+        initPlayerInfo(&playerInfo);                                //INIZIALIZZA STRUTTURA DATI CHE CONTIENE LE INFORMAZIONI SUL GIOCATORE
         
-        stampaSfondo(gameBox, "benvenuto", NULL);    
+        stampaSfondo(gameBox, "benvenuto", NULL);                   //STAMPA SPRITE PER LA SCHERMATA DI BENVENUTO
         
-        tastoPremuto = getch();   
+        tastoPremuto = getch();                                     //REGISTRA TASTO PREMUTO DALLÌ'UTENTE
 
-        if(tastoPremuto == SPAZIO){  
+        if(tastoPremuto == SPAZIO){                                 //SE L'UTENTE AVVIA UNA MANCHE
 
-            while (!checkFinePartita(playerInfo)){
+            //MASSIMO 5 CICLI (5 VITE, 5 TANE)
+            while (!checkFinePartita(playerInfo)){                  //CICLO CON CHECK DELLE CONDIZIONI DI FINE PARTITA AD OGNI ITERAZIONE
 
-                initSegnaliManche(&playerInfo.segnaliManche);
+                initSegnaliManche(&playerInfo.segnaliManche);       //INIZIALIZZA I SEGNALI UTILIZZATI PER GESTIRE LO STATO DELLA MANCHE
                 
-                gestoreProcessi(&playerInfo, infoWin, gameBox);
+                gestoreProcessi(&playerInfo, infoWin, gameBox);     //PROCEDURA CHE AVVIA I PROCESSI ATTIVI DURANTE LA MANCHE (RANA, PIANTE, MANCHE CONTROL, TIMER)
 
-                calcolaPunteggio(&playerInfo);
+                calcolaPunteggio(&playerInfo);                      //CALCOLA IL PUNTEGGIO DOPO LA FINE DI OGNI MANCHE
 
-                graficaFineManche(infoWin, gameBox, playerInfo);
+                graficaFineManche(infoWin, gameBox, playerInfo);    //STAMPA LA SCHERMATA CHE MOSTRA L'ESITO DELLA MANCHE
             }   
 
-            /*QUANDO VITE TERMINATE, O TUTTE LE TANE CHIUSE, SI STAMPA IL PUNTEGGIO DI FINE PARTITA E IL GIOCO RIPARTE*/
+            //QUANDO VITE TERMINATE, O TUTTE LE TANE CHIUSE, SI STAMPA IL PUNTEGGIO DI FINE PARTITA E IL GIOCO RIPARTE
             graficaFinePartita(gameBox, playerInfo);
         }                              
     }
-
-    endwin();                                                 
-    exit(0);  
+                                                                    //(UTENTE HA TERMINATO IL PROGRAMMA, TASTO Q PREMUTO)
+    endwin();                                                       //CHIUSURA FINESTRA                                      
+    exit(0);                                                        //TERMINO IL PROGRAMMA
 }

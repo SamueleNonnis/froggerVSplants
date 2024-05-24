@@ -8,7 +8,6 @@
 #include <string.h>
 #include <fcntl.h>
 
-
 /*--- GRAFICA E GESTIONE SCHERMO ---*/
 #define MAXY 43                     /*RIGHE SCHERMO INIZIALE - STDSCR*/
 #define MAXX 132                    /*RIGHE SCHERMO INIZIALE - STDSCR*/

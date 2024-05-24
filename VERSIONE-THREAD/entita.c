@@ -1,7 +1,5 @@
 #include"frogger_lib.h"
 
-
-
 /**
  * @brief THREAD COCCODRILLO. 
  *        I THREAD COCCODRILLI SONO 8, IDENTIFICATI IN BASE AL NUMERO DEL LORO FLUSSO

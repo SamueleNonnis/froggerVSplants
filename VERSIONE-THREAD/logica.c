@@ -1,8 +1,5 @@
  #include "frogger_lib.h"
 
-
-
-
 /**
  * @brief INIZIALIZZA LA STRUTTURA DATI CHE CONTIENE LE COORDINATE DELLA RANA CON LE COORDINATE E L'ID
  * 
