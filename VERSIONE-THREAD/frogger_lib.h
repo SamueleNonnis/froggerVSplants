@@ -199,9 +199,6 @@ int in;                                             //INDICE PROSSIMO ELEMENTO D
 int out;                                            //INDICE PROSSIMO ELEMENTO DA PRELEVARE
 
 pthread_mutex_t mutex;                              //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
-pthread_cond_t cond_producer;                       //VARIABILE DI CONDIZIONE PER PRODUTTORI
-pthread_cond_t cond_consumer;                       //VARTIABILE DI CONDIZIONE PER CONSUMATORE
-
 pthread_mutex_t pause_mutex;                        //SEMAFORO PER EVITARE RACE CONDITION SUL FLAG PAUSA    
 bool pause_flag;                                     //FLAG PER SEGNALARE LA PAUSA DI GIOCO
 

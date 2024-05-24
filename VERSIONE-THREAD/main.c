@@ -39,7 +39,7 @@ int main(){
             graficaFinePartita();
         }                              
     }
-                                                                    //(UTENTE HA TERMINATO IL PROGRAMMA, TASTO Q PREMUTO)
+                                                                    //UTENTE HA TERMINATO IL PROGRAMMA, TASTO Q PREMUTO
     endwin();                                                       //CHIUSURA FINESTRA                                      
     exit(0);                                                        //TERMINO IL PROGRAMMA
 }
