@@ -191,7 +191,7 @@ char vita[LUNGHEZZA_VITA];
 /* ----------------- STRUTTURE DATI SPECIFICHE PER LA VERSIONE THREAD -----------------*/
 
 
-#define BUFFER_SIZE 15                              //DIMENSIONE BUFFER COORDINATE CONDIVISO                              
+#define BUFFER_SIZE 300                              //DIMENSIONE BUFFER COORDINATE CONDIVISO                              
 
 struct posizione buffer_coordinate[BUFFER_SIZE];    //BUFFER COORDINATE CONDIVISO 
 int count;                                          //NUMERO DI ELEMENTI NEL BUFFER
@@ -199,6 +199,8 @@ int in;                                             //INDICE PROSSIMO ELEMENTO D
 int out;                                            //INDICE PROSSIMO ELEMENTO DA PRELEVARE
 
 pthread_mutex_t mutex;                              //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
+pthread_mutex_t mutex_rana;                              //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
+
 pthread_mutex_t pause_mutex;                        //SEMAFORO PER EVITARE RACE CONDITION SUL FLAG PAUSA    
 bool pause_flag;                                     //FLAG PER SEGNALARE LA PAUSA DI GIOCO
 
@@ -281,4 +283,4 @@ void gestoreThread();
 void calcolaPunteggio();
 
 
-void debug(WINDOW* finestra, int x);
+void debug(int x);

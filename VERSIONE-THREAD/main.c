@@ -3,7 +3,6 @@
 int main(){
 
     int tastoPremuto;                                               //CONTIENE IL VALORE DEL TASTO PREMUTO DALL'UTENTE
-    
     initscr();                                                      //INIZIALIZZA SCHERMO NCURSES
     gameColors();                                                   //INIZIALIZZA COLORI
     noecho();                                                       //DISABILITA STAMPA CARATTERI INSERITI DA TASTIERA

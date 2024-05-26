@@ -58,6 +58,7 @@ void gestoreThread() {
 
     //DISTRUGGE SEMAFORI E VARIABILI CONDIZIONALI
     pthread_mutex_destroy(&mutex);
+    pthread_mutex_destroy(&mutex_rana);
 
     break;
   }
@@ -72,6 +73,11 @@ void initDatiThread(){
 
   //INIZIALIZZA SEMAFORO PER UTILIZZO BUFFER COORDINATE
   pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+  //INIZIALIZZA SEMAFORO PER UTILIZZO STRUTTURA DATI RANA
+  pthread_mutex_t mutex_rana = PTHREAD_MUTEX_INITIALIZER;
+  //INIZIALIZZA SEMAFORO, E FLAG PER FUNZIONALITA' PAUSA DI GIOCO
+  pthread_mutex_t pause_mutex = PTHREAD_MUTEX_INITIALIZER;
+  pause_flag = false;
   
   //RESET BUFFER COORDINATE E INIZIALIZZAZIONE VARIABILI PER GESTIONE BUFFER
   memset(buffer_coordinate, 0, sizeof(buffer_coordinate));
@@ -81,10 +87,6 @@ void initDatiThread(){
 
   //INIZIALIZZA SEGNALE PER LO STATO DELLA MANCHE
   termineManche=false;
-
-  //INIZIALIZZA SEMAFORO, E FLAG PER FUNZIONALITA' PAUSA DI GIOCO
-  pthread_mutex_t pause_mutex = PTHREAD_MUTEX_INITIALIZER;
-  pause_flag = false;
 } 
 
 
@@ -94,7 +96,7 @@ void initDatiThread(){
  * @param oggetto STRUTTURA DATI DA INSERIRE NEL BUFFER COORDINATE
  */
 void produciCoordinate(struct posizione oggetto){
-
+  
   while (count == BUFFER_SIZE) {                //ATTENDE SE BUFFER PIENO
     ;      
   }
@@ -114,7 +116,7 @@ void produciCoordinate(struct posizione oggetto){
  * @param oggetto PUNTATORE ALLA STRUTTURA DATI PRELEVATA DAL BUFFER
  */
 void consumaCoordinate(struct posizione *oggetto){
-
+  
   while (count == 0) {                          //ATTENDE SE BUFFER VUOTO
     ;
   }
@@ -123,7 +125,7 @@ void consumaCoordinate(struct posizione *oggetto){
   *oggetto = buffer_coordinate[out];            //CONSUMA UN DATO
   out = (out + 1) % BUFFER_SIZE;                //AGGIORNA INDICE PROSSIMO ELEMENTO DA PRELEVARE
   count--;                                      //DECREMENTA NUM ELEMENTI IN BUFFER
-  pthread_mutex_unlock(&mutex);                   //UNLOCK SUL MUTEX
+  pthread_mutex_unlock(&mutex);                 //UNLOCK SUL MUTEX
 }
 
 

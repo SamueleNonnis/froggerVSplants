@@ -379,9 +379,9 @@ int rilevaTana(struct posizione rana){
  * @param finestra  FINESTRA STAMPA 
  * @param x         INFO DA STAMPARE
  */
-void debug(WINDOW* finestra, int x){
-  mvwprintw(finestra, 2, 3, "x- %d", x);
-  wrefresh(finestra);
+void debug(int x){
+  mvwprintw(infoWin, 5, 3, "x:%d", x);
+  wrefresh(infoWin);
 }
 
 

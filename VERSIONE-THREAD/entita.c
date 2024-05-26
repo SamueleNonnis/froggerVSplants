@@ -8,8 +8,6 @@
  */
 void* coccodrillo(void* arg) {
 
-    pthread_setname_np(pthread_self(), "coccodrillo");
-    
     int flusso = *((int *) arg);                                            //ID DEL FLUSSO PASSATO PER ARGOMENTO
     
     srand((unsigned int)(uintptr_t)&arg);                                   //COME SEED SI E' SCELTO DI UTILIZZARE L'INDIRIZZO DEL PARAMETRO "ARG"
@@ -46,15 +44,15 @@ void* coccodrillo(void* arg) {
             muoviCoccodrillo(&pos_coccodrillo);                             //MOVIMENTO DEL COCCODRILLO SOLO SE NON SI STA IMMERGENDO
 
             if(segnaliCollisioni.idCoccodrilloTrasportoRana==flusso){       //SE LA RANA SI TROVA SUL COCCODRILLO CORRISPONDENTE AL FLUSSO
+                pthread_mutex_lock(&mutex_rana);
                 
-                pthread_mutex_lock(&mutex);                                 //SI ESEGUE LO SPOSTAMENTO DELLA RANA (STRUTTURA DATI POS_RANA CONDIVISA)
                 if(pos_coccodrillo.direzione==VERSO_DESTRA)                 //NECESSARIO SINCRONIZZARE SPOSTAMENTO RANA CON TIMEOUT DEL COCCODRILLO
                     muoviDestra(&pos_rana);
                 else
                     muoviSinistra(&pos_rana);
-                pthread_mutex_unlock(&mutex);
                 
                 produciCoordinate(pos_rana);                                //SI CARICANO LE COORDINATE (DELLA RANA) SUL BUFFER CONDIVISO COME FAREBBE IL THREAD RANA
+                pthread_mutex_unlock(&mutex_rana);
             } 
         }
 
@@ -72,8 +70,6 @@ void* coccodrillo(void* arg) {
  * @param arg PRESENTE PER DEFAULT MA NON VIENE PASSATO NESSUN PARAMETRO
  */
 void* rana(void* arg) {
-
-    pthread_setname_np(pthread_self(), "rana");
 
     pthread_t threadProiettile;                                             //HANDLE PER IL THREAD PROIETTILE
     int tastoPremuto;                                                       //ID TASTO PREMUTO DALL'UTENTE
@@ -94,16 +90,16 @@ void* rana(void* arg) {
         if (tastoPremuto == PAUSA)                                          //PONE IN PAUSA LA MANCHE
             pausaManche();
 
-        pthread_mutex_lock(&mutex);
+        pthread_mutex_lock(&mutex_rana);
         muoviRana(&pos_rana, tastoPremuto);                                 //SI EFFETTUA IL MOVIMENTO DELLA RANA                            
-        pthread_mutex_unlock(&mutex);
         
         produciCoordinate(pos_rana);                                        //SI CARICANO LE COORDINATE SUL BUFFER CONDIVISO
+        pthread_mutex_unlock(&mutex_rana);
         
         if(tastoPremuto==SPAZIO && proiettileAttivo[0]==false){             //SE UTENTE SPARA PROIETTILE E PROIETTILE NON E' GIA' STATO SPARATO
             pthread_create(&threadProiettile, NULL, proiettile, &pos_rana); //AVVIO DEL THREAD PROIETTILE
             pthread_detach(threadProiettile);                               //IL THREAD PRINCIPALE SI DISTACCA DAL THREAD PROIETTILE PER NON BLOCCARE L'ELABORAZIONE
-        }    
+        } 
     }
 }
 
@@ -116,8 +112,6 @@ void* rana(void* arg) {
  * @param arg PER PASSARE L'ID DELLA PIANTA
  */
 void* pianta(void* arg) {
-    
-    pthread_setname_np(pthread_self(), "pianta");
     
     srand((unsigned int)(uintptr_t)&arg);                                   //COME SEED SI E' SCELTO DI UTILIZZARE L'INDIRIZZO DEL PARAMETRO "ARG"
 
@@ -151,13 +145,13 @@ void* pianta(void* arg) {
 
             napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA);    //SI ATTENTE UN TEMPO CASUALE PRIMA CHE LA RANA RIAPPAIA
         }
-
+        
         //SE IL PROIETTILE NON E' GIA' STATO SPARATO ED E' TRASCORSO L'INTERVALLO STABILITO
         //VIENE AVVIATO IL THREAD PROIETTILE
         if(proiettileAttivo[idPianta-10]==false && tempoTrascorso >= pos_pianta.intervalloProiettile/1000){
             pthread_create(&threadProiettile, NULL, proiettile, &pos_pianta);
             pthread_detach(threadProiettile);                               //SI DISTACCA IL THREAD PRINCIPALE DAL THREAD PROIETTILE 
-        }       
+        }    
 
         napms(PRINT_TIME_PIANTA);                                           //THREAD IN ATTESA PER TEMPORIZZARE L'ELABORAZIONE
     } 
@@ -173,8 +167,6 @@ void* pianta(void* arg) {
  * @param arg PER PASSARE L'ID DELL PROIETTILE, E LE COORDINATE DELL'OGGETTO CHE LO SPARA
  */
 void* proiettile(void* arg) {
-
-    pthread_setname_np(pthread_self(), "proiettile");
 
     struct posizione pos_oggettoPartenza = *(struct posizione*)arg;         //STRUTTURA CHE CONTIENE LE COORDINATE E L'ID DELL'OGGETTO CHE SPARA IL PROIETTILE
     struct posizione pos_proiettile;                                        //CONTIENE TUTTE LE INFORMAZIONI DEL PROIETTILE
@@ -226,8 +218,6 @@ void* proiettile(void* arg) {
  */
 void* timerManche(void* arg) {
 
-    pthread_setname_np(pthread_self(), "timerManche");
-
     playerInfo.tempoResiduo=ISTANTE*TEMPO_MANCHE;                           //SI IMPOSTA IL TEMPO INIZIALE DELLA MANCHE
 
     while (playerInfo.tempoResiduo>0)                                       //CICLO FINO A QUANDO IL TEMPO E' MAGGIORE DI 0
@@ -250,8 +240,6 @@ void* timerManche(void* arg) {
  * @param arg PRESENTE PER DEFAULT MA NON VIENE PASSATO NESSUN PARAMETRO
  */
 void* mancheControl(void* arg) {
-
-    pthread_setname_np(pthread_self(), "mancheControl");
 
     struct posizione posizioni_entita[NUMERO_ENTITA];                       //STRUTTURA DATI PER MEMORIZZARE LE POSIZIONI DELLE ENTITA
 
