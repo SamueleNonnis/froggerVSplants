@@ -49,16 +49,13 @@ void gestoreThread() {
     for (int i = 0; i < NUMERO_THREADS-1; i++) {
       pthread_cancel(threads[i]);                   //FORZA IL TERMINE DEGLI ALTRI THREAD
     }
-    
-    //ATTENDE IL TERMINE DEI THREAD PROIETTILE
-    while (proiettileAttivo[0] || proiettileAttivo[1] || proiettileAttivo[2] || proiettileAttivo[3])
-    {
-      ;
-    }
 
-    //DISTRUGGE SEMAFORI E VARIABILI CONDIZIONALI
+    //DISTRUGGE SEMAFORI
     pthread_mutex_destroy(&mutex);
     pthread_mutex_destroy(&mutex_rana);
+    pthread_mutex_destroy(&pause_mutex);
+    sem_destroy(&empty);
+    sem_destroy(&full);
 
     break;
   }
@@ -71,14 +68,19 @@ void gestoreThread() {
  */
 void initDatiThread(){
 
-  //INIZIALIZZA SEMAFORO PER UTILIZZO BUFFER COORDINATE
-  pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
-  //INIZIALIZZA SEMAFORO PER UTILIZZO STRUTTURA DATI RANA
-  pthread_mutex_t mutex_rana = PTHREAD_MUTEX_INITIALIZER;
-  //INIZIALIZZA SEMAFORO, E FLAG PER FUNZIONALITA' PAUSA DI GIOCO
-  pthread_mutex_t pause_mutex = PTHREAD_MUTEX_INITIALIZER;
+  //INIZIALIZZA SEMAFORO MUTEX PER UTILIZZO BUFFER COORDINATE
+  pthread_mutex_init(&mutex, NULL);
+  //INIZIALIZZA SEMAFORO MUTEX PER UTILIZZO STRUTTURA DATI RANA
+  pthread_mutex_init(&mutex_rana, NULL);
+  //INIZIALIZZA SEMAFORO MUTEX, E FLAG PER FUNZIONALITA' PAUSA DI GIOCO
+  pthread_mutex_init(&pause_mutex, NULL);
   pause_flag = false;
   
+  //INIZIALIZZA SAMAFORI PER GESTIONE BUFFER VUOTO O PIENO
+  sem_init(&empty, 0, BUFFER_SIZE);
+  sem_init(&full, 0, 0);
+
+
   //RESET BUFFER COORDINATE E INIZIALIZZAZIONE VARIABILI PER GESTIONE BUFFER
   memset(buffer_coordinate, 0, sizeof(buffer_coordinate));
   count = 0;  
@@ -97,15 +99,15 @@ void initDatiThread(){
  */
 void produciCoordinate(struct posizione oggetto){
   
-  while (count == BUFFER_SIZE) {                //ATTENDE SE BUFFER PIENO
-    ;      
-  }
-
+  sem_wait(&empty);                             //ATTENDE CHE NEL BUFFER CI SIA SPAZIO
   pthread_mutex_lock(&mutex);                   //LOCK SUL MUTEX
+
   buffer_coordinate[in] = oggetto;              //PRODUCE UN DATO
   in = (in + 1) % BUFFER_SIZE;                  //AGGIORNA INDICE PROSSIMO ELEMENTO DA INSERIRE
   count++;                                      //INCREMENTA NUM ELEMENTI IN BUFFER
+
   pthread_mutex_unlock(&mutex);                 //UNLOCK SUL MUTEX
+  sem_post(&full);                              //SEGNALA NUOVO ELEMENTO NEL BUFFER
 }
 
 
@@ -117,15 +119,15 @@ void produciCoordinate(struct posizione oggetto){
  */
 void consumaCoordinate(struct posizione *oggetto){
   
-  while (count == 0) {                          //ATTENDE SE BUFFER VUOTO
-    ;
-  }
-
+  sem_wait(&full);                              //ATTENDE CHE CI SIA UN ELEMENTO NEL BUFFER
   pthread_mutex_lock(&mutex);                   //LOCK SUL MUTEX
+
   *oggetto = buffer_coordinate[out];            //CONSUMA UN DATO
   out = (out + 1) % BUFFER_SIZE;                //AGGIORNA INDICE PROSSIMO ELEMENTO DA PRELEVARE
   count--;                                      //DECREMENTA NUM ELEMENTI IN BUFFER
+
   pthread_mutex_unlock(&mutex);                 //UNLOCK SUL MUTEX
+  sem_post(&empty);                             //SEGNALA SPAZIO LIBERO NEL BUFFER
 }
 
 

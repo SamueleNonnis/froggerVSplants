@@ -8,6 +8,7 @@
 #include <string.h>
 #include <pthread.h>
 #include <stdbool.h>
+#include <semaphore.h>
 
 /*--- GRAFICA E GESTIONE SCHERMO ---*/
 #define MAXY 43                     /*RIGHE SCHERMO INIZIALE - STDSCR*/
@@ -191,7 +192,7 @@ char vita[LUNGHEZZA_VITA];
 /* ----------------- STRUTTURE DATI SPECIFICHE PER LA VERSIONE THREAD -----------------*/
 
 
-#define BUFFER_SIZE 300                              //DIMENSIONE BUFFER COORDINATE CONDIVISO                              
+#define BUFFER_SIZE 150                              //DIMENSIONE BUFFER COORDINATE CONDIVISO                              
 
 struct posizione buffer_coordinate[BUFFER_SIZE];    //BUFFER COORDINATE CONDIVISO 
 int count;                                          //NUMERO DI ELEMENTI NEL BUFFER
@@ -199,10 +200,13 @@ int in;                                             //INDICE PROSSIMO ELEMENTO D
 int out;                                            //INDICE PROSSIMO ELEMENTO DA PRELEVARE
 
 pthread_mutex_t mutex;                              //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
-pthread_mutex_t mutex_rana;                              //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
-
+pthread_mutex_t mutex_rana;                         //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
 pthread_mutex_t pause_mutex;                        //SEMAFORO PER EVITARE RACE CONDITION SUL FLAG PAUSA    
-bool pause_flag;                                     //FLAG PER SEGNALARE LA PAUSA DI GIOCO
+
+sem_t empty;                                        //SEMAFORO PER TRACCIARE SPAZI VUOTI NEL BUFFER
+sem_t full;                                         //SEMAFORO PER TRACCIARE ELEMENTI NEL BUFFER
+
+bool pause_flag;                                    //FLAG PER SEGNALARE LA PAUSA DI GIOCO
 
 WINDOW *infoWin;                                    //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
 WINDOW *gameBox;                                    //FINESTRA PER STAMPA AREA DI GIOCO
