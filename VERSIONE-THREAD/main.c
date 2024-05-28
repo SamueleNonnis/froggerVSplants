@@ -1,5 +1,23 @@
 #include"frogger_lib.h"
 
+struct posizione buffer_coordinate[BUFFER_SIZE];    //BUFFER COORDINATE CONDIVISO 
+int count;                                          //NUMERO DI ELEMENTI NEL BUFFER
+int in;                                             //INDICE PROSSIMO ELEMENTO DA INSERIRE
+int out;                                            //INDICE PROSSIMO ELEMENTO DA PRE
+pthread_mutex_t mutex;                              //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
+pthread_mutex_t mutex_rana;                         //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
+pthread_mutex_t pause_mutex;                        //SEMAFORO PER EVITARE RACE CONDITION SUL FLAG PAU
+sem_t empty;                                        //SEMAFORO PER TRACCIARE SPAZI VUOTI NEL BUFFER
+sem_t full;                                         //SEMAFORO PER TRACCIARE ELEMENTI NEL 
+bool pause_flag;                                    //FLAG PER SEGNALARE LA PAUSA DI
+WINDOW *infoWin;                                    //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
+WINDOW *gameBox;                                    //FINESTRA PER STAMPA AREA DI
+bool proiettileAttivo[4];                           //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI 
+bool termineManche;                                 //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROI
+struct posizione pos_rana;                          //STRUTTURA DATI CHE CONTIENE TUTTE LE INFORMAZIONI DELLA                                              //NECESSARIO CONDIVIDERE POS_RANA TRA IL THREAD RANA E I THREAD COCCODR                                             //PER AGGIORNARE LA POSIZIONE DELLA RANA IN BASE AL MOVIMENTO DEI COCCO
+struct gameInfo playerInfo;                         //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
+struct segnali segnaliCollisioni;                   //STRUTTURA DATI CHE CONTIENE INFORMAZIONI SULLE COLLISIONI
+
 int main(){
 
     int tastoPremuto;                                               //CONTIENE IL VALORE DEL TASTO PREMUTO DALL'UTENTE

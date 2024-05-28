@@ -181,46 +181,45 @@ struct segnali {
 
 
 /*--- SPRITE ---*/
-char benvenuto[Y_PLAYGROUND][X_PLAYGROUND];
-char gameOver[Y_PLAYGROUND][X_PLAYGROUND];
-char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND];
-char ranaMorta[Y_PLAYGROUND][X_PLAYGROUND];
-char tempoScaduto[Y_PLAYGROUND][X_PLAYGROUND];
-char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND];
-char vita[LUNGHEZZA_VITA];
+extern char benvenuto[Y_PLAYGROUND][X_PLAYGROUND];
+extern char gameOver[Y_PLAYGROUND][X_PLAYGROUND];
+extern char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND];
+extern char ranaMorta[Y_PLAYGROUND][X_PLAYGROUND];
+extern char tempoScaduto[Y_PLAYGROUND][X_PLAYGROUND];
+extern char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND];
+extern char vita[LUNGHEZZA_VITA];
 
 /* ----------------- STRUTTURE DATI SPECIFICHE PER LA VERSIONE THREAD -----------------*/
 
 
 #define BUFFER_SIZE 150                              //DIMENSIONE BUFFER COORDINATE CONDIVISO                              
 
-struct posizione buffer_coordinate[BUFFER_SIZE];    //BUFFER COORDINATE CONDIVISO 
-int count;                                          //NUMERO DI ELEMENTI NEL BUFFER
-int in;                                             //INDICE PROSSIMO ELEMENTO DA INSERIRE
-int out;                                            //INDICE PROSSIMO ELEMENTO DA PRELEVARE
+extern struct posizione buffer_coordinate[BUFFER_SIZE];    //BUFFER COORDINATE CONDIVISO 
+extern int count;                                          //NUMERO DI ELEMENTI NEL BUFFER
+extern int in;                                             //INDICE PROSSIMO ELEMENTO DA INSERIRE
+extern int out;                                            //INDICE PROSSIMO ELEMENTO DA PRELEVARE
 
-pthread_mutex_t mutex;                              //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
-pthread_mutex_t mutex_rana;                         //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
-pthread_mutex_t pause_mutex;                        //SEMAFORO PER EVITARE RACE CONDITION SUL FLAG PAUSA    
+extern pthread_mutex_t mutex;                              //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
+extern pthread_mutex_t mutex_rana;                         //SEMAFORO PER EVITARE RACE CONDITION SUL BUFFER
+extern pthread_mutex_t pause_mutex;                        //SEMAFORO PER EVITARE RACE CONDITION SUL FLAG PAUSA    
 
-sem_t empty;                                        //SEMAFORO PER TRACCIARE SPAZI VUOTI NEL BUFFER
-sem_t full;                                         //SEMAFORO PER TRACCIARE ELEMENTI NEL BUFFER
+extern sem_t empty;                                        //SEMAFORO PER TRACCIARE SPAZI VUOTI NEL BUFFER
+extern sem_t full;                                         //SEMAFORO PER TRACCIARE ELEMENTI NEL BUFFER
 
-bool pause_flag;                                    //FLAG PER SEGNALARE LA PAUSA DI GIOCO
+extern bool pause_flag;                                    //FLAG PER SEGNALARE LA PAUSA DI GIOCO
 
-WINDOW *infoWin;                                    //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
-WINDOW *gameBox;                                    //FINESTRA PER STAMPA AREA DI GIOCO
+extern WINDOW *infoWin;                                    //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
+extern WINDOW *gameBox;                                    //FINESTRA PER STAMPA AREA DI GIOCO
 
-bool proiettileAttivo[4];                           //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI 
-bool termineManche;                                 //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROIETTILE
+extern bool proiettileAttivo[4];                           //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI 
+extern bool termineManche;                                 //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROIETTILE
 
-struct posizione pos_rana;                          //STRUTTURA DATI CHE CONTIENE TUTTE LE INFORMAZIONI DELLA RANA
-                                                    //NECESSARIO CONDIVIDERE POS_RANA TRA IL THREAD RANA E I THREAD COCCODRILLI
+extern struct posizione pos_rana;                          //STRUTTURA DATI CHE CONTIENE TUTTE LE INFORMAZIONI DELLA RANA
+                                                            //NECESSARIO CONDIVIDERE POS_RANA TRA IL THREAD RANA E I THREAD COCCODRILLI
                                                     //PER AGGIORNARE LA POSIZIONE DELLA RANA IN BASE AL MOVIMENTO DEI COCCODRILLI
 
-struct gameInfo playerInfo;                         //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
-struct segnali segnaliCollisioni;                   //STRUTTURA DATI CHE CONTIENE INFORMAZIONI SULLE COLLISIONI
-
+extern struct gameInfo playerInfo;                         //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
+extern struct segnali segnaliCollisioni;                   //STRUTTURA DATI CHE CONTIENE INFORMAZIONI SULLE COLLISIONI
 
 void produciCoordinate(struct posizione oggetto);   //PROCEDURE SPECIFICHE DELLA VERSIONE THREAD (NON EREDITATE DALLA VERSIONE PROCESSI)
 void consumaCoordinate(struct posizione *oggetto);

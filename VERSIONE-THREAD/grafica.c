@@ -80,9 +80,9 @@ void stampaSfondo(char *sfondo, int schemaTane[5]){
         if(schemaTane[index]==1){
             char *riga="XXXXXXXXXX";
 
-            mvwprintw(gameBox, y, x, riga);
-            mvwprintw(gameBox, y+1, x, riga);
-            mvwprintw(gameBox, y+2, x, riga);
+            mvwprintw(gameBox, y, x,  "%s", riga);
+            mvwprintw(gameBox, y+1, x,  "%s", riga);
+            mvwprintw(gameBox, y+2, x,  "%s", riga);
         }
     } 
   }
@@ -91,7 +91,7 @@ void stampaSfondo(char *sfondo, int schemaTane[5]){
     y=10; x=38;
 
     do{
-      mvwprintw(gameBox,y, x, benvenuto[index]);       
+      mvwprintw(gameBox,y, x,  "%s", benvenuto[index]);       
       mvwprintw(gameBox,y, x+X_PLAYGROUND,"\n");    
       y++; 
       index++;                                           
@@ -108,7 +108,7 @@ void stampaSfondo(char *sfondo, int schemaTane[5]){
   else if(strcmp(sfondo, "vittoria")==0){
     y=10; x=44;
     do{
-      mvwprintw(gameBox,y, x, partitaVinta[index]);   
+      mvwprintw(gameBox,y, x,  "%s", partitaVinta[index]);   
       mvwprintw(gameBox,y, x+X_PLAYGROUND,"\n");     
       y++;   
       index++;                                         
@@ -122,7 +122,7 @@ void stampaSfondo(char *sfondo, int schemaTane[5]){
   else if(strcmp(sfondo, "sconfitta")==0){
     y=10; x=38;
     do{
-      mvwprintw(gameBox,y, x, gameOver[index]);    
+      mvwprintw(gameBox,y, x,  "%s", gameOver[index]);    
       mvwprintw(gameBox,y, x+X_PLAYGROUND,"\n");     
       y++; 
       index++;                                          
@@ -135,7 +135,7 @@ void stampaSfondo(char *sfondo, int schemaTane[5]){
   else if(strcmp(sfondo, "ranaMorta")==0){
     y=10; x=37;
     do{
-      mvwprintw(gameBox,y, x, ranaMorta[index]);    
+      mvwprintw(gameBox,y, x,  "%s", ranaMorta[index]);    
       mvwprintw(gameBox,y, x+X_PLAYGROUND,"\n");    
       y++; 
       index++;                                         
@@ -147,7 +147,7 @@ void stampaSfondo(char *sfondo, int schemaTane[5]){
   else if(strcmp(sfondo, "tempoScaduto")==0){
     y=10; x=35;
     do{
-      mvwprintw(gameBox,y, x, tempoScaduto[index]);    
+      mvwprintw(gameBox,y, x,  "%s", tempoScaduto[index]);    
       mvwprintw(gameBox,y, x+X_PLAYGROUND,"\n");     
       y++; 
       index++;                                           
@@ -159,7 +159,7 @@ void stampaSfondo(char *sfondo, int schemaTane[5]){
   else if(strcmp(sfondo, "tanaChiusa")==0){
     y=10; x=43;
     do{
-      mvwprintw(gameBox,y, x, tanaChiusa[index]); 
+      mvwprintw(gameBox,y, x,  "%s", tanaChiusa[index]); 
       mvwprintw(gameBox,y, x+X_PLAYGROUND,"\n");    
       y++; 
       index++;                                          
@@ -209,7 +209,7 @@ void stampaInfo(){
     mvwprintw(infoWin, 1, X_PLAYGROUND - ((LUNGHEZZA_VITA + 1) * playerInfo.vite) - 2, "|");
     for (int index = 0, x = X_PLAYGROUND - ((LUNGHEZZA_VITA + 1) * playerInfo.vite); index < playerInfo.vite; index++, x += LUNGHEZZA_VITA + 1) {
         wattron(infoWin,COLOR_PAIR(3));
-          mvwprintw(infoWin, 1, x, vita);
+          mvwprintw(infoWin, 1, x,  "%s", vita);
         wattroff(infoWin,COLOR_PAIR(3));
     }
   }

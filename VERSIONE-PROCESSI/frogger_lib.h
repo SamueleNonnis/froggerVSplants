@@ -179,13 +179,13 @@ struct segnali {
 
 
 /*--- SPRITE ---*/
-char benvenuto[Y_PLAYGROUND][X_PLAYGROUND];
-char gameOver[Y_PLAYGROUND][X_PLAYGROUND];
-char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND];
-char ranaMorta[Y_PLAYGROUND][X_PLAYGROUND];
-char tempoScaduto[Y_PLAYGROUND][X_PLAYGROUND];
-char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND];
-char vita[LUNGHEZZA_VITA];
+extern char benvenuto[Y_PLAYGROUND][X_PLAYGROUND];
+extern char gameOver[Y_PLAYGROUND][X_PLAYGROUND];
+extern char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND];
+extern char ranaMorta[Y_PLAYGROUND][X_PLAYGROUND];
+extern char tempoScaduto[Y_PLAYGROUND][X_PLAYGROUND];
+extern char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND];
+extern char vita[LUNGHEZZA_VITA];
 
 
 /* ----------------- PROCEDURE E FUNZIONI -----------------*/
