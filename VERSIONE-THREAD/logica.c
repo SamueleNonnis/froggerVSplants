@@ -232,7 +232,7 @@ void initSegnaliCollisioni(){
   segnaliCollisioni.ranaAnnegata=false;
   segnaliCollisioni.idTanaChiusa=INIT_VAL;
 
-  for (int i = 0; i < 9; i++)
+  for (int i = 0; i < 15; i++)
     segnaliCollisioni.flagPuntiProgresso[i]=false;
   
 }
@@ -511,7 +511,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
   //RANA ANNEGA SE CADE IN ACQUA
   if(segnaliCollisioni.idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
     segnaliCollisioni.ranaAnnegata=true;
-    playerInfo.punteggio-=1;
+    playerInfo.punteggio-=1000;
   }
   //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
@@ -574,7 +574,7 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
       if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2){
         if(posizioni_entita[indice].x==posizioni_entita[0].x){
           segnaliCollisioni.ranaAnnegata=true;
-          playerInfo.punteggio-=2;
+          playerInfo.punteggio-=2000;
         }
       }
   } 
@@ -590,25 +590,40 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
   //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
   if(posizioni_entita[segnaliCollisioni.idPiantaUccisa-6].x == -1){
     segnaliCollisioni.idPiantaUccisa=INIT_VAL;
-    playerInfo.punteggio+=2;
+    playerInfo.punteggio+=2000;
   }
   //RANA ANNEGA SE ENTRA IN TANA GIA' CHIUSA E PERDE 2 PUNTI
   segnaliCollisioni.idTanaChiusa=rilevaTana(posizioni_entita[0]);
   if(playerInfo.schemaTane[segnaliCollisioni.idTanaChiusa-1]==1){
     segnaliCollisioni.ranaAnnegata=true;
-    playerInfo.punteggio-=2;
+    playerInfo.punteggio-=2000;
   }
   //2 PUNTI SE ENTRA IN UNA TANA APERTA
   else if(segnaliCollisioni.idTanaChiusa>0){
-    playerInfo.punteggio+=2;
+    playerInfo.punteggio+=2000;
   }
   
   //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
   for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
   {
-    if(posizioni_entita[0].y == y && !segnaliCollisioni.flagPuntiProgresso[index] &&  y%2==0 ){
+    if(posizioni_entita[0].y == y && !segnaliCollisioni.flagPuntiProgresso[index]){
       segnaliCollisioni.flagPuntiProgresso[index]=true;
-      playerInfo.punteggio+=1;
+      playerInfo.punteggio+=500;
     }
-  }
+  }/*
+      if(playerInfo.tempoResiduo/ISTANTE==TEMPO_MANCHE-5 && segnaliCollisioni.flagPuntiProgresso[8]==false){
+        segnaliCollisioni.flagPuntiProgresso[8]==true;
+        playerInfo.punteggio+=500;
+      }
+
+      if(playerInfo.tempoResiduo/ISTANTE==TEMPO_MANCHE-10 && !segnaliCollisioni.flagPuntiProgresso[9]){
+        segnaliCollisioni.flagPuntiProgresso[9]==true;
+        playerInfo.punteggio+=500;
+      }
+      if(playerInfo.tempoResiduo/ISTANTE==TEMPO_MANCHE/2 && !segnaliCollisioni.flagPuntiProgresso[10]){
+        segnaliCollisioni.flagPuntiProgresso[19]==true;
+        playerInfo.punteggio+=1000;
+      }*/
+  
+
 }

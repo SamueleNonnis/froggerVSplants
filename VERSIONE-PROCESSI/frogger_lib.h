@@ -174,7 +174,7 @@ struct segnali {
     int idProiettilePiantaColliso;      /* ID DEL PROIETTILE DELLA PIANTA INTERESSATO*/
 
     int idTanaChiusa;                   /* NUMERO DELLA TANA CHIUSA*/
-    bool flagPuntiProgresso[8];         /* FLAG PER ATTRIBUZIONE DEI PUNTI BASATI SUL PROGRESSO DELLA RANA NEL GIOCO*/
+    bool flagPuntiProgresso[15];        /* FLAG PER ATTRIBUZIONE DEI PUNTI BASATI SUL PROGRESSO DELLA RANA NEL GIOCO*/
 };
 
 

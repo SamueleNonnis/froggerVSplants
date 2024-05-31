@@ -233,7 +233,7 @@ void stampaInfo(){
   }
 
   //STAMPA IL PUNTEGGIO
-  mvwprintw(infoWin, 1, X_PLAYGROUND / 2 - 5, "[SCORE: %d]", playerInfo.punteggio * 1000);
+  mvwprintw(infoWin, 1, X_PLAYGROUND / 2 - 5, "[SCORE: %d]", playerInfo.punteggio);
   
   //STAMPA IL TEMPO RESIDUO IN SECONDI
   mvwprintw(infoWin, 3, 1, "[TIME: %ds]", playerInfo.tempoResiduo/ISTANTE);

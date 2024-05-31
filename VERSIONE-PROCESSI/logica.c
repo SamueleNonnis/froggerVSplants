@@ -229,7 +229,7 @@ void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
   segnaliCollisioni->ranaAnnegata=false;
   segnaliCollisioni->idTanaChiusa=INIT_VAL;
 
-  for (int i = 0; i < 9; i++)
+  for (int i = 0; i < 15; i++)
     segnaliCollisioni->flagPuntiProgresso[i]=false;
   
 }
