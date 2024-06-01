@@ -42,7 +42,10 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
  */
 void initCoccodrillo(struct posizione *coccodrillo, int flusso){
 
-  //MINORE CASUALITA PER RENDERE IL GIOCO REALMENTE GIOCABILE
+  //DIREZIONE STABILITA CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO
+  coccodrillo->direzione = (rand()%VERSO_SINISTRA)+VERSO_DESTRA;            
+
+  /*//MINORE CASUALITA PER RENDERE IL GIOCO REALMENTE GIOCABILE
   if (flusso % 2 == 0) {
     //FLUSSO PARI IMPLICA MAGGIORE PROBABILITA DI MOVIMENTO A SINISTRA
     coccodrillo->direzione = (rand() % 100 < 1) ? VERSO_DESTRA : VERSO_SINISTRA;
@@ -51,9 +54,7 @@ void initCoccodrillo(struct posizione *coccodrillo, int flusso){
     //FLUSSO DISPARI IMPLICA MAGGIOR PROBABILITA DI MOVIMENTO A DESTRA
     //SI UTILIZZA UN VALORE CASUALE DA 0 A 99 E SI VERIFICA SE E' MAGGIORE O MINORE DI UN NUMERO N
     coccodrillo->direzione = (rand() % 100 < 99) ? VERSO_DESTRA : VERSO_SINISTRA;
-  }
-  //DIREZIONE STABILITA CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO
-  //coccodrillo->direzione = (rand()%VERSO_SINISTRA)+VERSO_DESTRA;            
+  }*/
 
   //VIENE DETERMINATO SE IL COCCODRILLO E' BUONO O NEMICO E LE COORDINATE DI IMMERSIONE
   setTipoCoccodrillo(coccodrillo);
@@ -114,8 +115,9 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
  * @param flusso  ID DEL FLUSSO
  */
 void initTimeoutCoccodrillo(int *timeout, int flusso){
-  //timeout = (rand()%MAX_VELOCITA_C)+MIN_VELOCITA_C;             //TIMEOtT STABILITO CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO
-
+  
+  *timeout = (rand()%MAX_VELOCITA_C)+MIN_VELOCITA_C;             //TIMEOtT STABILITO CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO
+  /*
   switch (flusso)                                                 //SWITCH CASE SU ID DEL FLUSSO
   {
   case 1:
@@ -140,6 +142,7 @@ void initTimeoutCoccodrillo(int *timeout, int flusso){
   default:
     break;
   }
+  */
 }
 
 
@@ -685,8 +688,27 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
   for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
   {
-    if(posizioni_entita[0].y == y && !segnaliCollisioni->flagPuntiProgresso[index] &&  y%2==0 ){
+    if(posizioni_entita[0].y == y && !segnaliCollisioni->flagPuntiProgresso[index]){
       segnaliCollisioni->flagPuntiProgresso[index]=true;
+      playerInfo->punteggio+=1;
+    }
+  }
+  //PUNTI PROGRESSO IN FUNZIONE DEL TEMPO TRASCORSO FUORI DAL PRATO DI PARTENZA
+  //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
+  if(posizioni_entita[0].y<START_Y_RANA){
+    //SE RANA SOPPRAVVIVE PER 10 SEC 
+    if(playerInfo->tempoResiduo/ISTANTE==TEMPO_MANCHE-10 && !segnaliCollisioni->flagPuntiProgresso[8]){
+      segnaliCollisioni->flagPuntiProgresso[8]=true;
+      playerInfo->punteggio+=1;
+    }
+    //SE RANA SOPPRAVVIVE PER 20 SEC
+    else if(playerInfo->tempoResiduo/ISTANTE==TEMPO_MANCHE-20 && !segnaliCollisioni->flagPuntiProgresso[9]){
+      segnaliCollisioni->flagPuntiProgresso[9]=true;
+      playerInfo->punteggio+=1;
+    }
+    //SE RANA SOPPRAVVIVE PER ALMENO META' DEL TEMPO
+    else if(playerInfo->tempoResiduo/ISTANTE==TEMPO_MANCHE/2 && !segnaliCollisioni->flagPuntiProgresso[10]){
+      segnaliCollisioni->flagPuntiProgresso[10]=true;
       playerInfo->punteggio+=1;
     }
   }
