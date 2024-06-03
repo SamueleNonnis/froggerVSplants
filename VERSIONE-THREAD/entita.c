@@ -137,16 +137,18 @@ void* pianta(void* arg) {
         currentTime = time(NULL);                                           //SI SALVA COSTANTEMENTE IL TEMPO ATTUALE
         tempoTrascorso = currentTime - startTime;                           //E SI CALCOLA IL TEMPO TRASCORSO
 
+        produciCoordinate(pos_pianta);                                  //SI CARICANO LE NUOVE COORDINATE SUL BUFFER CONDIVISO
+
         if(segnaliCollisioni.idPiantaUccisa==idPianta){                     //SE LA PIANTA VIENE COLPITA MUORE
             
             pos_pianta.x=HIDE;                                              //SI NASCONDE LA PIANTA DALLA MAPPA
+            
+            produciCoordinate(pos_pianta);                                  //SI CARICANO LE NUOVE COORDINATE SUL BUFFER CONDIVISO
             
             segnaliCollisioni.idPiantaUccisa=INIT_VAL;                      //REINIZIALIZZA L'ID DELLA PIANTA PRECEDENTEMENTE UCCISA
             
             initPianta(&pos_pianta, idPianta);                              //GENERATE NUOVE COORDINATE E REINIZIALIZZATA LA STRUTTURA DATI
             
-            produciCoordinate(pos_pianta);                                  //SI CARICANO LE NUOVE COORDINATE SUL BUFFER CONDIVISO
-
             napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA);    //SI ATTENTE UN TEMPO CASUALE PRIMA CHE LA RANA RIAPPAIA
         }
         
