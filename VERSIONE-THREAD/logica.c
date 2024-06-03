@@ -508,14 +508,24 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
       //RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE
       if(posizioni_entita[i].idOggetto==ANNEGA_RANA)
         segnaliCollisioni.ranaAnnegata=true;
-      else
+      else{
         segnaliCollisioni.idCoccodrilloTrasportoRana=i-7;
+
+        //PUNTI PROGRESSO FLUSSO RAGGIUNTO
+        //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
+        for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
+        {
+          if(posizioni_entita[0].y == y && !segnaliCollisioni.flagPuntiProgresso[index]){
+            segnaliCollisioni.flagPuntiProgresso[index]=true;
+            playerInfo.punteggio+=500;
+          }
+        }
+      }
     }
   }
   //RANA ANNEGA SE CADE IN ACQUA
   if(segnaliCollisioni.idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
     segnaliCollisioni.ranaAnnegata=true;
-    playerInfo.punteggio-=1000;
   }
   //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
@@ -578,7 +588,6 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
       if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2){
         if(posizioni_entita[indice].x==posizioni_entita[0].x){
           segnaliCollisioni.ranaAnnegata=true;
-          playerInfo.punteggio-=2000;
         }
       }
   } 
@@ -600,23 +609,12 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
   segnaliCollisioni.idTanaChiusa=rilevaTana(posizioni_entita[0]);
   if(playerInfo.schemaTane[segnaliCollisioni.idTanaChiusa-1]==1){
     segnaliCollisioni.ranaAnnegata=true;
-    playerInfo.punteggio-=2000;
   }
   //2 PUNTI SE ENTRA IN UNA TANA APERTA
   else if(segnaliCollisioni.idTanaChiusa>0){
     playerInfo.punteggio+=2000;
   }
   
-  //PUNTI PROGRESSO FLUSSO RAGGIUNTO
-  //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
-  for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
-  {
-    if(posizioni_entita[0].y == y && !segnaliCollisioni.flagPuntiProgresso[index]){
-      segnaliCollisioni.flagPuntiProgresso[index]=true;
-      playerInfo.punteggio+=500;
-    }
-  }
-
   //PUNTI PROGRESSO IN FUNZIONE DEL TEMPO TRASCORSO FUORI DAL PRATO DI PARTENZA
   //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
   if(posizioni_entita[0].y<START_Y_RANA){

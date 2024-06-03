@@ -588,13 +588,22 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         segnaliCollisioni->idCoccodrilloTrasportoRana=i-7;
         segnaliCollisioni->y_ranaSalita=posizioni_entita[0].y;
         segnaliCollisioni->x_ranaSalita=posizioni_entita[0].x;
+
+        //PUNTI PROGRESSO FLUSSO RAGGIUNTO
+        //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
+        for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
+        {
+          if(posizioni_entita[0].y == y && !segnaliCollisioni->flagPuntiProgresso[index]){
+            segnaliCollisioni->flagPuntiProgresso[index]=true;
+            playerInfo->punteggio+=1;
+          }
+        }
       }
     }
   }
   //RANA ANNEGA SE CADE IN ACQUA
   if(segnaliCollisioni->idCoccodrilloTrasportoRana==-1 && posizioni_entita[0].y <= 32 && posizioni_entita[0].y >= 11){
     segnaliCollisioni->ranaAnnegata=true;
-    playerInfo->punteggio-=1;
   }
   //SE IL PROIETTILE NON E' STATO SPARATO O E' STATO RESETTATO, SI PONE A FALSE IL BOOLEANO
   if(posizioni_entita[1].y==-1){
@@ -657,7 +666,6 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       if(posizioni_entita[indice].y > posizioni_entita[0].y && posizioni_entita[indice].y <= posizioni_entita[0].y+2){
         if(posizioni_entita[indice].x==posizioni_entita[0].x){
           segnaliCollisioni->ranaAnnegata=true;
-          playerInfo->punteggio-=2;
         }
       }
   } 
@@ -679,20 +687,12 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   segnaliCollisioni->idTanaChiusa=rilevaTana(posizioni_entita[0]);
   if(playerInfo->schemaTane[segnaliCollisioni->idTanaChiusa-1]==1){
     segnaliCollisioni->ranaAnnegata=true;
-    playerInfo->punteggio-=2;
   }
   //2 PUNTI SE ENTRA IN UNA TANA APERTA
   else if(segnaliCollisioni->idTanaChiusa>0){
     playerInfo->punteggio+=2;
   }
-  //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
-  for (int y = START_Y_RANA-PASSOY, index=0; index < 8; y-=PASSOY, index++)
-  {
-    if(posizioni_entita[0].y == y && !segnaliCollisioni->flagPuntiProgresso[index]){
-      segnaliCollisioni->flagPuntiProgresso[index]=true;
-      playerInfo->punteggio+=1;
-    }
-  }
+
   //PUNTI PROGRESSO IN FUNZIONE DEL TEMPO TRASCORSO FUORI DAL PRATO DI PARTENZA
   //ATTRIBUISCE I PUNTI PROGRESSO E SEGNALA IL LORO RAGGIUNGIMENTO PER SOMMARLI UNA SOLA VOLTA
   if(posizioni_entita[0].y<START_Y_RANA){
