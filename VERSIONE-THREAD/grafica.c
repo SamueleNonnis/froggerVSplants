@@ -407,7 +407,7 @@ void graficaFinePartita(){
   else
     stampaSfondo("vittoria", NULL);                                         //SCHERMATA DI VITTORIA -> SIAMO A FINE PARTITA PERCHE' TANE ESAURITE
 
-  mvwprintw(gameBox,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio*1000);  //STAMPA PUNTEGGIO RAGGIUNTO
+  mvwprintw(gameBox,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio);       //STAMPA PUNTEGGIO RAGGIUNTO
   wrefresh(gameBox);                                                        //REFRESH FINESTRA
   napms(INTERVALLO_FINE_GIOCO);                                             //TIMEOUT PRIMA DI GENERARE NUOVA SCHERMATA DI BENVENUTO
 }

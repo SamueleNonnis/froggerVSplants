@@ -98,11 +98,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
             close(fd_trasporto[0]);       //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
             close(fd_trasporto[1]);       //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
 
-            //SALVO I DATI DI FINE MANCHE RESTITUITI DALLA PROCEDURA MANCHE CONTROL
-            int datiFineManche=mancheControl(fd_segnali[1], fd_coordinate[0], fd_timerManche[0], playerInfo, infoWin, gameBox);
-
-            //TERMINO IL PROCESSO CHE HA APPENA ESEGUITO MANCHE CONTROL E RESTITUISCO I DATI DI FINE MANCHE
-            exit(datiFineManche);
+            mancheControl(fd_segnali[1], fd_coordinate[0], fd_timerManche[0], playerInfo, infoWin, gameBox);
 			      break; 
     
 		      default: 
@@ -133,8 +129,8 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
     for (i = 0; i < NUMERO_PROCESSI-1; i++)
       kill(processiManche[i], 0);
 
-    //ELABORA I DATI COMPRESSI NELL'EXIT STATUS RESTITUITO DAL PROCESSO MANCHE CONTROL
-    elaboraDatiFineManche(datiFineManche, playerInfo);
+    //CARICA PUNTEGGIO E SEGNALE DI FINE MANCHE SALVATI SU UN FILE TEMPORANEO DAL PROCESSO MANCHE CONTROL
+    caricaDatiFineManche(playerInfo);
 
     //TERMINA LA PROCEDURA 
     break;

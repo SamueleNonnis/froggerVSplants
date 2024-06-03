@@ -196,7 +196,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int 
 void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta);
 void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
 void timerManche(int w_fd_timerManche);
-int mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+void mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
 
 
 /* --- GRAFICA ---*/
@@ -239,6 +239,7 @@ void initSegnaliCollisioni(struct segnali *segnaliCollisioni);
 void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]);
 void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo);
 bool controlloFineManche( struct gameInfo playerInfo, struct segnali segnaliCollisioni, int *status);
+void salvaDatiFineManche(struct gameInfo *playerInfo, int statusFineManche);
 
 
 /* --- GESTIONE DELLA PARTITA --- */
@@ -246,9 +247,8 @@ void initPlayerInfo(struct gameInfo *playerInfo);
 bool checkFinePartita(struct gameInfo playerInfo);
 void initSegnaliManche(struct segnaliManche *segnaliManche);
 void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
-void calcolaPunteggio(struct gameInfo *playerInfo);
-void elaboraDatiFineManche(int datiFineManche, struct gameInfo *playerInfo);
-int combinaValori(struct gameInfo *playerInfo, int statusFineManche);
+void calcolaViteETane(struct gameInfo *playerInfo);
+void caricaDatiFineManche(struct gameInfo *playerInfo);
 
 
 void debug(WINDOW* finestra, int x);

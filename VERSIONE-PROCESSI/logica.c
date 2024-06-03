@@ -410,7 +410,7 @@ bool checkFinePartita(struct gameInfo playerInfo){
  * 
  * @param playerInfo 
  */
-void calcolaPunteggio(struct gameInfo *playerInfo){
+void calcolaViteETane(struct gameInfo *playerInfo){
   if(playerInfo->segnaliManche.ranaMorta==true)           //VITA RIMOSSA SE RANA MORTA
     playerInfo->vite--;
   else if(playerInfo->segnaliManche.tempoScaduto==true)   //VITA RIMOSSA SE  TEMPO SCADUTO
@@ -418,36 +418,6 @@ void calcolaPunteggio(struct gameInfo *playerInfo){
   else if(playerInfo->segnaliManche.tanaChiusa==true){    //DECREMENTO TANE RIMASTE SE TANA RAGGIUNTA E REGISTRO ID TANA
     playerInfo->taneRimaste--;
     playerInfo->schemaTane[playerInfo->segnaliManche.idTanaChiusa-1]=1;
-  }
-}
-
-
-/**
- * @brief ELABORA I DATI COMPRESSI NELL'EXIT STATUS RESTITUITO DAL PROCESSO MANCHE CONTROL
- * 
- * @param datiFineManche  EXIT STATUS PROCESSO MANCHE CONTROL
- * @param playerInfo      STRUTTURA CONTENENTE I DATI DEL GIOCATORE
- */
-void elaboraDatiFineManche(int datiFineManche, struct gameInfo *playerInfo){
-  
-  //CONTIENE L'ID DEL SEGNALE CHE INDICA IL MOTIVO DELLA FINE DELLA MANCHE
-  int statusFineManche;
-
-  //NELL'EXIT STATUS SONO CODIFICATI IL VALORE DEL PUNTEGGIO 
-  playerInfo->punteggio=((WEXITSTATUS(datiFineManche) >> 3) & 0b11111);
-  //ED IL SEGNALE DI FINE MANCHE
-  statusFineManche= WEXITSTATUS(datiFineManche) & 0b111;
-
-  //VIENE STABILITO IL MOTIVO DELLA FINE DELLA MANCHE
-  if (WIFEXITED(datiFineManche)) {
-    if(statusFineManche==6)
-      playerInfo->segnaliManche.ranaMorta=true;
-    else if(statusFineManche>=1 && statusFineManche<=5){
-      playerInfo->segnaliManche.tanaChiusa=true;
-      playerInfo->segnaliManche.idTanaChiusa=statusFineManche;
-    }
-    else if(statusFineManche==0)
-      playerInfo->segnaliManche.tempoScaduto=true;
   }
 }
 
@@ -483,36 +453,65 @@ bool controlloFineManche(struct gameInfo playerInfo, struct segnali segnaliColli
 
 
 /**
- * @brief CODIFICA IL VALORE DEL PUNTEGGIO E IL VALORE DELLO STATUS DI FINE MANCHE IN UN NUMERO INTERO
- *        CHE VERRA' TRASMESSO COME EXIT STATUS DEL PROCESSO MANCHE CONTROL
+ * @brief CARICA I DATI SALVATI SU FILE TEMPORANEO DAL PROCESSO MANCHE CONTROL
+ * 
+ * @param playerInfo   STRUTTURA CONTENENTE I DATI DEL GIOCATORE
+ */
+void caricaDatiFineManche(struct gameInfo *playerInfo){
+
+  //APRE FILE IN MODALITA' LETTURA
+  FILE *file = fopen("punteggio.txt", "r");
+  if (file == NULL) {
+      perror("fopen");
+      exit(EXIT_FAILURE);
+  }
+
+  //LEGGE DUE RIGHE DAL FILE
+  int punteggio, segnaleFineManche;
+  fscanf(file, "%d", &punteggio);
+  fscanf(file, "%d", &segnaleFineManche);
+  
+  //CHIUDE E RIMUOVE IL FILE TEMPORANEO
+  fclose(file);
+  remove("punteggio.txt");
+
+  //COPIA IL PUNTEGGIO NELLA STRUTTURA DATI
+  playerInfo->punteggio=punteggio;
+
+  //COPIA IL VALORE DEL SEGNALE DI FINE MANCHE NELLA STRUTTURA DATI
+  if(segnaleFineManche==0)
+    playerInfo->segnaliManche.tempoScaduto=true;
+  else if(segnaleFineManche>=1 && segnaleFineManche<=5){
+    playerInfo->segnaliManche.tanaChiusa=true;
+    playerInfo->segnaliManche.idTanaChiusa=segnaleFineManche;
+  }
+  else if(segnaleFineManche==6)
+    playerInfo->segnaliManche.ranaMorta=true;
+
+}
+
+
+/**
+ * @brief SALVA IL VALORE DEL PUNTEGGIO E IL VALORE DELLO STATUS DI FINE MANCHE IN UN FILE TEMPORANEO
  * 
  * @param playerInfo        STRUTTURA CHE CONTIENE LE INFORMAZIONI DEL GIOCATORE
  * @param statusFineManche  VARIABILE CHE CONTIENE LO STATUS DI FINE MANCHE
- * @return int              INTERO DA UTILIZZARE COME EXIT STATUS
  */
-int combinaValori(struct gameInfo *playerInfo, int statusFineManche) {
+void salvaDatiFineManche(struct gameInfo *playerInfo, int statusFineManche) {
     
-  //IN CASO DI PUNTEGGIO NEGATIVO 
-  if(playerInfo->punteggio<0)
-      playerInfo->punteggio=0;
-    
-  //PER NECESSITA' DI CODIFICA MASSIMO 31 PUNTI (31000)
-  else if(playerInfo->punteggio>31)
-    playerInfo->punteggio=31;
+  //APRE FILE IN MODALITA' SCRITTURA
+  FILE *file = fopen("punteggio.txt", "w");
+  if (file == NULL) {
+      perror("fopen");
+      exit(EXIT_FAILURE);
+  }
+  //SCRIVE DUE RIGHE NEL FILE
+  fprintf(file, "%d\n", playerInfo->punteggio);
+  fprintf(file, "%d", statusFineManche);
 
-  //UTILIZZA UN BYTE PER LA VARIABILE STATUS
-  unsigned char status = 0; 
-
-  //MEMORIZZA I 5 BIT DEL PRIMO VARONE NEI 5 BIT PIU' SIGNIFICATIVI
-  status |= playerInfo->punteggio << 3;
-
-  //MEMORIZZA I 3 BIT DEL SECONDO VALORE NEI 3 BIT MENO SIGNIFICATIVI
-  status |= statusFineManche & 0b111;
-
-  //RESTITUISCE IL VALORE INTERO
-  return status;
+  //CHIUDE IL FILE
+  fclose(file);
 }
-
 
 
 /**
@@ -563,6 +562,7 @@ void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NU
 
 /**
  * @brief AGGIORNA LA STRUTTURA DATI CHE REGISTRA LE COLLISIONI TRA OGGETTI 
+ *        E SI OCCUPA DI AGGIORNARE IL PUNTEGGIO DEL GIOCATORE IN FUNZIONE DEGLI EVENTI
  * 
  * @param r_fd_timerManche  PUNTATORE AL LATO DI LETTURA PIPE PER TRASMISSIONE TEMPO DI MANCHE
  * @param posizioni_entita  CONTIENE LE COORDINATE DEGLI OGGETTI CHE SI MUOVONO SULLA MAPPA
@@ -595,7 +595,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
         {
           if(posizioni_entita[0].y == y && !segnaliCollisioni->flagPuntiProgresso[index]){
             segnaliCollisioni->flagPuntiProgresso[index]=true;
-            playerInfo->punteggio+=1;
+            playerInfo->punteggio+=1000;
           }
         }
       }
@@ -681,7 +681,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
   if(posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){
     segnaliCollisioni->idPiantaUccisa=INIT_VAL;
-    playerInfo->punteggio+=2;
+    playerInfo->punteggio+=2000;
   }
   //RANA ANNEGA SE ENTRA IN TANA GIA' CHIUSA E PERDE 2 PUNTI
   segnaliCollisioni->idTanaChiusa=rilevaTana(posizioni_entita[0]);
@@ -690,7 +690,7 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
   }
   //2 PUNTI SE ENTRA IN UNA TANA APERTA
   else if(segnaliCollisioni->idTanaChiusa>0){
-    playerInfo->punteggio+=2;
+    playerInfo->punteggio+=2000;
   }
 
   //PUNTI PROGRESSO IN FUNZIONE DEL TEMPO TRASCORSO FUORI DAL PRATO DI PARTENZA
@@ -699,17 +699,17 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
     //SE RANA SOPPRAVVIVE PER 10 SEC 
     if(playerInfo->tempoResiduo/ISTANTE==TEMPO_MANCHE-10 && !segnaliCollisioni->flagPuntiProgresso[8]){
       segnaliCollisioni->flagPuntiProgresso[8]=true;
-      playerInfo->punteggio+=1;
+      playerInfo->punteggio+=500;
     }
     //SE RANA SOPPRAVVIVE PER 20 SEC
     else if(playerInfo->tempoResiduo/ISTANTE==TEMPO_MANCHE-20 && !segnaliCollisioni->flagPuntiProgresso[9]){
       segnaliCollisioni->flagPuntiProgresso[9]=true;
-      playerInfo->punteggio+=1;
+      playerInfo->punteggio+=500;
     }
     //SE RANA SOPPRAVVIVE PER ALMENO META' DEL TEMPO
     else if(playerInfo->tempoResiduo/ISTANTE==TEMPO_MANCHE/2 && !segnaliCollisioni->flagPuntiProgresso[10]){
       segnaliCollisioni->flagPuntiProgresso[10]=true;
-      playerInfo->punteggio+=1;
+      playerInfo->punteggio+=1000;
     }
   }
 }

@@ -243,9 +243,8 @@ void timerManche(int w_fd_timerManche){
  * @param playerInfo            STRUTTURA DATI CHE CONTIENE LE INFORMAZIONI DEL GIOCATORE
  * @param infoWin               PUNTATORE FINESTRA PER STAMPARE INFORMAZIONI DI GIOCO
  * @param gameBox               PUNTATORE FINESTRA PER STAMPARE AREA DI GIOCO
- * @return int                  VALORE DI RITORNO PER TRASMETTERE IL PUNTEGGIO E LO STATUS AL TERMINE DELLA MANCHE
  */
-int mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox){
+void mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox){
 
     struct posizione posizioni_entita[NUMERO_ENTITA];                       //STRUTTURA DATI PER MEMORIZZARE LE POSIZIONI DELLE ENTITA
     struct segnali segnaliCollisioni;                                       //STRUTTURA DATI UTILIZZATA PER SEGNALARE COLLISIONI
@@ -268,6 +267,8 @@ int mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, s
         
         write(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));   //SCRIVE SU PIPE LA STRUTTURA DATI AGGIORNATA PER LE COLLISIONI
     }
-
-    return combinaValori(playerInfo, statusFineManche);                     //RESTITUISCE LE INFORMAZIONI SULLA MANCHE E DEL GIOCATORE (PUNTEGGIO, ETC)
+    
+    salvaDatiFineManche(playerInfo, statusFineManche);                      //SALVA PUNTEGGIO ED IL SEGNALE DI FINE MANCHE SU UN FILE TEMPORANEO
+    
+    exit(0);                                                                //TERMINA IL PROCESSO
 }

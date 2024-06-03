@@ -47,7 +47,7 @@ int main(){
                 
                 gestoreThread();                                    //PROCEDURA CHE AVVIA I THREAD ATTIVI DURANTE LA MANCHE (RANA, PIANTE, MANCHE CONTROL, TIMER)
 
-                calcolaPunteggio();                                  //CALCOLA IL PUNTEGGIO DOPO LA FINE DI OGNI MANCHE
+                calcolaViteETane();                                  //CALCOLA IL PUNTEGGIO DOPO LA FINE DI OGNI MANCHE
 
                 graficaFineManche();                                //STAMPA LA SCHERMATA CHE MOSTRA L'ESITO DELLA MANCHE
             }   

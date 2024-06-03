@@ -283,7 +283,7 @@ void initPlayerInfo();
 bool checkFinePartita();
 void initSegnaliManche();
 void gestoreThread();
-void calcolaPunteggio();
+void calcolaViteETane();
 
 
 void debug(int x);

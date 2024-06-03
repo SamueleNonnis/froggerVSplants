@@ -31,7 +31,7 @@ int main(){
                 
                 gestoreProcessi(&playerInfo, infoWin, gameBox);     //PROCEDURA CHE AVVIA I PROCESSI ATTIVI DURANTE LA MANCHE (RANA, PIANTE, MANCHE CONTROL, TIMER)
 
-                calcolaPunteggio(&playerInfo);                      //CALCOLA IL PUNTEGGIO DOPO LA FINE DI OGNI MANCHE
+                calcolaViteETane(&playerInfo);                      //CALCOLA IL PUNTEGGIO DOPO LA FINE DI OGNI MANCHE
 
                 graficaFineManche(infoWin, gameBox, playerInfo);    //STAMPA LA SCHERMATA CHE MOSTRA L'ESITO DELLA MANCHE
             }   

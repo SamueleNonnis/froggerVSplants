@@ -225,7 +225,7 @@ void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo){
     mvwprintw(finestra, 1, 1, "[%d TANA RIMASTA]", playerInfo.taneRimaste - 1);
 
   //STAMPA IL PUNTEGGIO
-  mvwprintw(finestra, 1, X_PLAYGROUND / 2 - 5, "[SCORE: %d]", playerInfo.punteggio * 1000);
+  mvwprintw(finestra, 1, X_PLAYGROUND / 2 - 5, "[SCORE: %d]", playerInfo.punteggio);
 
   //STAMPA IL TEMPO RESIDUO IN SECONDI
   mvwprintw(finestra, 3, 1, "[TIME: %ds]", playerInfo.tempoResiduo/ISTANTE);
@@ -409,7 +409,7 @@ void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo){
   else
     stampaSfondo(finestra, "vittoria", NULL);                               //SCHERMATA DI VITTORIA -> SIAMO A FINE PARTITA PERCHE' TANE ESAURITE
 
-  mvwprintw(finestra,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio*1000); //STAMPA PUNTEGGIO RAGGIUNTO
+  mvwprintw(finestra,27, 56, "TOTAL SCORE: %d", playerInfo.punteggio);      //STAMPA PUNTEGGIO RAGGIUNTO
   wrefresh(finestra);                                                       //REFRESH FINESTRA
   napms(INTERVALLO_FINE_GIOCO);                                             //TIMEOUT PRIMA DI GENERARE NUOVA SCHERMATA DI BENVENUTO
 }

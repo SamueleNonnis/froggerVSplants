@@ -405,7 +405,7 @@ bool checkFinePartita(){
 /**
  * @brief CALCOLO PUNTEGGIO DOPO TERMINAZIONE MANCHE
  */
-void calcolaPunteggio(){
+void calcolaViteETane(){
   if(playerInfo.segnaliManche.ranaMorta==true)          //VITA RIMOSSA SE RANA MORTA
     playerInfo.vite--;
   else if(playerInfo.segnaliManche.tempoScaduto==true)  //VITA RIMOSSA SE  TEMPO SCADUTO
@@ -494,7 +494,8 @@ void aggiornaPosizioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
 
 /**
- * @brief AGGIORNA LA STRUTTURA DATI CHE REGISTRA LE COLLISIONI TRA OGGETTI
+ * @brief AGGIORNA LA STRUTTURA DATI CHE REGISTRA LE COLLISIONI TRA OGGETTI 
+ *        E SI OCCUPA DI AGGIORNARE IL PUNTEGGIO DEL GIOCATORE IN FUNZIONE DEGLI EVENTI
  * 
  * @param posizioni_entita STRUTTURA CHE CONTIENE LE COORDINATE DEGLI OGGETTI CHE SI MUOVONO SULLA MAPPA
  */
