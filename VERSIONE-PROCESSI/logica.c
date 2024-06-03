@@ -462,8 +462,8 @@ void caricaDatiFineManche(struct gameInfo *playerInfo){
   //APRE FILE IN MODALITA' LETTURA
   FILE *file = fopen("punteggio.txt", "r");
   if (file == NULL) {
-      perror("fopen");
-      exit(EXIT_FAILURE);
+      perror("ERRORE FOPEN LETTURA FILE PUNTEGGIO");
+      exit(1);
   }
 
   //LEGGE DUE RIGHE DAL FILE
@@ -502,8 +502,8 @@ void salvaDatiFineManche(struct gameInfo *playerInfo, int statusFineManche) {
   //APRE FILE IN MODALITA' SCRITTURA
   FILE *file = fopen("punteggio.txt", "w");
   if (file == NULL) {
-      perror("fopen");
-      exit(EXIT_FAILURE);
+      perror("ERRORE FOPEN SCRITTURA FILE PUNTEGGIO");
+      exit(1);
   }
   //SCRIVE DUE RIGHE NEL FILE
   fprintf(file, "%d\n", playerInfo->punteggio);

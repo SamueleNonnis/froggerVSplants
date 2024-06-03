@@ -18,29 +18,44 @@ void gestoreThread() {
 
         //THREAD RANA
         case 0:
-          pthread_create(&threads[i], NULL, rana, NULL);
+          if(pthread_create(&threads[i], NULL, rana, NULL) != 0) {
+              perror("ERRORE THREAD 'rana'");
+              exit(1);
+          } 
           break;
 
         //THREAD COCCODRILLI
         case 1 ... 8:
           idFlusso[i-1]=i;
-          pthread_create(&threads[i], NULL, coccodrillo, (void*)&idFlusso[i-1]);
+          if(pthread_create(&threads[i], NULL, coccodrillo, (void*)&idFlusso[i-1]) != 0) {
+              perror("ERRORE THREAD 'coccodrillo'");
+              exit(1);
+          } 
           break;
 
         //THREAD PIANTE
         case 9 ... 11:
           idPianta[i-9]=i;
-          pthread_create(&threads[i], NULL, pianta, (void*)&idPianta[i-9]);
+          if(pthread_create(&threads[i], NULL, pianta, (void*)&idPianta[i-9]) != 0) {
+              perror("ERRORE THREAD 'pianta'");
+              exit(1);
+          } 
           break;
 
         //THREAD TIMER
         case 12:
-          pthread_create(&threads[i], NULL, timerManche, NULL);
+          if(pthread_create(&threads[i], NULL, timerManche, NULL) != 0) {
+              perror("ERRORE THREAD 'timerManche'");
+              exit(1);
+          } 
           break;
           
         //THREAD CONTROLLORE MANCHE
         case 13:
-          pthread_create(&threads[i], NULL, mancheControl, NULL);
+            if(pthread_create(&threads[i], NULL, mancheControl, NULL) != 0) {
+              perror("ERRORE THREAD 'mancheControl'");
+              exit(1);
+            } 
           break;
       }
     }
