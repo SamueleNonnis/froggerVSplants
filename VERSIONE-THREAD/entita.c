@@ -138,7 +138,11 @@ void* pianta(void* arg) {
         tempoTrascorso = currentTime - startTime;                           //E SI CALCOLA IL TEMPO TRASCORSO
 
         if(segnaliCollisioni.idPiantaUccisa==idPianta){                     //SE LA PIANTA VIENE COLPITA MUORE
+            
             pos_pianta.x=HIDE;                                              //SI NASCONDE LA PIANTA DALLA MAPPA
+            
+            segnaliCollisioni.idPiantaUccisa=INIT_VAL;                      //REINIZIALIZZA L'ID DELLA PIANTA PRECEDENTEMENTE UCCISA
+            
             initPianta(&pos_pianta, idPianta);                              //GENERATE NUOVE COORDINATE E REINIZIALIZZATA LA STRUTTURA DATI
             
             produciCoordinate(pos_pianta);                                  //SI CARICANO LE NUOVE COORDINATE SUL BUFFER CONDIVISO

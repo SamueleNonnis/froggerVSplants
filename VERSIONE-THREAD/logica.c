@@ -308,7 +308,7 @@ bool immersioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
       else if(pos_coccodrillo->direzione==2)
         pos_coccodrillo->x = COCCODRILLO_START_SX;
 
-      napms((rand()%400)+200);                        //ATTENDE TEMPO CASUALE PRIMA DI GENERARE NUOVO COCCODRILLO
+      napms((rand()%700)+300);                        //ATTENDE TEMPO CASUALE PRIMA DI GENERARE NUOVO COCCODRILLO
     }
     
     (*i)++;
@@ -507,8 +507,9 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
   {
     if(isSopraCoccodrillo(posizioni_entita[i], posizioni_entita[0])){
       //RANA ANNEGA SE E' SOPRA UN COCCODRILLO CHE SI IMMERGE
-      if(posizioni_entita[i].idOggetto==ANNEGA_RANA)
+      if(posizioni_entita[i].idOggetto==ANNEGA_RANA){
         segnaliCollisioni.ranaAnnegata=true;
+      }
       else{
         segnaliCollisioni.idCoccodrilloTrasportoRana=i-7;
 
@@ -592,20 +593,24 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
         }
       }
   } 
+  
   //SE RANA COLPISCE PIANTA CON PROIETTILE ESSA MUORE
   for (int indice=5; indice < 8; indice++){
       if(posizioni_entita[indice].y == posizioni_entita[1].y){
         if(posizioni_entita[indice].x+2==posizioni_entita[1].x){
+
           segnaliCollisioni.idPiantaUccisa=posizioni_entita[indice].idOggetto;
           segnaliCollisioni.disattivaProiettileRana=true;
+
+          //SE LA PIANTA E' STATA COLPITA +2 PUNTI
+          if(!segnaliCollisioni.flagPuntiProgresso[11]){
+            segnaliCollisioni.flagPuntiProgresso[11]=true;
+            playerInfo.punteggio+=2000;
+          }
         }
       }
   } 
-  //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
-  if(posizioni_entita[segnaliCollisioni.idPiantaUccisa-6].x == -1){
-    segnaliCollisioni.idPiantaUccisa=INIT_VAL;
-    playerInfo.punteggio+=2000;
-  }
+
   //RANA ANNEGA SE ENTRA IN TANA GIA' CHIUSA E PERDE 2 PUNTI
   segnaliCollisioni.idTanaChiusa=rilevaTana(posizioni_entita[0]);
   if(playerInfo.schemaTane[segnaliCollisioni.idTanaChiusa-1]==1){

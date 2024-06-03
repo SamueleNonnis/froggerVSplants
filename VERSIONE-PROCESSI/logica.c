@@ -309,7 +309,7 @@ bool immersioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrill
       else if(pos_coccodrillo->direzione==2)
         pos_coccodrillo->x = COCCODRILLO_START_SX;
 
-      napms((rand()%400)+200);                          //ATTENDE TEMPO CASUALE PRIMA DI GENERARE NUOVO COCCODRILLO
+      napms((rand()%700)+300);                          //ATTENDE TEMPO CASUALE PRIMA DI GENERARE NUOVO COCCODRILLO
     }
     
     (*i)++;
