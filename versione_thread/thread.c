@@ -8,7 +8,7 @@ void gestoreThread() {
   pthread_t threads[NUMERO_THREADS];                      //ARRAY DI PUNTATORI PER I THREAD DA CREARE
   int idPianta[3], idFlusso[8];                           //ARRAY CHE CONTENGONO ID DELLE PIANTE E DEI FLUSSI PER IDENTIFICARE I COCCODRILLI
   
-  initDatiThread();                                       //INIZIALIZZA I DATI PER LA COMUNICAZIONE FRA THREAD
+  initDatiThread();                                       //INIZIALIZZA I DATI PER LA COMUNICAZIONE FRA THREAD E SETTA DIREZIONE FLUSSI PARI THREAD COCCODRILLO
 
   while (1) {
     
@@ -82,6 +82,12 @@ void gestoreThread() {
  * @brief INIZIALIZZA I DATI PER LA COMUNICAZIONE FRA THREAD
  */
 void initDatiThread(){
+
+  //COME SEED UTILIZZO IL TEMPO
+  srand(time(NULL)); 
+  //SCELGO CASUALMENTE PRIMA DELL'INIZIO DELLA MANCHE LA DIREZIONE DE FLUSSI PARI         
+  //VIENE SOMMATO 1 POICHE' LE MACRO CHE IDENTIFICANO LE DIREZIONI DESTRA E SINISTRA VALGONO 1 E 2.                           
+  direzioneFlussiPari=(rand()%2)+1;                       
 
   //INIZIALIZZA SEMAFORO MUTEX PER UTILIZZO BUFFER COORDINATE
   pthread_mutex_init(&mutex, NULL);

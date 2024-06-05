@@ -9,6 +9,10 @@
  */
 void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox) {
 
+  srand(time(NULL));                      //COME SEED UTILIZZO IL TEMPO 
+  int direzioneFlussiPari=(rand()%2)+1;   //SCELGO CASUALMENTE PRIMA DELL'INIZIO DELLA MANCHE LA DIREZIONE DE FLUSSI PARI
+                                          //VIENE SOMMATO 1 POICHE' LE MACRO CHE IDENTIFICANO LE DIREZIONI DESTRA E SINISTRA VALGONO 1 E 2.
+
   int fd_coordinate[2];                   //PIPE PER LA COMUNICAZIONE DELLE COORDINATE DA TUTTI I PROCESSI AL PROCESSO MANCHE CONTROL
   int fd_segnali[2];                      //PIPE PER LA COMUNICAZIONE DEI SEGNALI DI COLLISIONE DA PROCESSO MANCHE CONTROL A TUTTI I PROCESSI
   int fd_trasporto[2];                    //PIPE PER LA COMUNICAZIONE DELLE COORDINATE AGGIORNATE DELLA RANA TRASPORTATA DAI PROCESSI COCCODRILLO AL PROCESSO RANA
@@ -62,7 +66,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
             close(fd_timerManche[0]);     //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
             close(fd_timerManche[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
 
-            coccodrillo(fd_coordinate[1], fd_trasporto[1], fd_segnali[0], i);
+            coccodrillo(fd_coordinate[1], fd_trasporto[1], fd_segnali[0], i, direzioneFlussiPari);
 			      break;  
 
           //ASSEGNAZIONE PROCESSO PIANTA

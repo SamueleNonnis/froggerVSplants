@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <curses.h>
+#include <time.h>
 #include <stdlib.h>
 #include <signal.h>
 #include <unistd.h>
@@ -7,6 +8,7 @@
 #include <sys/wait.h>
 #include <string.h>
 #include <fcntl.h>
+
 
 /*--- GRAFICA E GESTIONE SCHERMO ---*/
 #define MAXY 43                     /*RIGHE SCHERMO INIZIALE - STDSCR*/
@@ -75,16 +77,16 @@
 #define MAX_VELOCITA_C 450          /*VELOCITA MASSIMA PER COCCODRILLI*/
 #define MIN_VELOCITA_C 250          /*VELOCITA MINIMA PER COCCODRILLI*/
 
-#define MAX_VELOCITA_1 450          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 1 E 8*/
-#define MIN_VELOCITA_1 350          /*VELOCITA MINIMA PER COCCODRILLI NEI FLUSSI 1 E 8*/
+#define MAX_VELOCITA_1 600          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 1 E 8*/
+#define MIN_VELOCITA_1 450          /*VELOCITA MINIMA PER COCCODRILLI NEI FLUSSI 1 E 8*/
 
-#define MAX_VELOCITA_2 400          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 2 E 7*/
-#define MIN_VELOCITA_2 300          /*VELOCITA MINIMA PER COCCODRILLI NEI FLUSSI 2 E 7*/
+#define MAX_VELOCITA_2 550          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 2 E 7*/
+#define MIN_VELOCITA_2 350          /*VELOCITA MINIMA PER COCCODRILLI NEI FLUSSI 2 E 7*/
 
-#define MAX_VELOCITA_3 350          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 3 E 6*/
+#define MAX_VELOCITA_3 450          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 3 E 6*/
 #define MIN_VELOCITA_3 250          /*VELOCITA MINIMA PER COCCODRILLI NEI FLUSSI 3 E 6*/
 
-#define MAX_VELOCITA_4 250          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 4 E 5*/
+#define MAX_VELOCITA_4 350          /*VELOCITA MASSIMA PER COCCODRILLI NEI FLUSSI 4 E 5*/
 #define MIN_VELOCITA_4 150          /*VELOCITA MINIMA PER COCCODRILLI NEI FLUSSI 4 E 5*/
 
 #define TIMEOUT_PROIETTILE 100      /*TIMEOUT PER VELOCITA' STAMPA PROIETTILE*/
@@ -103,7 +105,7 @@
 #define ISTANTE 1000                /*VALORE APPROSSIMATIVO DI UN SECONDO*/
 #define NUMERO_VITE 5               /*NUMERO VITE INIZIALI*/
 #define NUMERO_TANE 5               /*NUMERO TANE INIZIALI*/
-#define TEMPO_MANCHE 45             /*TEMPO MASSIMO MANCHE*/
+#define TEMPO_MANCHE 50             /*TEMPO MASSIMO MANCHE*/
 #define PUNTEGGIO_INIZIALE 0        /*VALORE INIZIALE PUNTEGGIO*/
 
 
@@ -192,7 +194,7 @@ extern char vita[LUNGHEZZA_VITA];
 
 /* --- PROCESSI ENTITA' ---*/
 void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto);
-void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int flusso);
+void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int flusso, int direzioneFlussiPari);
 void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta);
 void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
 void timerManche(int w_fd_timerManche);
@@ -222,7 +224,7 @@ void muoviCoccodrillo(struct posizione *coccodrillo);
 void initRana(struct posizione *rana);
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza);
 void initPianta(struct posizione *pianta, int id);
-void initCoccodrillo(struct posizione *coccodrillo, int flusso);
+void initCoccodrillo(struct posizione *coccodrillo, int flusso, int direzioneFlussiPari);
 void initTimeoutCoccodrillo(int *timeout, int flusso);
 void setTipoCoccodrillo(struct posizione *coccodrillo);
 bool immersioneCoccodrillo(int timeout, int *i, struct posizione *pos_coccodrillo, int *idCoccodrillo);

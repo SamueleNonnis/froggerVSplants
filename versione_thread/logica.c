@@ -44,19 +44,16 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
 void initCoccodrillo(struct posizione *coccodrillo, int flusso){
   
   //DIREZIONE STABILITA CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO
-  coccodrillo->direzione = (rand()%VERSO_SINISTRA)+VERSO_DESTRA;            
-  /*
-  //MINORE CASUALITA PER RENDERE IL GIOCO REALMENTE GIOCABILE
-  if (flusso % 2 == 0) {
-    //FLUSSO PARI IMPLICA MAGGIORE PROBABILITA DI MOVIMENTO A SINISTRA
-    coccodrillo->direzione = (rand() % 100 < 1) ? VERSO_DESTRA : VERSO_SINISTRA;
-  } 
-  else {
-    //FLUSSO DISPARI IMPLICA MAGGIOR PROBABILITA DI MOVIMENTO A DESTRA
-    //SI UTILIZZA UN VALORE CASUALE DA 0 A 99 E SI VERIFICA SE E' MAGGIORE O MINORE DI UN NUMERO N
-    coccodrillo->direzione = (rand() % 100 < 99) ? VERSO_DESTRA : VERSO_SINISTRA;
-  }
-  */
+  //coccodrillo->direzione = (rand()%VERSO_SINISTRA)+VERSO_DESTRA;            
+
+  //LA DIREZIONE DEI FLUSSI DISPARI SARA' SEMPRE OPPOSTA A QUELLA DEI FLUSSI PARI          
+  int direzioneFlussiDispari = (direzioneFlussiPari == VERSO_DESTRA) ? VERSO_SINISTRA : VERSO_DESTRA;
+
+  ///STABILISCE DIREZIONE FLUSSI PARI E DISPARI
+  if (flusso % 2 == 0)
+    coccodrillo->direzione = direzioneFlussiPari;
+  else 
+    coccodrillo->direzione = direzioneFlussiDispari;
 
   //VIENE DETERMINATO SE IL COCCODRILLO E' BUONO O NEMICO E LE COORDINATE DI IMMERSIONE
   setTipoCoccodrillo(coccodrillo);
@@ -118,8 +115,8 @@ void setTipoCoccodrillo(struct posizione *coccodrillo){
  */
 void initTimeoutCoccodrillo(int *timeout, int flusso){
   
-  *timeout = (rand()%MAX_VELOCITA_C)+MIN_VELOCITA_C;            //TIMEOtT STABILITO CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO
-  /*
+  //*timeout = (rand()%MAX_VELOCITA_C)+MIN_VELOCITA_C;            //TIMEOtT STABILITO CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO
+  
   switch (flusso)                                                //SWITCH CASE SU ID DEL FLUSSO
   {
   case 1:
@@ -144,7 +141,6 @@ void initTimeoutCoccodrillo(int *timeout, int flusso){
   default:
     break;
   }
-  */
 }
 
 

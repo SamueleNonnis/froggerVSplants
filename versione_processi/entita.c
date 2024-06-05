@@ -8,8 +8,10 @@
  * @param w_fd_trasporto        FILE DESCRIPTOR SCRITTURA PIPE COORDINATE TRASPORTO RANA
  * @param r_fd_segnali          FILE DESCRIPTOR LETTURA PIPE SEGNALI COLLISIONI
  * @param flusso                ID FLUSSO COCCODRILLO
+ * @param direzioneFlussiPari   FLAG PER SETTARE DIREZIONE DEL COCCODRILLO
+ * 
  */
-void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int flusso){
+void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int flusso, int direzioneFlussiPari){
     
     srand(getpid());                                                        //COME SEED SI E' SCELTO DI UTILIZZARE IL PID DEL PROCESSO               
     struct posizione pos_coccodrillo, tmp_rana;                             //CONTENGONO TUTTE LE INFORMAZIONI DEL COCCODRILLO E DELLA RANA DA TRASPORTARE
@@ -19,7 +21,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int 
                                                                             //timeout: TEMPO ATTESO PRIMA DI GENERARE NUOVE COORDINATE
 
     initTimeoutCoccodrillo(&timeout, flusso);                               //TIMEOUT INIZIALIZZATO IN BASE AL FLUSSO (OPZIONE MODIFICABILE, VEDI DEFINIZIONE)
-    initCoccodrillo(&pos_coccodrillo, flusso);                              //DATI DEL COCCODRILLO INIZIALIZZATI IN BASE AL FLUSSO (IDEM COME SOPRA)
+    initCoccodrillo(&pos_coccodrillo, flusso, direzioneFlussiPari);         //DATI DEL COCCODRILLO INIZIALIZZATI IN BASE AL FLUSSO (IDEM COME SOPRA)
     initRana(&tmp_rana);                                                    //INIZIALIZZAZIONE DATI DELLA RANA DA TRASPORTATE (STRUTTURA VISIBILE SOLO AL PROCESSO COCCODRILLO)
     initSegnaliCollisioni(&segnaliCollisioni);                              //INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER SEGNALARE COLLISIONI
         

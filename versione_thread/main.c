@@ -1,5 +1,6 @@
 #include"frogger_lib.h"
 
+int direzioneFlussiPari;                                            //VALORE CHE DETERMINA LA DIREZIONE DEI FLUSSI PARI
 struct posizione buffer_coordinate[BUFFER_SIZE];                    //BUFFER COORDINATE CONDIVISO 
 int count;                                                          //NUMERO DI ELEMENTI NEL BUFFER
 int in;                                                             //INDICE PROSSIMO ELEMENTO DA INSERIRE
