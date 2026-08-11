@@ -188,7 +188,7 @@ extern char partitaVinta[Y_PLAYGROUND][X_PLAYGROUND];
 extern char ranaMorta[Y_PLAYGROUND][X_PLAYGROUND];
 extern char tempoScaduto[Y_PLAYGROUND][X_PLAYGROUND];
 extern char tanaChiusa[Y_PLAYGROUND][X_PLAYGROUND];
-extern char vita[LUNGHEZZA_VITA];
+extern char vita[LUNGHEZZA_VITA + 1];
 
 /* ----------------- STRUTTURE DATI SPECIFICHE PER LA VERSIONE THREAD -----------------*/
 

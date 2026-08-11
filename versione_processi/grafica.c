@@ -438,7 +438,9 @@ void gameColors(){
 /*---------------INIZIALIZZAZIONE DELLE SPRITE---------------*/
 
 //SPRITE VITE DELLA RANA
-char vita[LUNGHEZZA_VITA]= "<3";                                                 
+/* LUNGHEZZA_VITA is the on-screen width of the sprite. The array needs one
+   extra byte for the string terminator: without it "%s" reads past the end. */
+char vita[LUNGHEZZA_VITA + 1]= "<3";                                                 
 
 //SCHERMATA DI BENVENUTO AD INIZIO GIOCO                                                                                                                   
 char benvenuto[Y_PLAYGROUND][X_PLAYGROUND]={    " _____   ____     ___     ____    ____   _____   ____",
