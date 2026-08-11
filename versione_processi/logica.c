@@ -371,8 +371,11 @@ int rilevaTana(struct posizione rana){
     else if (rana.x==QUINTA_TANA_X1 || rana.x==QUINTA_TANA_X2)
       return 5;
   }
-  else  
-    return -1;
+
+  /* Reached when the frog is off the den row, and also when it is on the den
+     row but between two dens. Without this the function could end without
+     returning a value and the caller would read whatever was in the register. */
+  return -1;
 }
 
 

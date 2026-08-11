@@ -236,6 +236,9 @@ void* timerManche(void* arg) {
         napms(ISTANTE);                                                     //1 SECONDO DI ATTESA
         playerInfo.tempoResiduo-=ISTANTE;                                   //SI SOTTRAE 1 UNITA' AL TEMPO RESIDUO
     }
+
+    /* A thread entry function must return a value on every path. */
+    return NULL;
 }
 
 
