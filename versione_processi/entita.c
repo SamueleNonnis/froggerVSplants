@@ -75,9 +75,11 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
     struct posizione pos_rana, ranaTrasportata;                             //CONTENGONO TUTTE LE INFORMAZIONI DELLA RANA E DELLA RANA TRASPORTATA   
     struct segnali segnaliCollisioni;                                       //CONTIENE TUTTE LE INFORMAZIONI SULLE COLLISIONI
     
-    int pid_proiettile, tastoPremuto, statusProiettile=0;                   //pid_proiettile: PID DEL PROIETTILE
-                                                                            //tastoPremuto: ID TASTO PREMUTO DALL'UTENTE
-                                                                            //statusProiettile: MEMORIZZA LO STATO DEL PROIETTILE 
+    int tastoPremuto;                                                       //tastoPremuto: ID TASTO PREMUTO DALL'UTENTE
+
+    /* pid of the projectile child, or -1 when no projectile is in flight.
+       The pid is the state, so no separate status flag is needed. */
+    pid_t pid_proiettile = -1;
 
     initRana(&pos_rana);                                                    //INIZIALIZZA LA STRUTTURA CHE CONTIENE I DATI DELLA RANA        
     initRana(&ranaTrasportata);                                             //INIZIALIZZA LA STRUTTURA CHE CONTIENE I DATI DELLA RANA TRASPORTATA    
@@ -98,10 +100,15 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
         muoviRana(&pos_rana, tastoPremuto);                                 //SI EFFETTUA IL MOVIMENTO DELLA RANA                            
         write(w_fd_coordinate,&pos_rana,sizeof(pos_rana));                  //SCRITTURA SU PIPE DELLE COORDINATE
 
-        waitpid(pid_proiettile, &statusProiettile, WNOHANG);                //SI ATTENTE LA TERMINAZIONE DI UN EVENTUALE PROCESSO PROIETTILE CHE E' STATO AVVIATO
-        if(tastoPremuto==SPAZIO && statusProiettile==0){                    //SE UTENTE SPARA PROIETTILE E PROIETTILE NON E' GIA' STATO SPARATO
+        /* Reap the projectile child once it has exited, then the frog can fire
+           again. waitpid returns 0 while the child is still running, the pid
+           when it is reaped, and -1 on error: both non-zero cases mean there is
+           no child left to wait for. */
+        if(pid_proiettile > 0 && waitpid(pid_proiettile, NULL, WNOHANG) != 0)
+            pid_proiettile = -1;
+
+        if(tastoPremuto==SPAZIO && pid_proiettile < 0){                     //SE UTENTE SPARA PROIETTILE E PROIETTILE NON E' GIA' STATO SPARATO
             pid_proiettile=fork();                                          //AVVIO DEL PROCESSO PROIETTILE
-            statusProiettile=1;                                             //SEGNALA ATTIVAZIONE PROIETTILE
             //FIGLIO PROIETTILE
             if(pid_proiettile == 0)
                 proiettile(w_fd_coordinate, r_fd_segnali, pos_rana, 0);     //PROCESSO PROIETTILE, (INTERVALLO PROIETTILE = 0)
@@ -109,9 +116,9 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
                 perror("Errore nell'esecuzione della fork.");
-                exit(0);
+                exit(1);
             }
-        }                                           
+        }
     }
 }
 
@@ -130,7 +137,9 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
     srand(getpid());                                                        //COME SEED SI E' SCELTO DI UTILIZZARE IL PID DEL PROCESSO
     struct posizione pos_pianta;                                            //CONTIENE TUTTE LE INFORMAZIONI DELLA PIANTA
     struct segnali segnaliCollisioni;                                       //CONTIENE LE INFORMAZIONI RIGUARDO LE COLLISIONI
-    int pid_proiettile, statusProiettile=0;                                 //PID DEL PROIETTILE, VARIABILE CHE SEGNALA LO STATUS DEL PROIETTILE
+    /* pid of the projectile child, or -1 when no projectile is in flight.
+       The pid is the state, so no separate status flag is needed. */
+    pid_t pid_proiettile = -1;
     int intervalloProiettile=(rand()%MAX_INTERVALLO_P)+MIN_INTERVALLO_P;    //INTERVALLO PER GENERARE PROIETTILE PIANTA
     
 
@@ -149,10 +158,13 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
             napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA);    //ATTENDE UN TEMPO CASUALE PRIMA DI COMUNICARE NUOVE COORDINATE
         }
 
-        waitpid(pid_proiettile, &statusProiettile, WNOHANG);                //ATTENTE UN EVENTUALE PROCESSO PROIETTILE AVVIATO
-        if(statusProiettile==0){                                            //SE PROIETTILE NON E' GIA' STATO SPARATO
+        /* Reap the projectile child once it has exited, then the plant can fire
+           again. See the same block in rana() for why the test is != 0. */
+        if(pid_proiettile > 0 && waitpid(pid_proiettile, NULL, WNOHANG) != 0)
+            pid_proiettile = -1;
+
+        if(pid_proiettile < 0){                                             //SE PROIETTILE NON E' GIA' STATO SPARATO
             pid_proiettile=fork();                                          //ESEGUE FORK E AVVIA PROCESSO PROIETTILE
-            statusProiettile=1;
             //FIGLIO PROIETTILE
             if(pid_proiettile == 0)                                         //AVVIO PROCESSO PROIETTILE E PASSAGGIO VALORE INTERVALLO E POSIZIONE PIANTA
                 proiettile(w_fd_coordinate, r_fd_segnali, pos_pianta, intervalloProiettile);
@@ -160,7 +172,7 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
                 perror("Errore nell'esecuzione della fork.");
-                exit(0);
+                exit(1);
             }
         }
         write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));              //SCRITTURA SU PIPE DELLE COORDINATE DELLA PIANTA
