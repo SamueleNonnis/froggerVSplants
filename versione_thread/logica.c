@@ -411,7 +411,10 @@ void calcolaViteETane(){
     playerInfo.vite--;
   else if(playerInfo.segnaliManche.tanaChiusa==true){   //DECREMENTO TANE RIMASTE SE TANA RAGGIUNTA E REGISTRO ID TANA
     playerInfo.taneRimaste--;
-    playerInfo.schemaTane[playerInfo.segnaliManche.idTanaChiusa-1]=1;
+    /* Dens are numbered 1 to 5, schemaTane is indexed 0 to 4. Only the flag was
+       checked here, never the value used as the index. */
+    if(playerInfo.segnaliManche.idTanaChiusa>=1 && playerInfo.segnaliManche.idTanaChiusa<=5)
+      playerInfo.schemaTane[playerInfo.segnaliManche.idTanaChiusa-1]=1;
   }
 }
 
@@ -612,12 +615,15 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   //RANA ANNEGA SE ENTRA IN TANA GIA' CHIUSA E PERDE 2 PUNTI
   segnaliCollisioni.idTanaChiusa=rilevaTana(posizioni_entita[0]);
-  if(playerInfo.schemaTane[segnaliCollisioni.idTanaChiusa-1]==1){
-    segnaliCollisioni.ranaAnnegata=true;
-  }
-  //2 PUNTI SE ENTRA IN UNA TANA APERTA
-  else if(segnaliCollisioni.idTanaChiusa>0){
-    playerInfo.punteggio+=2000;
+  /* rilevaTana returns -1 whenever the frog is not in a den, which is most of
+     the time, so schemaTane was read two elements before its start on almost
+     every call. Dens are numbered 1 to 5, schemaTane is indexed 0 to 4. */
+  if(segnaliCollisioni.idTanaChiusa>=1 && segnaliCollisioni.idTanaChiusa<=5){
+    if(playerInfo.schemaTane[segnaliCollisioni.idTanaChiusa-1]==1)
+      segnaliCollisioni.ranaAnnegata=true;
+    //2 PUNTI SE ENTRA IN UNA TANA APERTA
+    else
+      playerInfo.punteggio+=2000;
   }
   
   //PUNTI PROGRESSO IN FUNZIONE DEL TEMPO TRASCORSO FUORI DAL PRATO DI PARTENZA

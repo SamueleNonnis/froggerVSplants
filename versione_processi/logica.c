@@ -417,7 +417,10 @@ void calcolaViteETane(struct gameInfo *playerInfo){
     playerInfo->vite--;
   else if(playerInfo->segnaliManche.tanaChiusa==true){    //DECREMENTO TANE RIMASTE SE TANA RAGGIUNTA E REGISTRO ID TANA
     playerInfo->taneRimaste--;
-    playerInfo->schemaTane[playerInfo->segnaliManche.idTanaChiusa-1]=1;
+    /* Dens are numbered 1 to 5, schemaTane is indexed 0 to 4. Only the flag was
+       checked here, never the value used as the index. */
+    if(playerInfo->segnaliManche.idTanaChiusa>=1 && playerInfo->segnaliManche.idTanaChiusa<=5)
+      playerInfo->schemaTane[playerInfo->segnaliManche.idTanaChiusa-1]=1;
   }
 }
 
@@ -679,18 +682,24 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       }
   } 
   //SE LA PIANTA E' STATA COLPITA SI RIPRISTINANO LE VARIABILI E RANA +2 PUNTI
-  if(posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){
+  /* idPiantaUccisa holds a plant object id, or INIT_VAL (-100) when no plant
+     was hit. With INIT_VAL the index below evaluated to -106. */
+  if(segnaliCollisioni->idPiantaUccisa>=ID_PIANTA_1 && segnaliCollisioni->idPiantaUccisa<=ID_PIANTA_3
+     && posizioni_entita[segnaliCollisioni->idPiantaUccisa-6].x == -1){
     segnaliCollisioni->idPiantaUccisa=INIT_VAL;
     playerInfo->punteggio+=2000;
   }
   //RANA ANNEGA SE ENTRA IN TANA GIA' CHIUSA E PERDE 2 PUNTI
   segnaliCollisioni->idTanaChiusa=rilevaTana(posizioni_entita[0]);
-  if(playerInfo->schemaTane[segnaliCollisioni->idTanaChiusa-1]==1){
-    segnaliCollisioni->ranaAnnegata=true;
-  }
-  //2 PUNTI SE ENTRA IN UNA TANA APERTA
-  else if(segnaliCollisioni->idTanaChiusa>0){
-    playerInfo->punteggio+=2000;
+  /* rilevaTana returns -1 whenever the frog is not in a den, which is most of
+     the time, so schemaTane was read two elements before its start on almost
+     every call. Dens are numbered 1 to 5, schemaTane is indexed 0 to 4. */
+  if(segnaliCollisioni->idTanaChiusa>=1 && segnaliCollisioni->idTanaChiusa<=5){
+    if(playerInfo->schemaTane[segnaliCollisioni->idTanaChiusa-1]==1)
+      segnaliCollisioni->ranaAnnegata=true;
+    //2 PUNTI SE ENTRA IN UNA TANA APERTA
+    else
+      playerInfo->punteggio+=2000;
   }
 
   //PUNTI PROGRESSO IN FUNZIONE DEL TEMPO TRASCORSO FUORI DAL PRATO DI PARTENZA
