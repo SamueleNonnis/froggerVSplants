@@ -462,21 +462,38 @@ bool controlloFineManche(struct gameInfo playerInfo, struct segnali segnaliColli
  */
 void caricaDatiFineManche(struct gameInfo *playerInfo){
 
+  /* The manche control process writes this file just before exiting, so a
+     missing or truncated file means that process died first. That used to call
+     exit(1) with ncurses still up: the message landed on a screen nobody reads,
+     the game died mid-partita and the terminal stayed in raw mode.
+
+     The fallback is 6, "frog dead". It is the conservative reading of a manche
+     that ended without reaching a den, and it keeps the game loop moving: a
+     manche that changes neither vite nor taneRimaste never satisfies
+     checkFinePartita, so a silent fallback of "nothing happened" would spin
+     forever. The score keeps its current value rather than an unread one. */
+  int punteggio = playerInfo->punteggio;
+  int segnaleFineManche = 6;
+
   //APRE FILE IN MODALITA' LETTURA
   FILE *file = fopen("punteggio.txt", "r");
-  if (file == NULL) {
-      perror("ERRORE FOPEN LETTURA FILE PUNTEGGIO");
-      exit(1);
-  }
+  if (file != NULL) {
 
-  //LEGGE DUE RIGHE DAL FILE
-  int punteggio, segnaleFineManche;
-  fscanf(file, "%d", &punteggio);
-  fscanf(file, "%d", &segnaleFineManche);
-  
-  //CHIUDE E RIMUOVE IL FILE TEMPORANEO
-  fclose(file);
-  remove("punteggio.txt");
+    /* Both fields are taken only if fscanf reports one conversion. On a
+       matching failure fscanf leaves the offending text in the stream, so a
+       malformed first field makes the second read fail too and both keep the
+       fallback. Values outside 0..6 are rejected here because the mapping
+       below covers exactly that range and would otherwise set no flag at all. */
+    int valoreLetto;
+    if (fscanf(file, "%d", &valoreLetto) == 1)
+      punteggio = valoreLetto;
+    if (fscanf(file, "%d", &valoreLetto) == 1 && valoreLetto >= 0 && valoreLetto <= 6)
+      segnaleFineManche = valoreLetto;
+
+    //CHIUDE E RIMUOVE IL FILE TEMPORANEO
+    fclose(file);
+    remove("punteggio.txt");
+  }
 
   //COPIA IL PUNTEGGIO NELLA STRUTTURA DATI
   playerInfo->punteggio=punteggio;
@@ -502,18 +519,23 @@ void caricaDatiFineManche(struct gameInfo *playerInfo){
  */
 void salvaDatiFineManche(struct gameInfo *playerInfo, int statusFineManche) {
     
-  //APRE FILE IN MODALITA' SCRITTURA
+  /* This runs in the manche control child, with ncurses owning the terminal:
+     perror() would scribble on the game screen and exit(1) would take the
+     manche down for a file the parent can do without. The parent falls back
+     when the data is not there, so failing here is silent by design. */
   FILE *file = fopen("punteggio.txt", "w");
-  if (file == NULL) {
-      perror("ERRORE FOPEN SCRITTURA FILE PUNTEGGIO");
-      exit(1);
-  }
-  //SCRIVE DUE RIGHE NEL FILE
-  fprintf(file, "%d\n", playerInfo->punteggio);
-  fprintf(file, "%d", statusFineManche);
+  if (file == NULL)
+    return;
 
-  //CHIUDE IL FILE
-  fclose(file);
+  //SCRIVE PUNTEGGIO E STATUS DI FINE MANCHE
+  bool scritturaRiuscita = (fprintf(file, "%d\n%d", playerInfo->punteggio, statusFineManche) >= 0);
+
+  /* fclose is where the buffer actually reaches the disk, so it can fail even
+     after fprintf reported success. A truncated file could still parse as a
+     valid score with a missing status, so it is removed instead: no file is a
+     state caricaDatiFineManche already handles. */
+  if (fclose(file) != 0 || !scritturaRiuscita)
+    remove("punteggio.txt");
 }
 
 
