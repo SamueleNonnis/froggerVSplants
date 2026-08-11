@@ -2,7 +2,10 @@
 
 int main(){
 
-    int tastoPremuto;                                               //CONTIENE IL VALORE DEL TASTO PREMUTO DALL'UTENTE
+    /* ERR is the ncurses "no key read" value. The loop below tests this
+       variable before getch() ever assigns it, so it must start at something
+       that is not QUIT, or the game can exit before drawing anything. */
+    int tastoPremuto = ERR;                                         //CONTIENE IL VALORE DEL TASTO PREMUTO DALL'UTENTE
     struct gameInfo playerInfo;                                     //STRUTTURA DATI CHE CONTIENE LE INFORMAZIONI SUL GIOCATORE
     
     initscr();                                                      //INIZIALIZZA SCHERMO NCURSES
