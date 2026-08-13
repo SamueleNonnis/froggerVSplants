@@ -64,6 +64,32 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int 
 
 
 /**
+ * @brief LEGA LA VITA DEL PROCESSO PROIETTILE A QUELLA DEL PROCESSO CHE LO HA CREATO
+ *
+ * @param genitore  PID DEL PROCESSO CHE HA ESEGUITO LA FORK, LETTO PRIMA DELLA FORK STESSA
+ */
+static void legaAlGenitore(pid_t genitore){
+
+    /* The projectile is a grandchild of main: the signal handler kills the
+       fourteen manche processes it has registered and knows nothing about this
+       one, which can sit in napms for up to four seconds before its first
+       write. PR_SET_PDEATHSIG has the kernel send SIGKILL here the moment the
+       process that forked it dies, so no projectile outlives the game.
+
+       The getppid check covers the window between fork and prctl: a parent
+       dying in there would leave the request set too late, and nobody would
+       ever send that signal.
+
+       prctl is a Linux system call with no POSIX equivalent, so from here on
+       the game builds on Linux and nowhere else. */
+    prctl(PR_SET_PDEATHSIG, SIGKILL);
+    if(getppid() != genitore)
+        _exit(0);
+}
+
+
+
+/**
  * @brief PROCESSO RANA
  * 
  * @param w_fd_coordinate       FILE DESCRIPTOR SCRITTURA PIPE COORDINATE
@@ -80,6 +106,7 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
     /* pid of the projectile child, or -1 when no projectile is in flight.
        The pid is the state, so no separate status flag is needed. */
     pid_t pid_proiettile = -1;
+    pid_t pid_rana = getpid();                                              //PID DA CONFRONTARE NEL FIGLIO PROIETTILE
 
     initRana(&pos_rana);                                                    //INIZIALIZZA LA STRUTTURA CHE CONTIENE I DATI DELLA RANA        
     initRana(&ranaTrasportata);                                             //INIZIALIZZA LA STRUTTURA CHE CONTIENE I DATI DELLA RANA TRASPORTATA    
@@ -110,8 +137,10 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
         if(tastoPremuto==SPAZIO && pid_proiettile < 0){                     //SE UTENTE SPARA PROIETTILE E PROIETTILE NON E' GIA' STATO SPARATO
             pid_proiettile=fork();                                          //AVVIO DEL PROCESSO PROIETTILE
             //FIGLIO PROIETTILE
-            if(pid_proiettile == 0)
+            if(pid_proiettile == 0){
+                legaAlGenitore(pid_rana);                                   //IL PROIETTILE NON DEVE SOPRAVVIVERE ALLA RANA
                 proiettile(w_fd_coordinate, r_fd_segnali, pos_rana, 0);     //PROCESSO PROIETTILE, (INTERVALLO PROIETTILE = 0)
+            }
 
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
@@ -140,6 +169,7 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
     /* pid of the projectile child, or -1 when no projectile is in flight.
        The pid is the state, so no separate status flag is needed. */
     pid_t pid_proiettile = -1;
+    pid_t pid_pianta = getpid();                                            //PID DA CONFRONTARE NEL FIGLIO PROIETTILE
     int intervalloProiettile=(rand()%MAX_INTERVALLO_P)+MIN_INTERVALLO_P;    //INTERVALLO PER GENERARE PROIETTILE PIANTA
     
 
@@ -166,8 +196,10 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
         if(pid_proiettile < 0){                                             //SE PROIETTILE NON E' GIA' STATO SPARATO
             pid_proiettile=fork();                                          //ESEGUE FORK E AVVIA PROCESSO PROIETTILE
             //FIGLIO PROIETTILE
-            if(pid_proiettile == 0)                                         //AVVIO PROCESSO PROIETTILE E PASSAGGIO VALORE INTERVALLO E POSIZIONE PIANTA
+            if(pid_proiettile == 0){                                        //AVVIO PROCESSO PROIETTILE E PASSAGGIO VALORE INTERVALLO E POSIZIONE PIANTA
+                legaAlGenitore(pid_pianta);                                 //IL PROIETTILE NON DEVE SOPRAVVIVERE ALLA PIANTA
                 proiettile(w_fd_coordinate, r_fd_segnali, pos_pianta, intervalloProiettile);
+            }
 
             //ERRORE FORK PROIETTILE
             else if(pid_proiettile < 0 ){
