@@ -1,5 +1,94 @@
  #include "frogger_lib.h"
 
+/* Pids of the manche children, or 0 for an empty slot. gestoreProcessi writes
+   this array and the signal handler only reads it: sig_atomic_t is the type the
+   standard guarantees can be read without catching a half written value. */
+static volatile sig_atomic_t figliManche[NUMERO_PROCESSI];
+
+/* The terminal as the shell handed it over, taken before initscr(). */
+static struct termios modoShell;
+static volatile sig_atomic_t modoShellSalvato;
+
+/* Cursor back on, attributes cleared, alternate screen left: the visible part
+   of what endwin() emits. They are written by hand because a handler may only
+   call async-signal-safe functions, and terminfo goes through stdio. A terminal
+   that does not know these sequences ignores them, and the part that decides
+   whether the shell is usable again is tcsetattr, which is on the safe list. */
+static const char SEQUENZE_USCITA[] = "\033[?1049l\033[0m\033[?25h";
+
+
+/**
+ * @brief GESTORE DI SIGINT E SIGTERM
+ *
+ * @param segnale  NUMERO DEL SEGNALE RICEVUTO
+ */
+static void terminaSuSegnale(int segnale) {
+
+  int i;
+
+  /* Children first. Ctrl+C reaches all of them because they share the
+     foreground process group, but a SIGTERM sent to the game alone reaches only
+     this process, and without this loop fourteen orphans keep drawing on the
+     terminal of whoever just closed the game. */
+  for (i = 0; i < NUMERO_PROCESSI; i++)
+    if (figliManche[i] > 0)
+      kill((pid_t)figliManche[i], SIGKILL);
+
+  if (modoShellSalvato)
+    tcsetattr(STDIN_FILENO, TCSANOW, &modoShell);
+  write(STDOUT_FILENO, SEQUENZE_USCITA, sizeof(SEQUENZE_USCITA) - 1);
+
+  /* 128 + segnale is the shell convention for "died because of this signal",
+     and it says the exit was deliberate: the ncurses handler this one replaces
+     exits with 1, which is what a failed run looks like. */
+  _exit(128 + segnale);
+}
+
+
+
+/**
+ * @brief RIPORTA SIGINT E SIGTERM AL COMPORTAMENTO DI DEFAULT, USATA NEI FIGLI
+ */
+static void segnaliDefaultFiglio() {
+
+  struct sigaction azione;
+
+  azione.sa_handler = SIG_DFL;
+  sigemptyset(&azione.sa_mask);
+  azione.sa_flags = 0;
+
+  sigaction(SIGINT, &azione, NULL);
+  sigaction(SIGTERM, &azione, NULL);
+}
+
+
+
+/**
+ * @brief INSTALLA IL GESTORE DI SIGINT E SIGTERM. VA CHIAMATA PRIMA DI initscr()
+ */
+void installaGestoreSegnali() {
+
+  struct sigaction azione;
+
+  /* Before initscr() for two reasons. The terminal has to be photographed while
+     it still has the settings the shell will want back. And ncurses installs
+     handlers for SIGINT and SIGTERM of its own, but only where it finds the
+     default disposition, so whoever gets there first stays: those handlers do
+     restore the terminal, but they know nothing about the child processes. */
+  modoShellSalvato = (tcgetattr(STDIN_FILENO, &modoShell) == 0);
+
+  azione.sa_handler = terminaSuSegnale;
+  azione.sa_flags = 0;
+  /* Every signal blocked while the handler runs: it never returns, so a second
+     signal arriving in the middle would only interrupt the cleanup. */
+  sigfillset(&azione.sa_mask);
+
+  sigaction(SIGINT, &azione, NULL);
+  sigaction(SIGTERM, &azione, NULL);
+}
+
+
+
  /**
  * @brief CREA E GESTISCE I PROCESSI ATTIVI DURANTE UNA MANCHE 
  * 
@@ -21,6 +110,8 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
   pid_t processiManche[NUMERO_PROCESSI];  //ARRAY DI PID DEI PROCESSI DA CREARE
   int i;                                  //INDICE PER SCANSIONE ARRAY DI PID
 
+  sigset_t segnaliChiusura, mascheraPrecedente;   //SEGNALI DI CHIUSURA BLOCCATI DURANTE LA CREAZIONE DEI PROCESSI
+
   //CREAZIONE PIPE
   if (pipe(fd_coordinate) < 0 || pipe(fd_segnali) < 0 || pipe(fd_trasporto) < 0 || pipe(fd_timerManche) < 0) {
     perror("ERRORE CREAZIONE PIPE");
@@ -34,6 +125,19 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
   //CICLO FINO A QUANDO VIENE ESEGUITA UNA EXIT ALLA TERMINAZIONE DEL PROCESSO MANCHE CONTROL
   while (1) {
 
+    /* SIGINT and SIGTERM stay blocked for the whole creation loop. The handler
+       kills the children by reading figliManche[], so a signal landing between
+       a fork and the assignment right after it would leave that child behind.
+       Blocked does not mean lost: the signal stays pending and is delivered as
+       soon as the mask comes off. */
+    sigemptyset(&segnaliChiusura);
+    sigaddset(&segnaliChiusura, SIGINT);
+    sigaddset(&segnaliChiusura, SIGTERM);
+    sigprocmask(SIG_BLOCK, &segnaliChiusura, &mascheraPrecedente);
+
+    for (i = 0; i < NUMERO_PROCESSI; i++)
+      figliManche[i] = 0;
+
     //VENGONO CREATI 14 PROCESSI
     for (i = 0; i < NUMERO_PROCESSI; i++) {
       pid_t pid = fork();
@@ -45,6 +149,14 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
       } 
       //PROCESSO FIGLIO DOPO LA FORK
       else if (pid == 0) {
+
+        /* The child goes back to the default disposition and to the mask it
+           would have had: the terminal is the parent's job, and a child running
+           the handler would kill its brothers reading a copy of figliManche[]
+           frozen at its own fork. The mask has to come off too, or the child
+           would ignore the Ctrl+C that reaches the whole process group. */
+        segnaliDefaultFiglio();
+        sigprocmask(SIG_SETMASK, &mascheraPrecedente, NULL);
 
         switch (i) {
           //ASSEGNAZIONE PROCESSO RANA
@@ -111,9 +223,14 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 
       }
       //PROCESSO PADRE DOPO LA FORK
-      else 
+      else {
         processiManche[i] = pid;  //SALVA IL PID DEL PROCESSO FIGLIO
+        figliManche[i] = pid;     //STESSO PID DOVE PUO' LEGGERLO IL GESTORE DI SEGNALE
+      }
     }
+
+    //DA QUI IN POI I FIGLI SONO TUTTI REGISTRATI, I SEGNALI DI CHIUSURA POSSONO ARRIVARE
+    sigprocmask(SIG_SETMASK, &mascheraPrecedente, NULL);
 
     close(fd_coordinate[0]);              //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
     close(fd_coordinate[1]);              //CHIUDO IL LATO DI SCRITTURA DELLA PIPE COORDINATE

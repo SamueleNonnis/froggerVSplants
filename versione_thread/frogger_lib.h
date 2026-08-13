@@ -10,6 +10,7 @@
 #include <pthread.h>
 #include <stdbool.h>
 #include <semaphore.h>
+#include <termios.h>
 
 /*--- GRAFICA E GESTIONE SCHERMO ---*/
 #define MAXY 43                     /*RIGHE SCHERMO INIZIALE - STDSCR*/
@@ -285,6 +286,7 @@ bool controlloFineManche();
 void initPlayerInfo();
 bool checkFinePartita();
 void initSegnaliManche();
+void installaGestoreSegnali();
 void gestoreThread();
 void calcolaViteETane();
 

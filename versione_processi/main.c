@@ -8,6 +8,7 @@ int main(){
     int tastoPremuto = ERR;                                         //CONTIENE IL VALORE DEL TASTO PREMUTO DALL'UTENTE
     struct gameInfo playerInfo;                                     //STRUTTURA DATI CHE CONTIENE LE INFORMAZIONI SUL GIOCATORE
     
+    installaGestoreSegnali();                                       //ARMA LA CHIUSURA SU SIGINT E SIGTERM, PRIMA CHE NCURSES PRENDA IL TERMINALE
     initscr();                                                      //INIZIALIZZA SCHERMO NCURSES
     gameColors();                                                   //INIZIALIZZA COLORI
     noecho();                                                       //DISABILITA STAMPA CARATTERI INSERITI DA TASTIERA

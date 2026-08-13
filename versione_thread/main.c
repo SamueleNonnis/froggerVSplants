@@ -25,6 +25,7 @@ int main(){
        variable before getch() ever assigns it, so it must start at something
        that is not QUIT, or the game can exit before drawing anything. */
     int tastoPremuto = ERR;                                         //CONTIENE IL VALORE DEL TASTO PREMUTO DALL'UTENTE
+    installaGestoreSegnali();                                       //ARMA LA CHIUSURA SU SIGINT E SIGTERM, PRIMA CHE NCURSES PRENDA IL TERMINALE
     initscr();                                                      //INIZIALIZZA SCHERMO NCURSES
     gameColors();                                                   //INIZIALIZZA COLORI
     noecho();                                                       //DISABILITA STAMPA CARATTERI INSERITI DA TASTIERA

@@ -8,6 +8,7 @@
 #include <sys/wait.h>
 #include <string.h>
 #include <fcntl.h>
+#include <termios.h>
 
 
 /*--- GRAFICA E GESTIONE SCHERMO ---*/
@@ -248,6 +249,7 @@ void salvaDatiFineManche(struct gameInfo *playerInfo, int statusFineManche);
 void initPlayerInfo(struct gameInfo *playerInfo);
 bool checkFinePartita(struct gameInfo playerInfo);
 void initSegnaliManche(struct segnaliManche *segnaliManche);
+void installaGestoreSegnali();
 void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
 void calcolaViteETane(struct gameInfo *playerInfo);
 void caricaDatiFineManche(struct gameInfo *playerInfo);
