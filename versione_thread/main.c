@@ -10,13 +10,13 @@ pthread_mutex_t mutex_rana;                                         //SEMAFORO P
 pthread_mutex_t pause_mutex;                                        //SEMAFORO PER EVITARE RACE CONDITION SUL FLAG PAU
 sem_t empty;                                                        //SEMAFORO PER TRACCIARE SPAZI VUOTI NEL BUFFER
 sem_t full;                                                         //SEMAFORO PER TRACCIARE ELEMENTI NEL 
-bool pause_flag;                                                    //FLAG PER SEGNALARE LA PAUSA DI
+atomic_bool pause_flag;                                             //FLAG PER SEGNALARE LA PAUSA DI
 WINDOW *infoWin;                                                    //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
 WINDOW *gameBox;                                                    //FINESTRA PER STAMPA AREA DI
 bool proiettileAttivo[NUMERO_PROIETTILI];                           //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
 pthread_t threadProiettile[NUMERO_PROIETTILI];                      //HANDLE DEI THREAD PROIETTILE, PER ATTENDERLI A FINE MANCHE
 bool proiettileCreato[NUMERO_PROIETTILI];                           //SLOT CON UN THREAD PROIETTILE ANCORA DA ATTENDERE
-bool termineManche;                                                 //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROI
+atomic_bool termineManche;                                          //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROI
 struct posizione pos_rana;                                          //STRUTTURA DATI CHE CONTIENE TUTTE LE INFORMAZIONI DELLA                                              //NECESSARIO CONDIVIDERE POS_RANA TRA IL THREAD RANA E I THREAD COCCODR                                             //PER AGGIORNARE LA POSIZIONE DELLA RANA IN BASE AL MOVIMENTO DEI COCCO
 struct gameInfo playerInfo;                                         //INFORMAZIONI SUL PROGRESSO DEL GIOCATORE
 struct segnali segnaliCollisioni;                                   //STRUTTURA DATI CHE CONTIENE INFORMAZIONI SULLE COLLISIONI

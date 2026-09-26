@@ -9,6 +9,7 @@
 #include <string.h>
 #include <pthread.h>
 #include <stdbool.h>
+#include <stdatomic.h>
 #include <semaphore.h>
 #include <termios.h>
 
@@ -211,13 +212,15 @@ extern pthread_mutex_t pause_mutex;                         //SEMAFORO PER EVITA
 extern sem_t empty;                                         //SEMAFORO PER TRACCIARE SPAZI VUOTI NEL BUFFER
 extern sem_t full;                                          //SEMAFORO PER TRACCIARE ELEMENTI NEL BUFFER
 
-extern bool pause_flag;                                     //FLAG PER SEGNALARE LA PAUSA DI GIOCO
+/* Atomic: read without a lock by every entity thread and by the drawing code. */
+extern atomic_bool pause_flag;                              //FLAG PER SEGNALARE LA PAUSA DI GIOCO
 
 extern WINDOW *infoWin;                                     //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
 extern WINDOW *gameBox;                                     //FINESTRA PER STAMPA AREA DI GIOCO
 
 extern bool proiettileAttivo[NUMERO_PROIETTILI];            //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
-extern bool termineManche;                                  //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROIETTILE
+/* Atomic: written by mancheControl, read without a lock by the projectile threads. */
+extern atomic_bool termineManche;                           //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROIETTILE
 
 /* I thread proiettile sono creati dai thread rana e pianta, non da
    gestoreThread, quindi non stanno in threads[] e prima non erano attesi da
