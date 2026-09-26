@@ -71,7 +71,6 @@ void* coccodrillo(void* arg) {
  */
 void* rana(void* arg) {
 
-    pthread_t threadProiettile;                                             //HANDLE PER IL THREAD PROIETTILE
     int tastoPremuto;                                                       //ID TASTO PREMUTO DALL'UTENTE
 
     proiettileAttivo[0]=false;                                              //SEGNALA CHE IL PROIETTILE DELLA RANA NON E' ATTIVO
@@ -97,8 +96,18 @@ void* rana(void* arg) {
         pthread_mutex_unlock(&mutex_rana);
         
         if(tastoPremuto==SPAZIO && proiettileAttivo[0]==false){             //SE UTENTE SPARA PROIETTILE E PROIETTILE NON E' GIA' STATO SPARATO
-            pthread_create(&threadProiettile, NULL, proiettile, &pos_rana); //AVVIO DEL THREAD PROIETTILE
-            pthread_detach(threadProiettile);                               //IL THREAD PRINCIPALE SI DISTACCA DAL THREAD PROIETTILE PER NON BLOCCARE L'ELABORAZIONE
+            //IL PROIETTILE PRECEDENTE DI QUESTO SLOT E' GIA' USCITO, PERCHE'
+            //proiettileAttivo E' false, MA NON E' STATO ATTESO DA NESSUNO: SI
+            //ATTENDE QUI, COSI' gestoreThread NE TROVA AL MASSIMO UNO PER SLOT
+            if(proiettileCreato[0])
+                pthread_join(threadProiettile[0], NULL);
+
+            //IL RITORNO VA CONTROLLATO: SEGNARE LO SLOT DOPO UNA CREAZIONE
+            //FALLITA FAREBBE ATTENDERE A gestoreThread UN HANDLE NON VALIDO
+            if(pthread_create(&threadProiettile[0], NULL, proiettile, &pos_rana) == 0)
+                proiettileCreato[0]=true;                                   //SLOT DA ATTENDERE A FINE MANCHE
+            else
+                proiettileCreato[0]=false;
         } 
     }
 }
@@ -116,7 +125,6 @@ void* pianta(void* arg) {
     srand((unsigned int)(uintptr_t)&arg);                                   //COME SEED SI E' SCELTO DI UTILIZZARE L'INDIRIZZO DEL PARAMETRO "ARG"
 
     struct posizione pos_pianta;                                            //CONTIENE TUTTE LE INFORMAZIONI DELLA PIANTA
-    pthread_t threadProiettile;
     int idPianta = (*((int *) arg))+2;                                      //ID DELLA PIANTA PASSATO PER ARGOMENTO
     double startTime, currentTime, tempoTrascorso;                          //VARIABILI NECESSARIE PER TEMPORIZZARE LA GENERAZIONE DEL THREAD PROIETTILE
     
@@ -155,8 +163,15 @@ void* pianta(void* arg) {
         //SE IL PROIETTILE NON E' GIA' STATO SPARATO ED E' TRASCORSO L'INTERVALLO STABILITO
         //VIENE AVVIATO IL THREAD PROIETTILE
         if(proiettileAttivo[idPianta-10]==false && tempoTrascorso >= pos_pianta.intervalloProiettile/1000){
-            pthread_create(&threadProiettile, NULL, proiettile, &pos_pianta);
-            pthread_detach(threadProiettile);                               //SI DISTACCA IL THREAD PRINCIPALE DAL THREAD PROIETTILE 
+            //STESSO RAGIONAMENTO DEL THREAD RANA: SI ATTENDE IL PROIETTILE
+            //PRECEDENTE DI QUESTO SLOT, GIA' USCITO E MAI ATTESO
+            if(proiettileCreato[idPianta-10])
+                pthread_join(threadProiettile[idPianta-10], NULL);
+
+            if(pthread_create(&threadProiettile[idPianta-10], NULL, proiettile, &pos_pianta) == 0)
+                proiettileCreato[idPianta-10]=true;                         //SLOT DA ATTENDERE A FINE MANCHE
+            else
+                proiettileCreato[idPianta-10]=false;
         }    
 
         napms(PRINT_TIME_PIANTA);                                           //THREAD IN ATTESA PER TEMPORIZZARE L'ELABORAZIONE

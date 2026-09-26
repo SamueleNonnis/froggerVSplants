@@ -66,6 +66,7 @@
 /*--- LOGICA ---*/
 #define NUMERO_ENTITA 16            /*NUMERO DELLE ENTITA ATTIVE DURANTE IL GIOCO*/   
 #define NUMERO_THREADS 14           /*NUMERO DEI PROCESSI FIGLI AVVIATI DALLA PROCEDURA "gestoreThread()"*/
+#define NUMERO_PROIETTILI 4         /*PROIETTILI CONTEMPORANEI: 1 DELLA RANA E 1 PER OGNUNA DELLE 3 PIANTE*/
 #define PRIMO_FLUSSO 1              /*ID DEL PRIMO FLUSSO*/
 #define OTTAVO_FLUSSO 8             /*ID DELL'OTTAVO FLUSSO*/
 #define BUONO 1                     /*ID COCCODRILLO BUONO*/
@@ -215,8 +216,16 @@ extern bool pause_flag;                                     //FLAG PER SEGNALARE
 extern WINDOW *infoWin;                                     //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
 extern WINDOW *gameBox;                                     //FINESTRA PER STAMPA AREA DI GIOCO
 
-extern bool proiettileAttivo[4];                            //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI 
+extern bool proiettileAttivo[NUMERO_PROIETTILI];            //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
 extern bool termineManche;                                  //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROIETTILE
+
+/* I thread proiettile sono creati dai thread rana e pianta, non da
+   gestoreThread, quindi non stanno in threads[] e prima non erano attesi da
+   nessuno: erano detached. Qui si tiene il loro handle, per slot, cosi' che
+   gestoreThread possa attenderli prima delle destroy. Lo slot e' lo stesso di
+   proiettileAttivo: 0 la rana, 1-3 le piante. */
+extern pthread_t threadProiettile[NUMERO_PROIETTILI];       //HANDLE DEI THREAD PROIETTILE, PER ATTENDERLI A FINE MANCHE
+extern bool proiettileCreato[NUMERO_PROIETTILI];            //SLOT CON UN THREAD PROIETTILE ANCORA DA ATTENDERE
 
 extern struct posizione pos_rana;                           //STRUTTURA DATI CHE CONTIENE TUTTE LE INFORMAZIONI DELLA RANA
                                                             //NECESSARIO CONDIVIDERE POS_RANA TRA IL THREAD RANA E I THREAD COCCODRILLI

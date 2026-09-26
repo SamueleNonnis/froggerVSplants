@@ -125,6 +125,32 @@ void gestoreThread() {
       pthread_cancel(threads[i]);                   //FORZA IL TERMINE DEGLI ALTRI THREAD
     }
 
+    /* La cancellazione e' differita: la pthread_cancel qui sopra posta la
+       richiesta e ritorna subito, e il thread muore al prossimo punto di
+       cancellazione. Senza questa attesa le destroy piu' sotto girerebbero con
+       tredici thread ancora vivi, dentro produciCoordinate o bloccati in
+       sem_wait, che e' il difetto che A6 corregge. */
+    for (int i = 0; i < NUMERO_THREADS-1; i++) {
+      if (pthread_join(threads[i], NULL) != 0)
+        perror("ERRORE pthread_join");
+    }
+
+    /* I thread proiettile non stanno in threads[]: li creano i thread rana e
+       pianta. Si attendono adesso e non prima, perche' solo adesso i creatori
+       sono morti e attesi: nessuno puo' piu' scrivere proiettileCreato, e le
+       join appena fatte rendono visibili qui le scritture che hanno fatto.
+       La cancel serve perche' un proiettile bloccato in sem_wait non tornerebbe
+       piu': mancheControl era l'unico consumatore del buffer ed e' gia' morto,
+       quindi una join secca si incastrerebbe a ogni fine manche. */
+    for (int i = 0; i < NUMERO_PROIETTILI; i++) {
+      if (proiettileCreato[i]) {
+        pthread_cancel(threadProiettile[i]);
+        if (pthread_join(threadProiettile[i], NULL) != 0)
+          perror("ERRORE pthread_join proiettile");
+        proiettileCreato[i]=false;
+      }
+    }
+
     //DISTRUGGE SEMAFORI
     pthread_mutex_destroy(&mutex);
     pthread_mutex_destroy(&mutex_rana);
@@ -156,6 +182,9 @@ void initDatiThread(){
   //INIZIALIZZA SEMAFORO MUTEX, E FLAG PER FUNZIONALITA' PAUSA DI GIOCO
   pthread_mutex_init(&pause_mutex, NULL);
   pause_flag = false;
+
+  //NESSUN THREAD PROIETTILE DA ATTENDERE ALL'INIZIO DELLA MANCHE
+  memset(proiettileCreato, 0, sizeof(proiettileCreato));
   
   //INIZIALIZZA SAMAFORI PER GESTIONE BUFFER VUOTO O PIENO
   sem_init(&empty, 0, BUFFER_SIZE);
