@@ -199,6 +199,12 @@ void* proiettile(void* arg) {
         indexProiettile=0;
     else if(pos_oggettoPartenza.idOggetto >= ID_PIANTA_1 && pos_oggettoPartenza.idOggetto<= ID_PIANTA_3)
         indexProiettile=pos_oggettoPartenza.idOggetto-10;                   //ID ARRAY PER SEGNALARE STATO PROIETTILI PIANTE
+    //ID SCONOSCIUTO: IL THREAD NON HA NIENTE DA FARE, E DEVE USCIRE PRIMA DELLA
+    //RIGA QUI SOTTO, CHE ALTRIMENTI INDICIZZEREBBE proiettileAttivo[] CON UN
+    //VALORE CHE NESSUNO HA SCRITTO. SAREBBE UNA SCRITTURA FUORI DAI LIMITI SU UN
+    //ARRAY GLOBALE DI QUATTRO ELEMENTI
+    else
+        return NULL;
 
     proiettileAttivo[indexProiettile]=true;                                 //VIENE SEGNALATO CHE IL PROIETTILE RELATIVO AL THREAD E' ATTIVO
 

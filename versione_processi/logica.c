@@ -27,6 +27,12 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
   //L'ID DEL PROIETTILE DELLE PIANTE E' UGUALE ALL'ID DELLA PIANTA+10
   else if(pos_oggettoPartenza.idOggetto>=ID_PIANTA_1 && pos_oggettoPartenza.idOggetto<=ID_PIANTA_3)
     proiettile->idOggetto=pos_oggettoPartenza.idOggetto+10;                                           
+  //ID SCONOSCIUTO. SENZA QUESTO RAMO IL CAMPO RESTAVA NON SCRITTO, E IL CHIAMANTE
+  //LO LEGGE: IL COMMENTO DOXYGEN PROMETTE UNA STRUTTURA INIZIALIZZATA E LA FUNZIONE
+  //NON LA CONSEGNAVA. INIT_VAL E' LA SENTINELLA GIA' USATA PER idOggetto IN
+  //initPosizioniEntita, E NON CORRISPONDE A NESSUNA ENTITA' DEL GIOCO
+  else
+    proiettile->idOggetto=INIT_VAL;
   
   //COORDINATE DI PARTENZA PROIETTILE
   proiettile->x=pos_oggettoPartenza.x+2;
