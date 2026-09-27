@@ -89,6 +89,25 @@ void installaGestoreSegnali() {
 
 
 
+/**
+ * @brief ATTENDE LA TERMINAZIONE DI UN FIGLIO, ANCHE SE UN SEGNALE INTERROMPE L'ATTESA
+ *
+ * @param pid    PID DEL FIGLIO DA ATTENDERE
+ * @param stato  DOVE SCRIVERE L'EXIT STATUS, OPPURE NULL
+ */
+static void attendiFiglio(pid_t pid, int *stato) {
+
+  /* initscr() installs a SIGWINCH handler without SA_RESTART, so resizing the
+     terminal makes a blocking waitpid return -1 with errno set to EINTR. The
+     wait for the manche control process lasts the whole manche, and taking
+     that return as the end of the manche started a new one on top of the one
+     still running. Any other error means there is no such child to wait for. */
+  while (waitpid(pid, stato, 0) < 0 && errno == EINTR)
+    ;
+}
+
+
+
  /**
  * @brief CREA E GESTISCE I PROCESSI ATTIVI DURANTE UNA MANCHE 
  * 
@@ -245,7 +264,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
     int datiFineManche=INIT_VAL;   
 
     //ATTENDE CHE TERMINI IL PROCESSO MANCHE CONTROL E PRELEVA EXIT STATUS
-    waitpid(processiManche[13], &datiFineManche, 0);
+    attendiFiglio(processiManche[13], &datiFineManche);
     //FORZA LA TERMINAZIONE DI TUTTI I PROCESSI FIGLIO
     for (i = 0; i < NUMERO_PROCESSI-1; i++)
       kill(processiManche[i], 0);
