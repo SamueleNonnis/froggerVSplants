@@ -265,9 +265,28 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
 
     //ATTENDE CHE TERMINI IL PROCESSO MANCHE CONTROL E PRELEVA EXIT STATUS
     attendiFiglio(processiManche[13], &datiFineManche);
+
+    /* A reaped pid is free, and the kernel can give it to any new process. The
+       signal handler sends SIGKILL to every slot that is not 0, so a reaped pid
+       left here would be a SIGKILL aimed at whoever gets that pid next. This
+       slot cannot be cleared before the wait: during the manche the handler
+       has to be able to kill this child. */
+    figliManche[13] = 0;
+
     //FORZA LA TERMINAZIONE DI TUTTI I PROCESSI FIGLIO
+    /* The other children stop on their own once the manche control process is
+       gone, but a child nobody waits for stays in the process table as a
+       zombie: 13 per manche, until the game exits. So each one is killed and
+       then waited for, and the wait does not depend on how long a child takes
+       to stop by itself. Its slot is cleared in between: a handler running
+       there skips a child that is already dying, and once this process is gone
+       the orphan is reaped by init. */
     for (i = 0; i < NUMERO_PROCESSI-1; i++)
-      kill(processiManche[i], 0);
+      kill(processiManche[i], SIGKILL);
+    for (i = 0; i < NUMERO_PROCESSI-1; i++) {
+      figliManche[i] = 0;
+      attendiFiglio(processiManche[i], NULL);
+    }
 
     //CARICA PUNTEGGIO E SEGNALE DI FINE MANCHE SALVATI SU UN FILE TEMPORANEO DAL PROCESSO MANCHE CONTROL
     caricaDatiFineManche(playerInfo);
