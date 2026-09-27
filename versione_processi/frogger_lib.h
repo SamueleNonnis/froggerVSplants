@@ -253,6 +253,7 @@ bool checkFinePartita(struct gameInfo playerInfo);
 void initSegnaliManche(struct segnaliManche *segnaliManche);
 void installaGestoreSegnali();
 void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+ssize_t leggiDaPipe(int fd, void *buffer, size_t byte);
 void calcolaViteETane(struct gameInfo *playerInfo);
 void caricaDatiFineManche(struct gameInfo *playerInfo);
 

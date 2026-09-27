@@ -12,6 +12,7 @@
 #include <stdatomic.h>
 #include <semaphore.h>
 #include <termios.h>
+#include <errno.h>
 
 /*--- GRAFICA E GESTIONE SCHERMO ---*/
 #define MAXY 43                     /*RIGHE SCHERMO INIZIALE - STDSCR*/

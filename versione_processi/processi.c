@@ -108,6 +108,26 @@ static void attendiFiglio(pid_t pid, int *stato) {
 
 
 
+/**
+ * @brief LEGGE DA UNA PIPE COME read(), MA RIPRENDE LA LETTURA SE UN SEGNALE LA INTERROMPE
+ *
+ * @param fd      LATO DI LETTURA DELLA PIPE
+ * @param buffer  DOVE SCRIVERE I DATI LETTI
+ * @param byte    NUMERO DI BYTE DA LEGGERE
+ * @return        IL VALORE RESO DA read(), MAI -1 CON errno UGUALE A EINTR
+ */
+ssize_t leggiDaPipe(int fd, void *buffer, size_t byte) {
+
+  ssize_t letti;
+
+  /* Interrupted by a signal, e.g. a terminal resize: read again. */
+  while ((letti = read(fd, buffer, byte)) < 0 && errno == EINTR)
+    ;
+  return letti;
+}
+
+
+
  /**
  * @brief CREA E GESTISCE I PROCESSI ATTIVI DURANTE UNA MANCHE 
  * 

@@ -30,7 +30,7 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int 
     write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));        //SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA
     
     while(1) {
-        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+        leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
             
         if(segnaliCollisioni.nemicoColpito==flusso)                         //SE IL COCCODRILLO NEMICO VIENE COLPITO SI TRASFORMA IN BUONO
         {
@@ -115,10 +115,10 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
     write(w_fd_coordinate,&pos_rana,sizeof(pos_rana));                      //SCRITTURA SU PIPE DELLE COORDINATE
 
     while(1) {
-        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+        leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
 
         if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){                 //SE RANA TRASPORTATA DA QUALCHE COCCODRILLO
-            if(read(r_fd_trasporto,&ranaTrasportata,sizeof(ranaTrasportata))>0)//LETTURA DA PIPE DI COORDINATE AGGIORNATE DA THREAD COCCODRILLO
+            if(leggiDaPipe(r_fd_trasporto,&ranaTrasportata,sizeof(ranaTrasportata))>0)//LETTURA DA PIPE DI COORDINATE AGGIORNATE DA THREAD COCCODRILLO
                 pos_rana.x=ranaTrasportata.x;                               //AGGIORNA LE COORDINATE DELLA RANA CON QUELLE MODIFICATE DAL THREAD COCCODRILLO
         } 
         
@@ -179,7 +179,7 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
     write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));                  //SCRITTURA SU PIPE DELLE COORDINATE INIZIALIZZATE
     
     while(1){
-        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+        leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
         
         if(segnaliCollisioni.idPiantaUccisa==idPianta){                     //SE L'ID DELLA PIANTA UCCISA CORRISPONDE A QUELLO DEL PROCESSO
             pos_pianta.x=HIDE;                                              //SI NASCONDE LA PIANTA DALLA MAPPA
@@ -237,7 +237,7 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
     napms(intervalloProiettile);                                            //INTERVALLO DEL PROIETTILE PRIMA DI ESSERE SPARATO (0 PER LA RANA)
     
     while(1) {
-        read(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+        leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
 
         //SE PROIETTILE E' ARRIVATO AL BORDO O HA COLLISO
         if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePiantaColliso == pos_proiettile.idOggetto)){

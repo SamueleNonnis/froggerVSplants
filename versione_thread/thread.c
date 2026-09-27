@@ -203,13 +203,31 @@ void initDatiThread(){
 
 
 /**
+ * @brief ATTENDE UN SEMAFORO, ANCHE SE UN SEGNALE INTERROMPE L'ATTESA
+ *
+ * @param semaforo  SEMAFORO DA ATTENDERE
+ */
+static void attendiSemaforo(sem_t *semaforo) {
+
+  /* Interrupted by a signal: wait again. */
+  while (sem_wait(semaforo) < 0) {
+    if (errno != EINTR) {
+      perror("ERRORE sem_wait");
+      exit(1);
+    }
+  }
+}
+
+
+
+/**
  * @brief PROCEDURA CHE INSERISCE NEL BUFFER COORDINATE LA STRUTTURA DATI PASSATA PER ARGOMENTO
  * 
  * @param oggetto STRUTTURA DATI DA INSERIRE NEL BUFFER COORDINATE
  */
 void produciCoordinate(struct posizione oggetto){
   
-  sem_wait(&empty);                             //ATTENDE CHE NEL BUFFER CI SIA SPAZIO
+  attendiSemaforo(&empty);                      //ATTENDE CHE NEL BUFFER CI SIA SPAZIO
   pthread_mutex_lock(&mutex);                   //LOCK SUL MUTEX
 
   buffer_coordinate[in] = oggetto;              //PRODUCE UN DATO
@@ -229,7 +247,7 @@ void produciCoordinate(struct posizione oggetto){
  */
 void consumaCoordinate(struct posizione *oggetto){
   
-  sem_wait(&full);                              //ATTENDE CHE CI SIA UN ELEMENTO NEL BUFFER
+  attendiSemaforo(&full);                       //ATTENDE CHE CI SIA UN ELEMENTO NEL BUFFER
   pthread_mutex_lock(&mutex);                   //LOCK SUL MUTEX
 
   *oggetto = buffer_coordinate[out];            //CONSUMA UN DATO
