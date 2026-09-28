@@ -149,6 +149,20 @@ void scriviSuPipe(int fd, const void *buffer, size_t byte) {
 
 
 
+/**
+ * @brief CHIUDE UN LATO DI UNA PIPE, E SEGNALA SE LA CHIUSURA FALLISCE
+ *
+ * @param fd  DESCRITTORE DA CHIUDERE
+ */
+static void chiudiPipe(int fd) {
+
+  /* A failed close is a bug, such as a descriptor closed twice. */
+  if (close(fd) < 0)
+    perror("ERRORE close");
+}
+
+
+
  /**
  * @brief CREA E GESTISCE I PROCESSI ATTIVI DURANTE UNA MANCHE 
  * 
@@ -221,58 +235,58 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
         switch (i) {
           //ASSEGNAZIONE PROCESSO RANA
 		      case 0: 
-            close(fd_coordinate[0]);      //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
-            close(fd_segnali[1]);         //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
-            close(fd_trasporto[1]);       //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
-            close(fd_timerManche[0]);     //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
-            close(fd_timerManche[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
+            chiudiPipe(fd_coordinate[0]);  //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
+            chiudiPipe(fd_segnali[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
+            chiudiPipe(fd_trasporto[1]);   //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
+            chiudiPipe(fd_timerManche[0]); //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
+            chiudiPipe(fd_timerManche[1]); //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
 
             rana(fd_coordinate[1], fd_segnali[0], fd_trasporto[0]);
 			      break;
 
           //ASSEGNAZIONE PROCESSO COCCODRILLO 
 		      case 1 ... 8:
-            close(fd_coordinate[0]);      //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
-            close(fd_trasporto[0]);       //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
-            close(fd_segnali[1]);         //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
-            close(fd_timerManche[0]);     //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
-            close(fd_timerManche[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
+            chiudiPipe(fd_coordinate[0]);  //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
+            chiudiPipe(fd_trasporto[0]);   //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
+            chiudiPipe(fd_segnali[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
+            chiudiPipe(fd_timerManche[0]); //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
+            chiudiPipe(fd_timerManche[1]); //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
 
             coccodrillo(fd_coordinate[1], fd_trasporto[1], fd_segnali[0], i, direzioneFlussiPari);
 			      break;  
 
           //ASSEGNAZIONE PROCESSO PIANTA
 		      case 9 ... 11:
-            close(fd_coordinate[0]);      //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
-            close(fd_segnali[1]);         //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
-            close(fd_trasporto[0]);       //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
-            close(fd_trasporto[1]);       //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
-            close(fd_timerManche[0]);     //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
-            close(fd_timerManche[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
+            chiudiPipe(fd_coordinate[0]);  //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
+            chiudiPipe(fd_segnali[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
+            chiudiPipe(fd_trasporto[0]);   //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
+            chiudiPipe(fd_trasporto[1]);   //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
+            chiudiPipe(fd_timerManche[0]); //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
+            chiudiPipe(fd_timerManche[1]); //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
 
             pianta(fd_coordinate[1], fd_segnali[0], i+2);
 			      break;  
 
           //ASSEGNAZIONE PROCESSO TIMER
 		      case 12:
-            close(fd_coordinate[0]);      //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
-            close(fd_coordinate[1]);      //CHIUDO IL LATO DI SCRITTURA DELLA PIPE COORDINATE
-            close(fd_segnali[0]);         //CHIUDO IL LATO DI LETTURA DELLA PIPE SEGNALI COLLISIONI
-            close(fd_segnali[1]);         //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
-            close(fd_trasporto[0]);       //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
-            close(fd_trasporto[1]);       //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
-            close(fd_timerManche[0]);     //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
+            chiudiPipe(fd_coordinate[0]);  //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
+            chiudiPipe(fd_coordinate[1]);  //CHIUDO IL LATO DI SCRITTURA DELLA PIPE COORDINATE
+            chiudiPipe(fd_segnali[0]);     //CHIUDO IL LATO DI LETTURA DELLA PIPE SEGNALI COLLISIONI
+            chiudiPipe(fd_segnali[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
+            chiudiPipe(fd_trasporto[0]);   //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
+            chiudiPipe(fd_trasporto[1]);   //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
+            chiudiPipe(fd_timerManche[0]); //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
 
             timerManche(fd_timerManche[1]);
 			      break;  
 
           //ASSEGNAZIONE PROCESSO CONTROLLORE MANCHE
           case 13:
-            close(fd_segnali[0]);         //CHIUDO IL LATO DI LETTURA DELLA PIPE SEGNALI COLLISIONI
-            close(fd_coordinate[1]);      //CHIUDO IL LATO DI SCRITTURA DELLA PIPE COORDINATE
-            close(fd_timerManche[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
-            close(fd_trasporto[0]);       //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
-            close(fd_trasporto[1]);       //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
+            chiudiPipe(fd_segnali[0]);     //CHIUDO IL LATO DI LETTURA DELLA PIPE SEGNALI COLLISIONI
+            chiudiPipe(fd_coordinate[1]);  //CHIUDO IL LATO DI SCRITTURA DELLA PIPE COORDINATE
+            chiudiPipe(fd_timerManche[1]); //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
+            chiudiPipe(fd_trasporto[0]);   //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
+            chiudiPipe(fd_trasporto[1]);   //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
 
             mancheControl(fd_segnali[1], fd_coordinate[0], fd_timerManche[0], playerInfo, infoWin, gameBox);
 			      break; 
@@ -292,14 +306,14 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
     //DA QUI IN POI I FIGLI SONO TUTTI REGISTRATI, I SEGNALI DI CHIUSURA POSSONO ARRIVARE
     sigprocmask(SIG_SETMASK, &mascheraPrecedente, NULL);
 
-    close(fd_coordinate[0]);              //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
-    close(fd_coordinate[1]);              //CHIUDO IL LATO DI SCRITTURA DELLA PIPE COORDINATE
-    close(fd_segnali[0]);                 //CHIUDO IL LATO DI LETTURA DELLA PIPE SEGNALI COLLISIONI
-    close(fd_segnali[1]);                 //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
-    close(fd_trasporto[0]);               //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
-    close(fd_trasporto[1]);               //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
-    close(fd_timerManche[0]);             //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
-    close(fd_timerManche[1]);             //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
+    chiudiPipe(fd_coordinate[0]);    //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
+    chiudiPipe(fd_coordinate[1]);    //CHIUDO IL LATO DI SCRITTURA DELLA PIPE COORDINATE
+    chiudiPipe(fd_segnali[0]);       //CHIUDO IL LATO DI LETTURA DELLA PIPE SEGNALI COLLISIONI
+    chiudiPipe(fd_segnali[1]);       //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
+    chiudiPipe(fd_trasporto[0]);     //CHIUDO IL LATO DI LETTURA DELLA PIPE TRASPORTO RANA
+    chiudiPipe(fd_trasporto[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
+    chiudiPipe(fd_timerManche[0]);   //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
+    chiudiPipe(fd_timerManche[1]);   //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
 
     //INIZIALIZZO LA VARIABILE CHE CONTERRA' L'EXIT STATUS DEL PROCESSO MANCHE CONTROL
     int datiFineManche=INIT_VAL;   
