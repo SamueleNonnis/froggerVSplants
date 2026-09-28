@@ -83,7 +83,7 @@ static void legaAlGenitore(pid_t genitore){
 
        prctl is a Linux system call with no POSIX equivalent, so from here on
        the game builds on Linux and nowhere else. */
-    prctl(PR_SET_PDEATHSIG, SIGKILL);
+    (void)prctl(PR_SET_PDEATHSIG, SIGKILL);  /* valid signal: cannot fail */
     if(getppid() != genitore)
         _exit(0);
 }

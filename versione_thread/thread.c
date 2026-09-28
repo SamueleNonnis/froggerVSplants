@@ -22,9 +22,11 @@ static void terminaSuSegnale(int segnale) {
   /* Nothing to kill here, and that is the whole difference from the process
      version: the threads live inside this process and go with it. Which thread
      runs this is up to the kernel, so the handler touches no game data. */
+
+  /* No result is checked: the handler exits right after, whatever happens. */
   if (modoShellSalvato)
-    tcsetattr(STDIN_FILENO, TCSANOW, &modoShell);
-  write(STDOUT_FILENO, SEQUENZE_USCITA, sizeof(SEQUENZE_USCITA) - 1);
+    (void)tcsetattr(STDIN_FILENO, TCSANOW, &modoShell);
+  (void)write(STDOUT_FILENO, SEQUENZE_USCITA, sizeof(SEQUENZE_USCITA) - 1);
 
   /* 128 + segnale is the shell convention for "died because of this signal",
      and it says the exit was deliberate: the ncurses handler this one replaces
@@ -48,14 +50,15 @@ void installaGestoreSegnali() {
      restore the terminal, but they exit with 1, which reads as a failed run. */
   modoShellSalvato = (tcgetattr(STDIN_FILENO, &modoShell) == 0);
 
+  /* Constant, valid arguments: these calls cannot fail. */
   azione.sa_handler = terminaSuSegnale;
   azione.sa_flags = 0;
   /* Every signal blocked while the handler runs: it never returns, so a second
      signal arriving in the middle would only interrupt the cleanup. */
-  sigfillset(&azione.sa_mask);
+  (void)sigfillset(&azione.sa_mask);
 
-  sigaction(SIGINT, &azione, NULL);
-  sigaction(SIGTERM, &azione, NULL);
+  (void)sigaction(SIGINT, &azione, NULL);
+  (void)sigaction(SIGTERM, &azione, NULL);
 }
 
 
@@ -160,9 +163,10 @@ void gestoreThread() {
       }
     }
 
-    pthread_join(threads[NUMERO_THREADS-1], NULL);  //ATTENDE IL TERMINE DEL THREAD CONTROLLORE
+    /* Joinable threads, not joined yet: join and cancel cannot fail. */
+    (void)pthread_join(threads[NUMERO_THREADS-1], NULL);  //ATTENDE IL TERMINE DEL THREAD CONTROLLORE
     for (int i = 0; i < NUMERO_THREADS-1; i++) {
-      pthread_cancel(threads[i]);                   //FORZA IL TERMINE DEGLI ALTRI THREAD
+      (void)pthread_cancel(threads[i]);             //FORZA IL TERMINE DEGLI ALTRI THREAD
     }
 
     /* La cancellazione e' differita: la pthread_cancel qui sopra posta la
@@ -183,7 +187,7 @@ void gestoreThread() {
        quindi una join secca si incastrerebbe a ogni fine manche. */
     for (int i = 0; i < NUMERO_PROIETTILI; i++) {
       if (proiettileCreato[i]) {
-        pthread_cancel(threadProiettile[i]);
+        (void)pthread_cancel(threadProiettile[i]);  /* not joined yet: cannot fail */
         segnalaErrorePthread(pthread_join(threadProiettile[i], NULL), "ERRORE pthread_join proiettile");
         proiettileCreato[i]=false;
       }

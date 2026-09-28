@@ -26,17 +26,19 @@ static void terminaSuSegnale(int segnale) {
 
   int i;
 
+  /* No result is checked: the handler exits right after, whatever happens. */
+
   /* Children first. Ctrl+C reaches all of them because they share the
      foreground process group, but a SIGTERM sent to the game alone reaches only
      this process, and without this loop fourteen orphans keep drawing on the
      terminal of whoever just closed the game. */
   for (i = 0; i < NUMERO_PROCESSI; i++)
     if (figliManche[i] > 0)
-      kill((pid_t)figliManche[i], SIGKILL);
+      (void)kill((pid_t)figliManche[i], SIGKILL);
 
   if (modoShellSalvato)
-    tcsetattr(STDIN_FILENO, TCSANOW, &modoShell);
-  write(STDOUT_FILENO, SEQUENZE_USCITA, sizeof(SEQUENZE_USCITA) - 1);
+    (void)tcsetattr(STDIN_FILENO, TCSANOW, &modoShell);
+  (void)write(STDOUT_FILENO, SEQUENZE_USCITA, sizeof(SEQUENZE_USCITA) - 1);
 
   /* 128 + segnale is the shell convention for "died because of this signal",
      and it says the exit was deliberate: the ncurses handler this one replaces
@@ -53,12 +55,13 @@ static void segnaliDefaultFiglio() {
 
   struct sigaction azione;
 
+  /* Constant, valid arguments: these calls cannot fail. */
   azione.sa_handler = SIG_DFL;
-  sigemptyset(&azione.sa_mask);
+  (void)sigemptyset(&azione.sa_mask);
   azione.sa_flags = 0;
 
-  sigaction(SIGINT, &azione, NULL);
-  sigaction(SIGTERM, &azione, NULL);
+  (void)sigaction(SIGINT, &azione, NULL);
+  (void)sigaction(SIGTERM, &azione, NULL);
 }
 
 
@@ -77,14 +80,15 @@ void installaGestoreSegnali() {
      restore the terminal, but they know nothing about the child processes. */
   modoShellSalvato = (tcgetattr(STDIN_FILENO, &modoShell) == 0);
 
+  /* Constant, valid arguments: these calls cannot fail. */
   azione.sa_handler = terminaSuSegnale;
   azione.sa_flags = 0;
   /* Every signal blocked while the handler runs: it never returns, so a second
      signal arriving in the middle would only interrupt the cleanup. */
-  sigfillset(&azione.sa_mask);
+  (void)sigfillset(&azione.sa_mask);
 
-  sigaction(SIGINT, &azione, NULL);
-  sigaction(SIGTERM, &azione, NULL);
+  (void)sigaction(SIGINT, &azione, NULL);
+  (void)sigaction(SIGTERM, &azione, NULL);
 }
 
 
@@ -204,10 +208,11 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
        a fork and the assignment right after it would leave that child behind.
        Blocked does not mean lost: the signal stays pending and is delivered as
        soon as the mask comes off. */
-    sigemptyset(&segnaliChiusura);
-    sigaddset(&segnaliChiusura, SIGINT);
-    sigaddset(&segnaliChiusura, SIGTERM);
-    sigprocmask(SIG_BLOCK, &segnaliChiusura, &mascheraPrecedente);
+    /* Constant, valid arguments: these calls cannot fail. */
+    (void)sigemptyset(&segnaliChiusura);
+    (void)sigaddset(&segnaliChiusura, SIGINT);
+    (void)sigaddset(&segnaliChiusura, SIGTERM);
+    (void)sigprocmask(SIG_BLOCK, &segnaliChiusura, &mascheraPrecedente);
 
     for (i = 0; i < NUMERO_PROCESSI; i++)
       figliManche[i] = 0;
@@ -230,7 +235,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
            frozen at its own fork. The mask has to come off too, or the child
            would ignore the Ctrl+C that reaches the whole process group. */
         segnaliDefaultFiglio();
-        sigprocmask(SIG_SETMASK, &mascheraPrecedente, NULL);
+        (void)sigprocmask(SIG_SETMASK, &mascheraPrecedente, NULL);  /* cannot fail */
 
         switch (i) {
           //ASSEGNAZIONE PROCESSO RANA
@@ -304,7 +309,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
     }
 
     //DA QUI IN POI I FIGLI SONO TUTTI REGISTRATI, I SEGNALI DI CHIUSURA POSSONO ARRIVARE
-    sigprocmask(SIG_SETMASK, &mascheraPrecedente, NULL);
+    (void)sigprocmask(SIG_SETMASK, &mascheraPrecedente, NULL);  /* cannot fail */
 
     chiudiPipe(fd_coordinate[0]);    //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
     chiudiPipe(fd_coordinate[1]);    //CHIUDO IL LATO DI SCRITTURA DELLA PIPE COORDINATE
@@ -337,7 +342,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
        there skips a child that is already dying, and once this process is gone
        the orphan is reaped by init. */
     for (i = 0; i < NUMERO_PROCESSI-1; i++)
-      kill(processiManche[i], SIGKILL);
+      (void)kill(processiManche[i], SIGKILL);  /* not reaped yet: cannot fail */
     for (i = 0; i < NUMERO_PROCESSI-1; i++) {
       figliManche[i] = 0;
       attendiFiglio(processiManche[i], NULL);

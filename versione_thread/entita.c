@@ -100,7 +100,7 @@ void* rana(void* arg) {
             //proiettileAttivo E' false, MA NON E' STATO ATTESO DA NESSUNO: SI
             //ATTENDE QUI, COSI' gestoreThread NE TROVA AL MASSIMO UNO PER SLOT
             if(proiettileCreato[0])
-                pthread_join(threadProiettile[0], NULL);
+                (void)pthread_join(threadProiettile[0], NULL);              //JOINABLE E MAI ATTESO: NON PUO' FALLIRE
 
             //IL RITORNO VA CONTROLLATO: SEGNARE LO SLOT DOPO UNA CREAZIONE
             //FALLITA FAREBBE ATTENDERE A gestoreThread UN HANDLE NON VALIDO
@@ -166,7 +166,7 @@ void* pianta(void* arg) {
             //STESSO RAGIONAMENTO DEL THREAD RANA: SI ATTENDE IL PROIETTILE
             //PRECEDENTE DI QUESTO SLOT, GIA' USCITO E MAI ATTESO
             if(proiettileCreato[idPianta-10])
-                pthread_join(threadProiettile[idPianta-10], NULL);
+                (void)pthread_join(threadProiettile[idPianta-10], NULL);    //JOINABLE E MAI ATTESO: NON PUO' FALLIRE
 
             if(pthread_create(&threadProiettile[idPianta-10], NULL, proiettile, &pos_pianta) == 0)
                 proiettileCreato[idPianta-10]=true;                         //SLOT DA ATTENDERE A FINE MANCHE
