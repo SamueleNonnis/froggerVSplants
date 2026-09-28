@@ -36,6 +36,11 @@ int main(){
 
     infoWin=newwin(MAXY, MAXX, 0, 0);                               //CREA FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);                    //CREA FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO
+    if (infoWin == NULL || gameBox == NULL) {                       //SENZA FINESTRE IL GIOCO NON SI VEDE
+        endwin();
+        perror("ERRORE CREAZIONE FINESTRE");
+        exit(1);
+    }
 
     while (tastoPremuto != QUIT)                                    //CICLO FINO A QUANDO L'UTENTE PREME TASTO PER TERMINARE IL PROGRAMMA
     {

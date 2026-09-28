@@ -14,6 +14,9 @@
 #include <termios.h>
 #include <errno.h>
 
+/* Return values not checked on purpose: ncurses calls whose failure only changes
+   the drawing, memset, sleep in the pause loops, and initscr, which exits on error. */
+
 /*--- GRAFICA E GESTIONE SCHERMO ---*/
 #define MAXY 43                     /*RIGHE SCHERMO INIZIALE - STDSCR*/
 #define MAXX 132                    /*RIGHE SCHERMO INIZIALE - STDSCR*/
