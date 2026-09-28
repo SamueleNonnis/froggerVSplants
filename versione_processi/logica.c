@@ -497,8 +497,9 @@ void caricaDatiFineManche(struct gameInfo *playerInfo){
       segnaleFineManche = valoreLetto;
 
     //CHIUDE E RIMUOVE IL FILE TEMPORANEO
-    fclose(file);
-    remove("punteggio.txt");
+    /* The data is already read, and the next manche rewrites the file. */
+    (void)fclose(file);
+    (void)remove("punteggio.txt");
   }
 
   //COPIA IL PUNTEGGIO NELLA STRUTTURA DATI
@@ -541,7 +542,7 @@ void salvaDatiFineManche(struct gameInfo *playerInfo, int statusFineManche) {
      valid score with a missing status, so it is removed instead: no file is a
      state caricaDatiFineManche already handles. */
   if (fclose(file) != 0 || !scritturaRiuscita)
-    remove("punteggio.txt");
+    (void)remove("punteggio.txt");  /* last resort: the parent checks what it reads */
 }
 
 

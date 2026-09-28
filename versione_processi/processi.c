@@ -197,8 +197,10 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
   }
 
   //RENDO NON BLOCCANTE LA LETTURA DI PIPE TIMER E LA LETTURA DI PIPE TRASPORTO
-  fcntl(fd_timerManche[0], F_SETFL, O_NONBLOCK);
-  fcntl(fd_trasporto[0], F_SETFL, O_NONBLOCK);
+  if (fcntl(fd_timerManche[0], F_SETFL, O_NONBLOCK) < 0 || fcntl(fd_trasporto[0], F_SETFL, O_NONBLOCK) < 0) {
+    perror("ERRORE fcntl");
+    exit(1);
+  }
 
   //CICLO FINO A QUANDO VIENE ESEGUITA UNA EXIT ALLA TERMINAZIONE DEL PROCESSO MANCHE CONTROL
   while (1) {
