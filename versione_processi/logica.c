@@ -554,7 +554,8 @@ void salvaDatiFineManche(struct gameInfo *playerInfo, int statusFineManche) {
 void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NUMERO_ENTITA]){
 
   struct posizione valore_letto;                              //STRUTTURA DATI PRELEVATA DAL BUFFER COORDINATE
-  leggiDaPipe(r_fd_coordinate,&valore_letto,sizeof(valore_letto));   //LEGGE LE COORDINATE DALLA PIPE COORDINATE
+  if(!leggiDaPipe(r_fd_coordinate,&valore_letto,sizeof(valore_letto)))//LEGGE LE COORDINATE DALLA PIPE COORDINATE
+    return;                                                     //NESSUNA COORDINATA LETTA
 
   //AGGIORNA COORDINATE RANA
   if(valore_letto.idOggetto==ID_RANA){         
@@ -603,7 +604,9 @@ void aggiornaPosizioni(int r_fd_coordinate, struct posizione posizioni_entita[NU
 void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[NUMERO_ENTITA], struct segnali *segnaliCollisioni, struct gameInfo *playerInfo){
 
   //LEGGE DA PIPE IL VALORE DEL TEMPO RESIDUO
-  leggiDaPipe(r_fd_timerManche, &playerInfo->tempoResiduo,sizeof(int));
+  int tempoLetto;
+  if(leggiDaPipe(r_fd_timerManche, &tempoLetto, sizeof(tempoLetto)))
+    playerInfo->tempoResiduo = tempoLetto;
   
   //CONTROLLA SE LA RANA VIENE TRASPORTATA DA UN COCCODRILLO
   segnaliCollisioni->idCoccodrilloTrasportoRana=-1;

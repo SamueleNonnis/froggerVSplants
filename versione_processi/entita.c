@@ -27,10 +27,11 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int 
         
     int idCoccodrillo=pos_coccodrillo.idOggetto;                            //SALVATAGGIO DELL'ID COCCODRILLO PER EVENTUALE TRASFORMAZIONE DA NEMICO A BUONO
         
-    write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));        //SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA
+    scriviSuPipe(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo)); //SCRITTURA SU PIPE DELLA STRUTTURA INIZIALIZZATA
     
     while(1) {
-        leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+        if(!leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni)))//LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+            exit(0);                                                        //PIPE CHIUSA: TERMINA IL PROCESSO
             
         if(segnaliCollisioni.nemicoColpito==flusso)                         //SE IL COCCODRILLO NEMICO VIENE COLPITO SI TRASFORMA IN BUONO
         {
@@ -50,13 +51,13 @@ void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int 
                     tmp_rana.x=segnaliCollisioni.x_ranaSalita+PASSOX;  
                 else
                     tmp_rana.x=segnaliCollisioni.x_ranaSalita-PASSOX;
-                write(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));           //SCRITTURA SU PIPE DELLE COORDINATE DELLA RANA TRASPORTATA
+                scriviSuPipe(w_fd_trasporto,&tmp_rana,sizeof(tmp_rana));    //SCRITTURA SU PIPE DELLE COORDINATE DELLA RANA TRASPORTATA
             } 
         }
 
         immersione = immersioneCoccodrillo(timeout, &i, &pos_coccodrillo, &idCoccodrillo);//FUNZIONE PER ESEGUIRE L'IMMERSIONE DEL COCCODRILLO E TEMPORIZZARE IL MOVIMENTO
 
-        write(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo));    //SCRITTURA SU PIPE DELLE COORDINATE DEL COCCODRILLO    
+        scriviSuPipe(w_fd_coordinate,&pos_coccodrillo,sizeof(pos_coccodrillo)); //SCRITTURA SU PIPE DELLE COORDINATE DEL COCCODRILLO    
     }
 }
 
@@ -112,20 +113,21 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
     initRana(&ranaTrasportata);                                             //INIZIALIZZA LA STRUTTURA CHE CONTIENE I DATI DELLA RANA TRASPORTATA    
     initSegnaliCollisioni(&segnaliCollisioni);                              //INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER SEGNALARE COLLISIONI
     
-    write(w_fd_coordinate,&pos_rana,sizeof(pos_rana));                      //SCRITTURA SU PIPE DELLE COORDINATE
+    scriviSuPipe(w_fd_coordinate,&pos_rana,sizeof(pos_rana));               //SCRITTURA SU PIPE DELLE COORDINATE
 
     while(1) {
-        leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+        if(!leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni)))//LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+            exit(0);                                                        //PIPE CHIUSA: TERMINA IL PROCESSO
 
         if(segnaliCollisioni.idCoccodrilloTrasportoRana>0){                 //SE RANA TRASPORTATA DA QUALCHE COCCODRILLO
-            if(leggiDaPipe(r_fd_trasporto,&ranaTrasportata,sizeof(ranaTrasportata))>0)//LETTURA DA PIPE DI COORDINATE AGGIORNATE DA THREAD COCCODRILLO
+            if(leggiDaPipe(r_fd_trasporto,&ranaTrasportata,sizeof(ranaTrasportata)))//LETTURA DA PIPE DI COORDINATE AGGIORNATE DA THREAD COCCODRILLO
                 pos_rana.x=ranaTrasportata.x;                               //AGGIORNA LE COORDINATE DELLA RANA CON QUELLE MODIFICATE DAL THREAD COCCODRILLO
         } 
         
         timeout(1);
         tastoPremuto = getch();                                             //UTENTE PREME UN TASTO
         muoviRana(&pos_rana, tastoPremuto);                                 //SI EFFETTUA IL MOVIMENTO DELLA RANA                            
-        write(w_fd_coordinate,&pos_rana,sizeof(pos_rana));                  //SCRITTURA SU PIPE DELLE COORDINATE
+        scriviSuPipe(w_fd_coordinate,&pos_rana,sizeof(pos_rana));           //SCRITTURA SU PIPE DELLE COORDINATE
 
         /* Reap the projectile child once it has exited, then the frog can fire
            again. waitpid returns 0 while the child is still running, the pid
@@ -176,14 +178,15 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
     initPianta(&pos_pianta, idPianta);                                      //INIZIALIZZA LA STRUTTURA PER I DATI DELLA PIANTA
     initSegnaliCollisioni(&segnaliCollisioni);                              //INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER SEGNALARE COLLISIONI
     
-    write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));                  //SCRITTURA SU PIPE DELLE COORDINATE INIZIALIZZATE
+    scriviSuPipe(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));           //SCRITTURA SU PIPE DELLE COORDINATE INIZIALIZZATE
     
     while(1){
-        leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+        if(!leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni)))//LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+            exit(0);                                                        //PIPE CHIUSA: TERMINA IL PROCESSO
         
         if(segnaliCollisioni.idPiantaUccisa==idPianta){                     //SE L'ID DELLA PIANTA UCCISA CORRISPONDE A QUELLO DEL PROCESSO
             pos_pianta.x=HIDE;                                              //SI NASCONDE LA PIANTA DALLA MAPPA
-            write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));          //SI SCRIVONO SU PIPE LE COORDINATE PER NASCONDERE LA PIANTA
+            scriviSuPipe(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));   //SI SCRIVONO SU PIPE LE COORDINATE PER NASCONDERE LA PIANTA
             initPianta(&pos_pianta, idPianta);                              //GENERA NUOVE COORDINATE 
             napms((rand()%MAX_INTERVALLO_PIANTA)+MIN_INTERVALLO_PIANTA);    //ATTENDE UN TEMPO CASUALE PRIMA DI COMUNICARE NUOVE COORDINATE
         }
@@ -207,7 +210,7 @@ void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta){
                 exit(1);
             }
         }
-        write(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));              //SCRITTURA SU PIPE DELLE COORDINATE DELLA PIANTA
+        scriviSuPipe(w_fd_coordinate,&pos_pianta,sizeof(pos_pianta));       //SCRITTURA SU PIPE DELLE COORDINATE DELLA PIANTA
 
         napms(PRINT_TIME_PIANTA);                                           //TEMPORIZZAZIONE DELL'ELABORAZIONE
     } 
@@ -237,12 +240,13 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
     napms(intervalloProiettile);                                            //INTERVALLO DEL PROIETTILE PRIMA DI ESSERE SPARATO (0 PER LA RANA)
     
     while(1) {
-        leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));    //LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+        if(!leggiDaPipe(r_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni)))//LEGGE DA PIPE LA STRUTTURA DATI CONTENENTE INFORMAZIONI SULLE COLLISIONI
+            exit(0);                                                        //PIPE CHIUSA: TERMINA IL PROCESSO
 
         //SE PROIETTILE E' ARRIVATO AL BORDO O HA COLLISO
         if((pos_proiettile.y==HIDE) || (segnaliCollisioni.disattivaProiettileRana && pos_proiettile.idOggetto==ID_PROIETTILE_RANA) || (segnaliCollisioni.idProiettilePiantaColliso == pos_proiettile.idOggetto)){
             pos_proiettile.y=HIDE;                                          //NASCONDE PROIETTILE DA MAPPA
-            write(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile));  //SCRITTURA SU PIPE DELLE COORDINATE DEL PROIETTILE NASCOSTO
+            scriviSuPipe(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile)); //SCRITTURA SU PIPE DELLE COORDINATE DEL PROIETTILE NASCOSTO
             exit(0);                                                        //TERMINA IL PROCESSO
         }
         //ALTRIMENTI SI ESEGUE IL MOVIMENTO
@@ -251,7 +255,7 @@ void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_ogge
         else 
             muoviSotto(&pos_proiettile);                                    //PROIETTILE DI PIANTA SI MUOVE VERSO IL BASSO
         
-        write(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile));      //SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
+        scriviSuPipe(w_fd_coordinate,&pos_proiettile,sizeof(pos_proiettile)); //SCRITTURA SU PIPE DELLA STRUTTURA AGGIORNATA CON NUOVE COORDINATE*/
         napms(TIMEOUT_PROIETTILE);                                          //TEMPORIZZA IL MOVIMENTO DEL PROIETTILE
     }
 }
@@ -270,11 +274,11 @@ void timerManche(int w_fd_timerManche){
 
     while (tempoResiduo>0)                                                  //CICLO FINO A QUANDO IL TEMPO E' MAGGIORE DI 0
     {
-        write(w_fd_timerManche,&tempoResiduo,sizeof(int));                  //SCRIVE SU PIPE IL VALORE DEL TEMPO
+        scriviSuPipe(w_fd_timerManche,&tempoResiduo,sizeof(int));           //SCRIVE SU PIPE IL VALORE DEL TEMPO
         napms(ISTANTE);                                                     //1 SECONDO DI ATTESA
         tempoResiduo-=ISTANTE;                                              //SI SOTTRAE 1 UNITA' AL TEMPO RESIDUO
     }
-    write(w_fd_timerManche,&tempoResiduo,sizeof(int));                      //SCRIVE SU PIPE IL VALORE DEL TEMPO
+    scriviSuPipe(w_fd_timerManche,&tempoResiduo,sizeof(int));               //SCRIVE SU PIPE IL VALORE DEL TEMPO
     exit(0);                                                                //TERMINA IL PROCESSO SE tempoResiduo==0
 }
 
@@ -311,7 +315,7 @@ void mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, 
 
         mancheAttiva=controlloFineManche(*playerInfo, segnaliCollisioni, &statusFineManche);//CHECK DELLO STATO DELLA MANCHE
         
-        write(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni));   //SCRIVE SU PIPE LA STRUTTURA DATI AGGIORNATA PER LE COLLISIONI
+        scriviSuPipe(w_fd_segnali,&segnaliCollisioni,sizeof(segnaliCollisioni)); //SCRIVE SU PIPE LA STRUTTURA DATI AGGIORNATA PER LE COLLISIONI
     }
     
     salvaDatiFineManche(playerInfo, statusFineManche);                      //SALVA PUNTEGGIO ED IL SEGNALE DI FINE MANCHE SU UN FILE TEMPORANEO

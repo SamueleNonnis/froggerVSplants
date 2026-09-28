@@ -109,21 +109,42 @@ static void attendiFiglio(pid_t pid, int *stato) {
 
 
 /**
- * @brief LEGGE DA UNA PIPE COME read(), MA RIPRENDE LA LETTURA SE UN SEGNALE LA INTERROMPE
+ * @brief LEGGE DA UNA PIPE, E RIPRENDE LA LETTURA SE UN SEGNALE LA INTERROMPE
  *
  * @param fd      LATO DI LETTURA DELLA PIPE
  * @param buffer  DOVE SCRIVERE I DATI LETTI
  * @param byte    NUMERO DI BYTE DA LEGGERE
- * @return        IL VALORE RESO DA read(), MAI -1 CON errno UGUALE A EINTR
+ * @return        true SOLO SE HA LETTO ESATTAMENTE byte BYTE
  */
-ssize_t leggiDaPipe(int fd, void *buffer, size_t byte) {
+bool leggiDaPipe(int fd, void *buffer, size_t byte) {
 
   ssize_t letti;
 
   /* Interrupted by a signal, e.g. a terminal resize: read again. */
   while ((letti = read(fd, buffer, byte)) < 0 && errno == EINTR)
     ;
-  return letti;
+  return letti == (ssize_t)byte;
+}
+
+
+
+/**
+ * @brief SCRIVE SU UNA PIPE, E RIPRENDE LA SCRITTURA SE UN SEGNALE LA INTERROMPE.
+ *        SE LA SCRITTURA FALLISCE IL PROCESSO TERMINA
+ *
+ * @param fd      LATO DI SCRITTURA DELLA PIPE
+ * @param buffer  DATI DA SCRIVERE
+ * @param byte    NUMERO DI BYTE DA SCRIVERE
+ */
+void scriviSuPipe(int fd, const void *buffer, size_t byte) {
+
+  ssize_t scritti;
+
+  /* Interrupted by a signal: write again. */
+  while ((scritti = write(fd, buffer, byte)) < 0 && errno == EINTR)
+    ;
+  if (scritti != (ssize_t)byte)
+    exit(1);
 }
 
 
