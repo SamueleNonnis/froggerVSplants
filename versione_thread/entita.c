@@ -44,7 +44,7 @@ void* coccodrillo(void* arg) {
             muoviCoccodrillo(&pos_coccodrillo);                             //MOVIMENTO DEL COCCODRILLO SOLO SE NON SI STA IMMERGENDO
 
             if(segnaliCollisioni.idCoccodrilloTrasportoRana==flusso){       //SE LA RANA SI TROVA SUL COCCODRILLO CORRISPONDENTE AL FLUSSO
-                pthread_mutex_lock(&mutex_rana);
+                bloccaMutex(&mutex_rana);
                 
                 if(pos_coccodrillo.direzione==VERSO_DESTRA)                 //NECESSARIO SINCRONIZZARE SPOSTAMENTO RANA CON TIMEOUT DEL COCCODRILLO
                     muoviDestra(&pos_rana);
@@ -52,7 +52,7 @@ void* coccodrillo(void* arg) {
                     muoviSinistra(&pos_rana);
                 
                 produciCoordinate(pos_rana);                                //SI CARICANO LE COORDINATE (DELLA RANA) SUL BUFFER CONDIVISO COME FAREBBE IL THREAD RANA
-                pthread_mutex_unlock(&mutex_rana);
+                sbloccaMutex(&mutex_rana);
             } 
         }
 
@@ -89,11 +89,11 @@ void* rana(void* arg) {
         if (tastoPremuto == PAUSA)                                          //PONE IN PAUSA LA MANCHE
             pausaManche();
 
-        pthread_mutex_lock(&mutex_rana);
+        bloccaMutex(&mutex_rana);
         muoviRana(&pos_rana, tastoPremuto);                                 //SI EFFETTUA IL MOVIMENTO DELLA RANA                            
         
         produciCoordinate(pos_rana);                                        //SI CARICANO LE COORDINATE SUL BUFFER CONDIVISO
-        pthread_mutex_unlock(&mutex_rana);
+        sbloccaMutex(&mutex_rana);
         
         if(tastoPremuto==SPAZIO && proiettileAttivo[0]==false){             //SE UTENTE SPARA PROIETTILE E PROIETTILE NON E' GIA' STATO SPARATO
             //IL PROIETTILE PRECEDENTE DI QUESTO SLOT E' GIA' USCITO, PERCHE'

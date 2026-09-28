@@ -242,6 +242,8 @@ void produciCoordinate(struct posizione oggetto);           //PROCEDURE SPECIFIC
 void consumaCoordinate(struct posizione *oggetto);
 void initDatiThread();
 void pausaManche(); 
+void bloccaMutex(pthread_mutex_t *mutex);
+void sbloccaMutex(pthread_mutex_t *mutex);
 
 /* ----------------- PROCEDURE E FUNZIONI -----------------*/
 /* --- THREAD ENTITA' ---*/

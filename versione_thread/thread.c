@@ -61,6 +61,61 @@ void installaGestoreSegnali() {
 
 
 /**
+ * @brief STAMPA L'ERRORE RESO DA UNA FUNZIONE pthread, SE C'E'
+ *
+ * @param esito      VALORE RESO DALLA FUNZIONE: 0 SE NON CI SONO ERRORI
+ * @param messaggio  PREFISSO DEL MESSAGGIO
+ */
+static void segnalaErrorePthread(int esito, const char *messaggio) {
+
+  /* pthread functions return the error code instead of setting errno. */
+  if (esito != 0) {
+    errno = esito;
+    perror(messaggio);
+  }
+}
+
+
+
+/**
+ * @brief STAMPA L'ERRORE RESO DA UNA FUNZIONE pthread, SE C'E', E TERMINA IL PROGRAMMA
+ *
+ * @param esito      VALORE RESO DALLA FUNZIONE: 0 SE NON CI SONO ERRORI
+ * @param messaggio  PREFISSO DEL MESSAGGIO
+ */
+static void terminaSeErrorePthread(int esito, const char *messaggio) {
+
+  if (esito != 0) {
+    segnalaErrorePthread(esito, messaggio);
+    exit(1);
+  }
+}
+
+
+
+/**
+ * @brief BLOCCA UN MUTEX. SE IL MUTEX NON E' VALIDO TERMINA IL PROGRAMMA
+ *
+ * @param mutex  MUTEX DA BLOCCARE
+ */
+void bloccaMutex(pthread_mutex_t *mutex) {
+  terminaSeErrorePthread(pthread_mutex_lock(mutex), "ERRORE pthread_mutex_lock");
+}
+
+
+
+/**
+ * @brief SBLOCCA UN MUTEX. SE IL MUTEX NON E' VALIDO TERMINA IL PROGRAMMA
+ *
+ * @param mutex  MUTEX DA SBLOCCARE
+ */
+void sbloccaMutex(pthread_mutex_t *mutex) {
+  terminaSeErrorePthread(pthread_mutex_unlock(mutex), "ERRORE pthread_mutex_unlock");
+}
+
+
+
+/**
  * @brief CREA E GESTISCE I THREAD ATTIVI DURANTE UNA MANCHE 
  */
 void gestoreThread() {
@@ -78,44 +133,29 @@ void gestoreThread() {
 
         //THREAD RANA
         case 0:
-          if(pthread_create(&threads[i], NULL, rana, NULL) != 0) {
-              perror("ERRORE THREAD 'rana'");
-              exit(1);
-          } 
+          terminaSeErrorePthread(pthread_create(&threads[i], NULL, rana, NULL), "ERRORE THREAD 'rana'");
           break;
 
         //THREAD COCCODRILLI
         case 1 ... 8:
           idFlusso[i-1]=i;
-          if(pthread_create(&threads[i], NULL, coccodrillo, (void*)&idFlusso[i-1]) != 0) {
-              perror("ERRORE THREAD 'coccodrillo'");
-              exit(1);
-          } 
+          terminaSeErrorePthread(pthread_create(&threads[i], NULL, coccodrillo, (void*)&idFlusso[i-1]), "ERRORE THREAD 'coccodrillo'");
           break;
 
         //THREAD PIANTE
         case 9 ... 11:
           idPianta[i-9]=i;
-          if(pthread_create(&threads[i], NULL, pianta, (void*)&idPianta[i-9]) != 0) {
-              perror("ERRORE THREAD 'pianta'");
-              exit(1);
-          } 
+          terminaSeErrorePthread(pthread_create(&threads[i], NULL, pianta, (void*)&idPianta[i-9]), "ERRORE THREAD 'pianta'");
           break;
 
         //THREAD TIMER
         case 12:
-          if(pthread_create(&threads[i], NULL, timerManche, NULL) != 0) {
-              perror("ERRORE THREAD 'timerManche'");
-              exit(1);
-          } 
+          terminaSeErrorePthread(pthread_create(&threads[i], NULL, timerManche, NULL), "ERRORE THREAD 'timerManche'");
           break;
           
         //THREAD CONTROLLORE MANCHE
         case 13:
-            if(pthread_create(&threads[i], NULL, mancheControl, NULL) != 0) {
-              perror("ERRORE THREAD 'mancheControl'");
-              exit(1);
-            } 
+            terminaSeErrorePthread(pthread_create(&threads[i], NULL, mancheControl, NULL), "ERRORE THREAD 'mancheControl'");
           break;
       }
     }
@@ -131,8 +171,7 @@ void gestoreThread() {
        tredici thread ancora vivi, dentro produciCoordinate o bloccati in
        sem_wait, che e' il difetto che A6 corregge. */
     for (int i = 0; i < NUMERO_THREADS-1; i++) {
-      if (pthread_join(threads[i], NULL) != 0)
-        perror("ERRORE pthread_join");
+      segnalaErrorePthread(pthread_join(threads[i], NULL), "ERRORE pthread_join");
     }
 
     /* I thread proiettile non stanno in threads[]: li creano i thread rana e
@@ -145,18 +184,19 @@ void gestoreThread() {
     for (int i = 0; i < NUMERO_PROIETTILI; i++) {
       if (proiettileCreato[i]) {
         pthread_cancel(threadProiettile[i]);
-        if (pthread_join(threadProiettile[i], NULL) != 0)
-          perror("ERRORE pthread_join proiettile");
+        segnalaErrorePthread(pthread_join(threadProiettile[i], NULL), "ERRORE pthread_join proiettile");
         proiettileCreato[i]=false;
       }
     }
 
     //DISTRUGGE SEMAFORI
-    pthread_mutex_destroy(&mutex);
-    pthread_mutex_destroy(&mutex_rana);
-    pthread_mutex_destroy(&pause_mutex);
-    sem_destroy(&empty);
-    sem_destroy(&full);
+    segnalaErrorePthread(pthread_mutex_destroy(&mutex), "ERRORE pthread_mutex_destroy");
+    segnalaErrorePthread(pthread_mutex_destroy(&mutex_rana), "ERRORE pthread_mutex_destroy");
+    segnalaErrorePthread(pthread_mutex_destroy(&pause_mutex), "ERRORE pthread_mutex_destroy");
+    if (sem_destroy(&empty) < 0)
+      perror("ERRORE sem_destroy");
+    if (sem_destroy(&full) < 0)
+      perror("ERRORE sem_destroy");
 
     break;
   }
@@ -176,19 +216,21 @@ void initDatiThread(){
   direzioneFlussiPari=(rand()%2)+1;                       
 
   //INIZIALIZZA SEMAFORO MUTEX PER UTILIZZO BUFFER COORDINATE
-  pthread_mutex_init(&mutex, NULL);
+  terminaSeErrorePthread(pthread_mutex_init(&mutex, NULL), "ERRORE pthread_mutex_init");
   //INIZIALIZZA SEMAFORO MUTEX PER UTILIZZO STRUTTURA DATI RANA
-  pthread_mutex_init(&mutex_rana, NULL);
+  terminaSeErrorePthread(pthread_mutex_init(&mutex_rana, NULL), "ERRORE pthread_mutex_init");
   //INIZIALIZZA SEMAFORO MUTEX, E FLAG PER FUNZIONALITA' PAUSA DI GIOCO
-  pthread_mutex_init(&pause_mutex, NULL);
+  terminaSeErrorePthread(pthread_mutex_init(&pause_mutex, NULL), "ERRORE pthread_mutex_init");
   pause_flag = false;
 
   //NESSUN THREAD PROIETTILE DA ATTENDERE ALL'INIZIO DELLA MANCHE
   memset(proiettileCreato, 0, sizeof(proiettileCreato));
   
   //INIZIALIZZA SAMAFORI PER GESTIONE BUFFER VUOTO O PIENO
-  sem_init(&empty, 0, BUFFER_SIZE);
-  sem_init(&full, 0, 0);
+  if (sem_init(&empty, 0, BUFFER_SIZE) < 0 || sem_init(&full, 0, 0) < 0) {
+    perror("ERRORE sem_init");
+    exit(1);
+  }
 
 
   //RESET BUFFER COORDINATE E INIZIALIZZAZIONE VARIABILI PER GESTIONE BUFFER
@@ -221,6 +263,21 @@ static void attendiSemaforo(sem_t *semaforo) {
 
 
 /**
+ * @brief INCREMENTA UN SEMAFORO. SE IL SEMAFORO NON E' VALIDO TERMINA IL PROGRAMMA
+ *
+ * @param semaforo  SEMAFORO DA INCREMENTARE
+ */
+static void segnalaSemaforo(sem_t *semaforo) {
+
+  if (sem_post(semaforo) < 0) {
+    perror("ERRORE sem_post");
+    exit(1);
+  }
+}
+
+
+
+/**
  * @brief PROCEDURA CHE INSERISCE NEL BUFFER COORDINATE LA STRUTTURA DATI PASSATA PER ARGOMENTO
  * 
  * @param oggetto STRUTTURA DATI DA INSERIRE NEL BUFFER COORDINATE
@@ -228,14 +285,14 @@ static void attendiSemaforo(sem_t *semaforo) {
 void produciCoordinate(struct posizione oggetto){
   
   attendiSemaforo(&empty);                      //ATTENDE CHE NEL BUFFER CI SIA SPAZIO
-  pthread_mutex_lock(&mutex);                   //LOCK SUL MUTEX
+  bloccaMutex(&mutex);                          //LOCK SUL MUTEX
 
   buffer_coordinate[in] = oggetto;              //PRODUCE UN DATO
   in = (in + 1) % BUFFER_SIZE;                  //AGGIORNA INDICE PROSSIMO ELEMENTO DA INSERIRE
   count++;                                      //INCREMENTA NUM ELEMENTI IN BUFFER
 
-  pthread_mutex_unlock(&mutex);                 //UNLOCK SUL MUTEX
-  sem_post(&full);                              //SEGNALA NUOVO ELEMENTO NEL BUFFER
+  sbloccaMutex(&mutex);                         //UNLOCK SUL MUTEX
+  segnalaSemaforo(&full);                       //SEGNALA NUOVO ELEMENTO NEL BUFFER
 }
 
 
@@ -248,14 +305,14 @@ void produciCoordinate(struct posizione oggetto){
 void consumaCoordinate(struct posizione *oggetto){
   
   attendiSemaforo(&full);                       //ATTENDE CHE CI SIA UN ELEMENTO NEL BUFFER
-  pthread_mutex_lock(&mutex);                   //LOCK SUL MUTEX
+  bloccaMutex(&mutex);                          //LOCK SUL MUTEX
 
   *oggetto = buffer_coordinate[out];            //CONSUMA UN DATO
   out = (out + 1) % BUFFER_SIZE;                //AGGIORNA INDICE PROSSIMO ELEMENTO DA PRELEVARE
   count--;                                      //DECREMENTA NUM ELEMENTI IN BUFFER
 
-  pthread_mutex_unlock(&mutex);                 //UNLOCK SUL MUTEX
-  sem_post(&empty);                             //SEGNALA SPAZIO LIBERO NEL BUFFER
+  sbloccaMutex(&mutex);                         //UNLOCK SUL MUTEX
+  segnalaSemaforo(&empty);                      //SEGNALA SPAZIO LIBERO NEL BUFFER
 }
 
 
@@ -266,7 +323,7 @@ void consumaCoordinate(struct posizione *oggetto){
 void pausaManche() {
 
   //MODIFICA IN MODO SICURO IL VALORE DEL FLAG
-  pthread_mutex_lock(&pause_mutex);
+  bloccaMutex(&pause_mutex);
   pause_flag = !pause_flag;
-  pthread_mutex_unlock(&pause_mutex);
+  sbloccaMutex(&pause_mutex);
 }
