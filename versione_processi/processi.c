@@ -67,6 +67,23 @@ static void segnaliDefaultFiglio() {
 
 
 /**
+ * @brief SIGWINCH IGNORATO, USATA NEL FIGLIO RANA: LA SUA COPIA DELLO SCHERMO E' QUELLA DELLA FORK
+ */
+static void ignoraRidimensionamento() {
+
+  struct sigaction azione;
+
+  /* Constant, valid arguments: these calls cannot fail. */
+  azione.sa_handler = SIG_IGN;
+  (void)sigemptyset(&azione.sa_mask);
+  azione.sa_flags = 0;
+
+  (void)sigaction(SIGWINCH, &azione, NULL);
+}
+
+
+
+/**
  * @brief INSTALLA IL GESTORE DI SIGINT E SIGTERM. VA CHIAMATA PRIMA DI initscr()
  */
 void installaGestoreSegnali() {
@@ -242,6 +259,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
         switch (i) {
           //ASSEGNAZIONE PROCESSO RANA
 		      case 0: 
+            ignoraRidimensionamento();     //DOPO UN RIDIMENSIONAMENTO RIDISEGNA SOLO MANCHE CONTROL
             chiudiPipe(fd_coordinate[0]);  //CHIUDO IL LATO DI LETTURA DELLA PIPE COORDINATE
             chiudiPipe(fd_segnali[1]);     //CHIUDO IL LATO DI SCRITTURA DELLA PIPE SEGNALI COLLISIONI
             chiudiPipe(fd_trasporto[1]);   //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TRASPORTO RANA
