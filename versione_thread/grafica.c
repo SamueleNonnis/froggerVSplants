@@ -351,11 +351,31 @@ void stampaSprite(struct posizione entita){
 
 
 /**
+ * @brief RIPORTA LE FINESTRE ALLA DIMENSIONE INIZIALE QUANDO IL TERMINALE TORNA A CONTENERLE
+ */
+void ripristinaFinestre(){
+
+  if (LINES < MAXY || COLS < MAXX)
+    return;
+  if (getmaxy(infoWin) == MAXY && getmaxx(infoWin) == MAXX && getmaxy(gameBox) == MAXY-4 && getmaxx(gameBox) == MAXX)
+    return;
+
+  /* ncurses does not regrow gameBox after a shrink; clear() wipes what a larger window left behind. */
+  if (wresize(infoWin, MAXY, MAXX) == OK && wresize(gameBox, MAXY-4, MAXX) == OK) {
+    clear();
+    refresh();
+  }
+}
+
+
+
+/**
  * @brief PROCEDURA CHE RACCOGLIE TUTTE LE PROCEDURE CHE SI OCCUPANO DI DISEGNARE OGGETTI O INFORMAZIONI SU SCHERMO
  * 
  * @param posizioni_entita  STRUTTURA DATI CHE CONTIENE LE COORDINATE DEGLI OGGETTI CHE SI SPOSTANO SULLO SCHERMO
  */
 void aggiornaGrafica(struct posizione posizioni_entita[NUMERO_ENTITA]){
+  ripristinaFinestre();                                   //RIPORTA LE FINESTRE ALLA DIMENSIONE INIZIALE DOPO UN RIDIMENSIONAMENTO
   
   stampaInfo(playerInfo);                                 //STAMPA INFORMAZIONI DI GIOCO SU FINESTRA ADEGUATA
   box(infoWin, 0, 0);                                     //STAMPA IL BORDO DELLA FINESTRA PER LE INFORMAZIONI DI GIOCO
@@ -378,6 +398,7 @@ void graficaFineManche(){
   
   clear();                                        //RIPULISCE LO LA FINESTRA
   refresh();                                      //REFRESH
+  ripristinaFinestre();                           //RIPORTA LE FINESTRE ALLA DIMENSIONE INIZIALE DOPO UN RIDIMENSIONAMENTO
 
   stampaInfo(playerInfo);                         //STAMPA INFORMAZIONI DI GIOCO
   if(playerInfo.segnaliManche.ranaMorta)  

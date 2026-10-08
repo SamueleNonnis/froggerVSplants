@@ -262,6 +262,7 @@ void* mancheControl(void* arg);
 void graficaFinePartita();
 void graficaFineManche();
 void aggiornaGrafica(struct posizione posizioni_entita[NUMERO_ENTITA]);
+void ripristinaFinestre();
 void stampaSprite(struct posizione entita);
 void stampaSfondo(char *sfondo, int schemaTane[5]);
 void stampaInfo();

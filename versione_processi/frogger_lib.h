@@ -211,6 +211,7 @@ void mancheControl(int w_fd_segnali, int r_fd_coordinate, int r_fd_timerManche, 
 void graficaFinePartita(WINDOW* finestra, struct gameInfo playerInfo);
 void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerInfo);
 void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], struct gameInfo playerInfo);
+void ripristinaFinestre(WINDOW* infoWin, WINDOW* gameBox);
 void stampaSprite(WINDOW* finestra, struct posizione entita);
 void stampaSfondo(WINDOW* finestra, char *sfondo, int schemaTane[5]);
 void stampaInfo(WINDOW* finestra, struct gameInfo playerInfo);

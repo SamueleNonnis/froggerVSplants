@@ -344,6 +344,28 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
 
 
 /**
+ * @brief RIPORTA LE FINESTRE ALLA DIMENSIONE INIZIALE QUANDO IL TERMINALE TORNA A CONTENERLE
+ *
+ * @param infoWin     PUNTATORE FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
+ * @param gameBox     PUNTATORE FINESTRA PER STAMPA SPRITE E AREA DI GIOCO
+ */
+void ripristinaFinestre(WINDOW* infoWin, WINDOW* gameBox){
+
+  if (LINES < MAXY || COLS < MAXX)
+    return;
+  if (getmaxy(infoWin) == MAXY && getmaxx(infoWin) == MAXX && getmaxy(gameBox) == MAXY-4 && getmaxx(gameBox) == MAXX)
+    return;
+
+  /* ncurses does not regrow gameBox after a shrink; clear() wipes what a larger window left behind. */
+  if (wresize(infoWin, MAXY, MAXX) == OK && wresize(gameBox, MAXY-4, MAXX) == OK) {
+    clear();
+    refresh();
+  }
+}
+
+
+
+/**
  * @brief PROCEDURA CHE RACCOGLIE TUTTE LE PROCEDURE CHE SI OCCUPANO DI DISEGNARE OGGETTI O INFORMAZIONI SU SCHERMO
  * 
  * @param infoWin           PUNTATORE FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
@@ -352,6 +374,7 @@ void stampaSprite(WINDOW* finestra, struct posizione entita){
  * @param playerInfo        STRUTTURA DATI CHE CONTIENE LE INFORMAZIONI DEL GIOCATORE
  */
 void aggiornaGrafica(WINDOW* infoWin, WINDOW* gameBox, struct posizione posizioni_entita[NUMERO_ENTITA], struct gameInfo playerInfo){
+  ripristinaFinestre(infoWin, gameBox);                       //RIPORTA LE FINESTRE ALLA DIMENSIONE INIZIALE DOPO UN RIDIMENSIONAMENTO
   
   stampaInfo(infoWin, playerInfo);                            //STAMPA INFORMAZIONI DI GIOCO SU FINESTRA ADEGUATA
   box(infoWin, 0, 0);                                         //STAMPA IL BORDO DELLA FINESTRA PER LE INFORMAZIONI DI GIOCO
@@ -378,6 +401,7 @@ void graficaFineManche(WINDOW* infoWin, WINDOW* gameBox, struct gameInfo playerI
   
   clear();                                        //RIPULISCE LO LA FINESTRA
   refresh();                                      //REFRESH
+  ripristinaFinestre(infoWin, gameBox);           //RIPORTA LE FINESTRE ALLA DIMENSIONE INIZIALE DOPO UN RIDIMENSIONAMENTO
 
   stampaInfo(infoWin, playerInfo);                //STAMPA INFORMAZIONI DI GIOCO
   if(playerInfo.segnaliManche.ranaMorta)

@@ -46,6 +46,7 @@ int main(){
     {
         initPlayerInfo();                                           //INIZIALIZZA STRUTTURA DATI CHE CONTIENE LE INFORMAZIONI SUL GIOCATORE
         
+        ripristinaFinestre();                                       //RIPORTA LE FINESTRE ALLA DIMENSIONE INIZIALE DOPO UN RIDIMENSIONAMENTO
         stampaSfondo("benvenuto", NULL);                            //STAMPA SPRITE PER LA SCHERMATA DI BENVENUTO
         
         tastoPremuto = getch();                                     //REGISTRA TASTO PREMUTO DALLÌ'UTENTE
