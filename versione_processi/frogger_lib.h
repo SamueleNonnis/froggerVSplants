@@ -199,7 +199,7 @@ extern char vita[LUNGHEZZA_VITA + 1];
 /* ----------------- PROCEDURE E FUNZIONI -----------------*/
 
 /* --- PROCESSI ENTITA' ---*/
-void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto);
+void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto, WINDOW *tastiera);
 void coccodrillo(int w_fd_coordinate, int w_fd_trasporto, int r_fd_segnali, int flusso, int direzioneFlussiPari);
 void pianta(int w_fd_coordinate, int r_fd_segnali, int idPianta);
 void proiettile(int w_fd_coordinate, int r_fd_segnali, struct posizione pos_oggettoPartenza, int intervalloProiettile);
@@ -256,7 +256,7 @@ void initPlayerInfo(struct gameInfo *playerInfo);
 bool checkFinePartita(struct gameInfo playerInfo);
 void initSegnaliManche(struct segnaliManche *segnaliManche);
 void installaGestoreSegnali();
-void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox);
+void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox, WINDOW *tastiera);
 bool leggiDaPipe(int fd, void *buffer, size_t byte);
 void scriviSuPipe(int fd, const void *buffer, size_t byte);
 void calcolaViteETane(struct gameInfo *playerInfo);

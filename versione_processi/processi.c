@@ -190,8 +190,9 @@ static void chiudiPipe(int fd) {
  * @param playerInfo  PUNTATORE ALLA STRUTTURA DATI CHE CONTIENE LE INFORMAZIONI DEL GIOCATORE
  * @param infoWin     PUNTATORE FINESTRA PER STAMPARE INFORMAZIONI DI GIOCO
  * @param gameBox     PUNTATORE FINESTRA PER STAMPARE AREA DI GIOCO
+ * @param tastiera    PAD DA CUI LA RANA LEGGE I TASTI
  */
-void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox) {
+void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameBox, WINDOW *tastiera) {
 
   srand(time(NULL));                      //COME SEED UTILIZZO IL TEMPO 
   int direzioneFlussiPari=(rand()%2)+1;   //SCELGO CASUALMENTE PRIMA DELL'INIZIO DELLA MANCHE LA DIREZIONE DE FLUSSI PARI
@@ -266,7 +267,7 @@ void gestoreProcessi(struct gameInfo *playerInfo, WINDOW *infoWin, WINDOW *gameB
             chiudiPipe(fd_timerManche[0]); //CHIUDO IL LATO DI LETTURA DELLA PIPE TIMER
             chiudiPipe(fd_timerManche[1]); //CHIUDO IL LATO DI SCRITTURA DELLA PIPE TIMER
 
-            rana(fd_coordinate[1], fd_segnali[0], fd_trasporto[0]);
+            rana(fd_coordinate[1], fd_segnali[0], fd_trasporto[0], tastiera);
 			      break;
 
           //ASSEGNAZIONE PROCESSO COCCODRILLO 

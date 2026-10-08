@@ -84,7 +84,8 @@ void* rana(void* arg) {
 
     while(1) {   
         
-        tastoPremuto = getch();                                             //UTENTE PREME UN TASTO
+        /* wgetch never refreshes a pad, so reading keys draws nothing on the screen. */
+        tastoPremuto = wgetch(tastiera);                                    //UTENTE PREME UN TASTO
 
         if (tastoPremuto == PAUSA)                                          //PONE IN PAUSA LA MANCHE
             pausaManche();

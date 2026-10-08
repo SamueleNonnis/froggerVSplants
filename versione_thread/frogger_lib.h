@@ -221,6 +221,7 @@ extern atomic_bool pause_flag;                              //FLAG PER SEGNALARE
 
 extern WINDOW *infoWin;                                     //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
 extern WINDOW *gameBox;                                     //FINESTRA PER STAMPA AREA DI GIOCO
+extern WINDOW *tastiera;                                    //PAD DA CUI IL THREAD RANA LEGGE I TASTI
 
 extern bool proiettileAttivo[NUMERO_PROIETTILI];            //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
 /* Atomic: written by mancheControl, read without a lock by the projectile threads. */

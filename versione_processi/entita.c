@@ -96,8 +96,9 @@ static void legaAlGenitore(pid_t genitore){
  * @param w_fd_coordinate       FILE DESCRIPTOR SCRITTURA PIPE COORDINATE
  * @param r_fd_segnali          FILE DESCRIPTOR LETTURA PIPE SEGNALI COLLISIONI
  * @param r_fd_trasporto        FILE DESCRIPTOR LETTURA PIPE COORDINATE TRASPORTO RANA
+ * @param tastiera              PAD DA CUI LEGGERE I TASTI
  */
-void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
+void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto, WINDOW *tastiera){
 
     struct posizione pos_rana, ranaTrasportata;                             //CONTENGONO TUTTE LE INFORMAZIONI DELLA RANA E DELLA RANA TRASPORTATA   
     struct segnali segnaliCollisioni;                                       //CONTIENE TUTTE LE INFORMAZIONI SULLE COLLISIONI
@@ -124,8 +125,9 @@ void rana(int w_fd_coordinate, int r_fd_segnali, int r_fd_trasporto){
                 pos_rana.x=ranaTrasportata.x;                               //AGGIORNA LE COORDINATE DELLA RANA CON QUELLE MODIFICATE DAL THREAD COCCODRILLO
         } 
         
-        timeout(1);
-        tastoPremuto = getch();                                             //UTENTE PREME UN TASTO
+        /* wgetch never refreshes a pad, so reading keys draws nothing on the screen. */
+        wtimeout(tastiera, 1);
+        tastoPremuto = wgetch(tastiera);                                    //UTENTE PREME UN TASTO
         muoviRana(&pos_rana, tastoPremuto);                                 //SI EFFETTUA IL MOVIMENTO DELLA RANA                            
         scriviSuPipe(w_fd_coordinate,&pos_rana,sizeof(pos_rana));           //SCRITTURA SU PIPE DELLE COORDINATE
 

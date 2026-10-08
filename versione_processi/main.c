@@ -17,7 +17,8 @@ int main(){
 
     WINDOW *infoWin=newwin(MAXY, MAXX, 0, 0);                       //CREA FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO
     WINDOW *gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);            //CREA FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO
-    if (infoWin == NULL || gameBox == NULL) {                       //SENZA FINESTRE IL GIOCO NON SI VEDE
+    WINDOW *tastiera=newpad(1, 1);                                  //CREA IL PAD DA CUI LA RANA LEGGE I TASTI
+    if (infoWin == NULL || gameBox == NULL || tastiera == NULL) {   //SENZA FINESTRE IL GIOCO NON SI VEDE
         endwin();
         perror("ERRORE CREAZIONE FINESTRE");
         exit(1);
@@ -39,7 +40,7 @@ int main(){
 
                 initSegnaliManche(&playerInfo.segnaliManche);       //INIZIALIZZA I SEGNALI UTILIZZATI PER GESTIRE LO STATO DELLA MANCHE
                 
-                gestoreProcessi(&playerInfo, infoWin, gameBox);     //PROCEDURA CHE AVVIA I PROCESSI ATTIVI DURANTE LA MANCHE (RANA, PIANTE, MANCHE CONTROL, TIMER)
+                gestoreProcessi(&playerInfo, infoWin, gameBox, tastiera);     //PROCEDURA CHE AVVIA I PROCESSI ATTIVI DURANTE LA MANCHE (RANA, PIANTE, MANCHE CONTROL, TIMER)
 
                 calcolaViteETane(&playerInfo);                      //CALCOLA IL PUNTEGGIO DOPO LA FINE DI OGNI MANCHE
 
