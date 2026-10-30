@@ -14,7 +14,8 @@ atomic_bool pause_flag;                                             //FLAG PER S
 WINDOW *infoWin;                                                    //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
 WINDOW *gameBox;                                                    //FINESTRA PER STAMPA AREA DI
 WINDOW *tastiera;                                                   //PAD DA CUI IL THREAD RANA LEGGE I TASTI
-bool proiettileAttivo[NUMERO_PROIETTILI];                           //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
+atomic_bool proiettileAttivo[NUMERO_PROIETTILI];                    //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
+struct posizione posizioneSparo[NUMERO_PROIETTILI];                 //POSIZIONE DI PARTENZA DI OGNI PROIETTILE, SCRITTA DA CHI LO CREA
 pthread_t threadProiettile[NUMERO_PROIETTILI];                      //HANDLE DEI THREAD PROIETTILE, PER ATTENDERLI A FINE MANCHE
 bool proiettileCreato[NUMERO_PROIETTILI];                           //SLOT CON UN THREAD PROIETTILE ANCORA DA ATTENDERE
 atomic_bool termineManche;                                          //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROI

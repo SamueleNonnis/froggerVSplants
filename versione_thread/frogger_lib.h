@@ -161,7 +161,8 @@ struct segnaliManche {
 struct gameInfo {
     int vite;               /* VITE RIMASTE*/
     int taneRimaste;        /* TANE RIMASTE*/
-    int tempoResiduo;       /* TEMPO RESIDUO*/
+    /* Atomic: written by timerManche, read by mancheControl. */
+    atomic_int tempoResiduo; /* TEMPO RESIDUO*/
     int punteggio;          /* PUNTEGGIO ACCUMULATO*/
 
     int schemaTane[5];      /* INDICA SE E QUALI TANE SONO CHIUSE O ANCORA APERTE*/
@@ -172,16 +173,17 @@ struct gameInfo {
 
 /*UTILIZZATA PER CONTENERE I SENGALI SCAMBIATI TRA I PROCESSI*/ 
 struct segnali {
-    int idCoccodrilloTrasportoRana;	    /* ID COCCODRILLO CHE TRASPORTA LA RANA*/
+    /* The atomic fields are read by other threads during the manche, without a lock. */
+    atomic_int idCoccodrilloTrasportoRana;	    /* ID COCCODRILLO CHE TRASPORTA LA RANA*/
     int direzioneTrasporto;             /* DIREZIONE DI TRASPORTO DEL COCCODRILLO*/
-    bool disattivaProiettileRana;       /* FLAG PER DISATTIVARE IL PROIETTILE DELLA RANA*/
+    atomic_bool disattivaProiettileRana; /* FLAG PER DISATTIVARE IL PROIETTILE DELLA RANA*/
     bool ranaAnnegata;                  /* FLAG PER SEGNALARE IN GENERALE LA MORTE DELLA RANA NELLE COLLISIONI*/
 
-    int nemicoColpito;                  /* ID COCCODRILLO COLPITO DA RANA*/
-    int idPiantaUccisa;                 /* ID PIANTA COLPITA DA RANA*/
+    atomic_int nemicoColpito;           /* ID COCCODRILLO COLPITO DA RANA*/
+    atomic_int idPiantaUccisa;          /* ID PIANTA COLPITA DA RANA*/
 
     bool disattivaProiettilePianta;     /* FLAG PER DISATTIVARE IL PROIETTILE DELLA PIANTA*/
-    int idProiettilePiantaColliso;      /* ID DEL PROIETTILE DELLA PIANTA CHE HA COLLISO*/
+    atomic_int idProiettilePiantaColliso; /* ID DEL PROIETTILE DELLA PIANTA CHE HA COLLISO*/
 
     int idTanaChiusa;                   /* NUMERO DELLA TANA CHIUSA*/
     bool flagPuntiProgresso[15];        /* FLAG PER ATTRIBUZIONE DEI PUNTI BASATI SUL PROGRESSO DELLA RANA NEL GIOCO*/
@@ -223,7 +225,9 @@ extern WINDOW *infoWin;                                     //FINESTRA PER STAMP
 extern WINDOW *gameBox;                                     //FINESTRA PER STAMPA AREA DI GIOCO
 extern WINDOW *tastiera;                                    //PAD DA CUI IL THREAD RANA LEGGE I TASTI
 
-extern bool proiettileAttivo[NUMERO_PROIETTILI];            //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
+/* Atomic: set by the creator before pthread_create, cleared by the projectile, read by the creator. */
+extern atomic_bool proiettileAttivo[NUMERO_PROIETTILI];     //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
+extern struct posizione posizioneSparo[NUMERO_PROIETTILI];  //POSIZIONE DI PARTENZA DI OGNI PROIETTILE, SCRITTA DA CHI LO CREA
 /* Atomic: written by mancheControl, read without a lock by the projectile threads. */
 extern atomic_bool termineManche;                           //VARIABILE PER SEGNALARE IL TERMINE DELLA MANCHE AI THREAD PROIETTILE
 

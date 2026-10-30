@@ -229,6 +229,10 @@ void initDatiThread(){
 
   //NESSUN THREAD PROIETTILE DA ATTENDERE ALL'INIZIO DELLA MANCHE
   memset(proiettileCreato, 0, sizeof(proiettileCreato));
+
+  //STATO DELLA MANCHE AZZERATO PRIMA DI CREARE I THREAD: LA pthread_create LO RENDE VISIBILE A TUTTI
+  initSegnaliCollisioni();
+  playerInfo.tempoResiduo=ISTANTE*TEMPO_MANCHE;
   
   //INIZIALIZZA SAMAFORI PER GESTIONE BUFFER VUOTO O PIENO
   if (sem_init(&empty, 0, BUFFER_SIZE) < 0 || sem_init(&full, 0, 0) < 0) {

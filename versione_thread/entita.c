@@ -103,12 +103,20 @@ void* rana(void* arg) {
             if(proiettileCreato[0])
                 (void)pthread_join(threadProiettile[0], NULL);              //JOINABLE E MAI ATTESO: NON PUO' FALLIRE
 
+            //POSIZIONE DI PARTENZA E STATO DEL PROIETTILE SCRITTI PRIMA DELLA CREAZIONE
+            bloccaMutex(&mutex_rana);
+            posizioneSparo[0]=pos_rana;
+            sbloccaMutex(&mutex_rana);
+            proiettileAttivo[0]=true;
+
             //IL RITORNO VA CONTROLLATO: SEGNARE LO SLOT DOPO UNA CREAZIONE
             //FALLITA FAREBBE ATTENDERE A gestoreThread UN HANDLE NON VALIDO
-            if(pthread_create(&threadProiettile[0], NULL, proiettile, &pos_rana) == 0)
+            if(pthread_create(&threadProiettile[0], NULL, proiettile, &posizioneSparo[0]) == 0)
                 proiettileCreato[0]=true;                                   //SLOT DA ATTENDERE A FINE MANCHE
-            else
+            else{
                 proiettileCreato[0]=false;
+                proiettileAttivo[0]=false;
+            }
         } 
     }
 }
@@ -148,13 +156,13 @@ void* pianta(void* arg) {
 
         produciCoordinate(pos_pianta);                                  //SI CARICANO LE NUOVE COORDINATE SUL BUFFER CONDIVISO
 
-        if(segnaliCollisioni.idPiantaUccisa==idPianta){                     //SE LA PIANTA VIENE COLPITA MUORE
+        //SE LA PIANTA VIENE COLPITA MUORE; IL SEGNALE SI AZZERA SOLO SE INDICA ANCORA QUESTA PIANTA
+        int atteso=idPianta;
+        if(atomic_compare_exchange_strong(&segnaliCollisioni.idPiantaUccisa, &atteso, INIT_VAL)){
             
             pos_pianta.x=HIDE;                                              //SI NASCONDE LA PIANTA DALLA MAPPA
             
             produciCoordinate(pos_pianta);                                  //SI CARICANO LE NUOVE COORDINATE SUL BUFFER CONDIVISO
-            
-            segnaliCollisioni.idPiantaUccisa=INIT_VAL;                      //REINIZIALIZZA L'ID DELLA PIANTA PRECEDENTEMENTE UCCISA
             
             initPianta(&pos_pianta, idPianta);                              //GENERATE NUOVE COORDINATE E REINIZIALIZZATA LA STRUTTURA DATI
             
@@ -169,10 +177,16 @@ void* pianta(void* arg) {
             if(proiettileCreato[idPianta-10])
                 (void)pthread_join(threadProiettile[idPianta-10], NULL);    //JOINABLE E MAI ATTESO: NON PUO' FALLIRE
 
-            if(pthread_create(&threadProiettile[idPianta-10], NULL, proiettile, &pos_pianta) == 0)
+            //POSIZIONE DI PARTENZA E STATO DEL PROIETTILE SCRITTI PRIMA DELLA CREAZIONE
+            posizioneSparo[idPianta-10]=pos_pianta;
+            proiettileAttivo[idPianta-10]=true;
+
+            if(pthread_create(&threadProiettile[idPianta-10], NULL, proiettile, &posizioneSparo[idPianta-10]) == 0)
                 proiettileCreato[idPianta-10]=true;                         //SLOT DA ATTENDERE A FINE MANCHE
-            else
+            else{
                 proiettileCreato[idPianta-10]=false;
+                proiettileAttivo[idPianta-10]=false;
+            }
         }    
 
         napms(PRINT_TIME_PIANTA);                                           //THREAD IN ATTESA PER TEMPORIZZARE L'ELABORAZIONE
@@ -206,8 +220,6 @@ void* proiettile(void* arg) {
     //ARRAY GLOBALE DI QUATTRO ELEMENTI
     else
         return NULL;
-
-    proiettileAttivo[indexProiettile]=true;                                 //VIENE SEGNALATO CHE IL PROIETTILE RELATIVO AL THREAD E' ATTIVO
 
 
     while(1) {
@@ -246,8 +258,6 @@ void* proiettile(void* arg) {
  */
 void* timerManche(void* arg) {
 
-    playerInfo.tempoResiduo=ISTANTE*TEMPO_MANCHE;                           //SI IMPOSTA IL TEMPO INIZIALE DELLA MANCHE
-
     while (playerInfo.tempoResiduo>0)                                       //CICLO FINO A QUANDO IL TEMPO E' MAGGIORE DI 0
     {
 
@@ -275,7 +285,6 @@ void* mancheControl(void* arg) {
     struct posizione posizioni_entita[NUMERO_ENTITA];                       //STRUTTURA DATI PER MEMORIZZARE LE POSIZIONI DELLE ENTITA
 
     initPosizioniEntita(posizioni_entita);                                  //INIZIALIZZA LA STRUTTURA DATI PER LE POSIZIONI DELLE ENTITA
-    initSegnaliCollisioni();                                                //INIZIALIZZA LA STRUTTURA DATI UTILIZZATA PER SEGNALARE COLLISIONI
 
     while(1){
 
