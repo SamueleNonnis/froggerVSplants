@@ -52,6 +52,8 @@ int main(){
         ripristinaFinestre();                                       //RIPORTA LE FINESTRE ALLA DIMENSIONE INIZIALE DOPO UN RIDIMENSIONAMENTO
         stampaSfondo("benvenuto", NULL);                            //STAMPA SPRITE PER LA SCHERMATA DI BENVENUTO
         
+        /* Drop keys pressed during the end of game screen. Cannot fail after initscr. */
+        (void)flushinp();
         tastoPremuto = getch();                                     //REGISTRA TASTO PREMUTO DALLÌ'UTENTE
 
         if(tastoPremuto == SPAZIO){                                 //SE L'UTENTE AVVIA UNA MANCHE
@@ -61,6 +63,8 @@ int main(){
 
                 initSegnaliManche();                                //INIZIALIZZA I SEGNALI UTILIZZATI PER GESTIRE LO STATO DELLA MANCHE
                 
+                /* Drop keys pressed while no frog was reading. Cannot fail after initscr. */
+                (void)flushinp();
                 gestoreThread();                                    //PROCEDURA CHE AVVIA I THREAD ATTIVI DURANTE LA MANCHE (RANA, PIANTE, MANCHE CONTROL, TIMER)
 
                 calcolaViteETane();                                  //CALCOLA IL PUNTEGGIO DOPO LA FINE DI OGNI MANCHE
