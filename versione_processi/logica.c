@@ -203,12 +203,12 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
   //INIZILIZZA OGNI ELEMENTO
   for (int i = 0; i < NUMERO_ENTITA; i++)
   {
-    posizioni_entita->direzione=INIT_VAL;
-    posizioni_entita->idOggetto=INIT_VAL;
-    posizioni_entita->tipo=INIT_VAL;
-    posizioni_entita->x=INIT_VAL;
-    posizioni_entita->y=INIT_VAL;
-    posizioni_entita->x_immersione=INIT_VAL;
+    posizioni_entita[i].direzione=INIT_VAL;
+    posizioni_entita[i].idOggetto=INIT_VAL;
+    posizioni_entita[i].tipo=INIT_VAL;
+    posizioni_entita[i].x=INIT_VAL;
+    posizioni_entita[i].y=INIT_VAL;
+    posizioni_entita[i].x_immersione=INIT_VAL;
   }
   
 }
@@ -675,10 +675,10 @@ void gestoreCollisioni(int r_fd_timerManche, struct posizione posizioni_entita[N
       segnaliCollisioni->idProiettilePiantaColliso=INIT_VAL;
     }
   }
-  //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO
+  //SE PROIETTILE DI RANA E PIANTA COLLIDONO, ENTRAMBI SI DISTRUGGONO. UN PROIETTILE DI RANA FUORI MAPPA (y<0) NON COLLIDE
   for (int indice=2; indice<5; indice++){
       
-      if(posizioni_entita[1].y == posizioni_entita[indice].y){
+      if(posizioni_entita[1].y >= 0 && posizioni_entita[1].y == posizioni_entita[indice].y){
         if(posizioni_entita[1].x == posizioni_entita[indice].x){
           segnaliCollisioni->disattivaProiettileRana=true;
           segnaliCollisioni->disattivaProiettilePianta=true;
