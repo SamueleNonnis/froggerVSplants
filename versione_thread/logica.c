@@ -550,8 +550,8 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
         if(posizioni_entita[1].x+2 >= posizioni_entita[i].x && posizioni_entita[1].x+2 <= posizioni_entita[i].x+14)
           segnaliCollisioni.disattivaProiettileRana=true;
   }
-  //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI
-  if(posizioni_entita[segnaliCollisioni.nemicoColpito].tipo==1){
+  //SE IL COCCODRILLO E' GIA' STATO CONVERTITO IN BUONO SI REINIZIALIZZANO I PARAMETRI. nemicoColpito E' IL FLUSSO 1..8, IL SUO COCCODRILLO STA NELLO SLOT FLUSSO+7
+  if(segnaliCollisioni.nemicoColpito>=1 && segnaliCollisioni.nemicoColpito<=8 && posizioni_entita[segnaliCollisioni.nemicoColpito+7].tipo==1){
     segnaliCollisioni.nemicoColpito=INIT_VAL;
   }
   //SE PROIETTILE COLLIDE CON COCCODRILLO NEMICO QUESTO DIVIENE BUONO
