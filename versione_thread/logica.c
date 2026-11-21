@@ -564,10 +564,10 @@ void gestoreCollisioni(struct posizione posizioni_entita[NUMERO_ENTITA]){
           segnaliCollisioni.nemicoColpito=i-7;
         }
   }
-  //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI
+  //SE PROIETTILE DI PIANTA HA COLLISO VENGONO REINIZIALIZZATI I PARAMETRI. I PROIETTILI SI NASCONDONO CON y=-1
   for (int i = 2; i < 5; i++)
   {
-    if(posizioni_entita[i].idOggetto==segnaliCollisioni.idProiettilePiantaColliso && posizioni_entita[i].x==-1){
+    if(posizioni_entita[i].idOggetto==segnaliCollisioni.idProiettilePiantaColliso && posizioni_entita[i].y==-1){
       segnaliCollisioni.disattivaProiettilePianta=false;
       segnaliCollisioni.idProiettilePiantaColliso=INIT_VAL;
     }
