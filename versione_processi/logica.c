@@ -6,6 +6,7 @@
  * @param rana STRUTTURA DATI DA INIZIALIZZARE
  */
 void initRana(struct posizione *rana){
+  memset(rana, 0, sizeof(*rana));  //AZZERA TUTTA LA STRUTTURA: VIAGGIA INTERA SU UNA PIPE
   rana->idOggetto=ID_RANA;
   rana->x=START_X_RANA;
   rana->y=START_Y_RANA;
@@ -20,6 +21,7 @@ void initRana(struct posizione *rana){
  * @param pos_oggettoPartenza STRUTTURA DATI DELL'OGGETTO CHE SPARA IL PROIETTILE
  */
 void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPartenza){
+  memset(proiettile, 0, sizeof(*proiettile));  //AZZERA TUTTA LA STRUTTURA: VIAGGIA INTERA SU UNA PIPE
 
   //ID PROIETTILE RANA
   if(pos_oggettoPartenza.idOggetto==ID_RANA)
@@ -47,6 +49,7 @@ void initProiettile(struct posizione *proiettile, struct posizione pos_oggettoPa
  * @param flusso      ID DEL FLUSSO DEL COCCODRILLO
  */
 void initCoccodrillo(struct posizione *coccodrillo, int flusso, int direzioneFlussiPari){
+  memset(coccodrillo, 0, sizeof(*coccodrillo));  //AZZERA TUTTA LA STRUTTURA: VIAGGIA INTERA SU UNA PIPE
 
   //DIREZIONE STABILITA CASUALMENTE INDIPENDENTEMENTE DAL FLUSSO
   //coccodrillo->direzione = (rand()%VERSO_SINISTRA)+VERSO_DESTRA;  
@@ -156,6 +159,7 @@ void initTimeoutCoccodrillo(int *timeout, int flusso){
  * @param id     ID DELL'OGGETTO PIANTA DA INIZIALIZZARE
  */
 void initPianta(struct posizione *pianta, int id){
+  memset(pianta, 0, sizeof(*pianta));  //AZZERA TUTTA LA STRUTTURA: VIAGGIA INTERA SU UNA PIPE
 
   //ARRAY CHE CONTIENE TUTTE LE POSSIBILI COORDINATE X NELLE QUALI UNA PIANTA PUO' ESSER GENERATA
   int coordinatePiante[24];
@@ -218,6 +222,7 @@ void initPosizioniEntita(struct posizione posizioni_entita[NUMERO_ENTITA]){
  * @brief INIZIALIZZA LA STRUTTURA DATI CHE CONTIENE LE INFORMAZIONI RIGUARDO LE COLLISIONI
  */
 void initSegnaliCollisioni(struct segnali *segnaliCollisioni){
+  memset(segnaliCollisioni, 0, sizeof(*segnaliCollisioni));  //AZZERA TUTTA LA STRUTTURA: VIAGGIA INTERA SU UNA PIPE
   segnaliCollisioni->idCoccodrilloTrasportoRana=-1;
   segnaliCollisioni->direzioneTrasporto=0;
   segnaliCollisioni->y_ranaSalita=INIT_VAL;
