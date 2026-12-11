@@ -223,7 +223,6 @@ extern atomic_bool pause_flag;                              //FLAG PER SEGNALARE
 
 extern WINDOW *infoWin;                                     //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
 extern WINDOW *gameBox;                                     //FINESTRA PER STAMPA AREA DI GIOCO
-extern WINDOW *tastiera;                                    //PAD DA CUI IL THREAD RANA LEGGE I TASTI
 
 /* Atomic: set by the creator before pthread_create, cleared by the projectile, read by the creator. */
 extern atomic_bool proiettileAttivo[NUMERO_PROIETTILI];     //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
@@ -252,6 +251,7 @@ void initDatiThread();
 void pausaManche(); 
 void bloccaMutex(pthread_mutex_t *mutex);
 void sbloccaMutex(pthread_mutex_t *mutex);
+void mascheraSigwinch(int come);
 
 /* ----------------- PROCEDURE E FUNZIONI -----------------*/
 /* --- THREAD ENTITA' ---*/

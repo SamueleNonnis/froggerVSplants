@@ -13,7 +13,6 @@ sem_t full;                                                         //SEMAFORO P
 atomic_bool pause_flag;                                             //FLAG PER SEGNALARE LA PAUSA DI
 WINDOW *infoWin;                                                    //FINESTRA PER STAMPA INFORMAZIONI DI GIOCO
 WINDOW *gameBox;                                                    //FINESTRA PER STAMPA AREA DI
-WINDOW *tastiera;                                                   //PAD DA CUI IL THREAD RANA LEGGE I TASTI
 atomic_bool proiettileAttivo[NUMERO_PROIETTILI];                    //ARRAY PER MEMORIZZARE LO STATO DEI PROIETTILI
 struct posizione posizioneSparo[NUMERO_PROIETTILI];                 //POSIZIONE DI PARTENZA DI OGNI PROIETTILE, SCRITTA DA CHI LO CREA
 pthread_t threadProiettile[NUMERO_PROIETTILI];                      //HANDLE DEI THREAD PROIETTILE, PER ATTENDERLI A FINE MANCHE
@@ -38,8 +37,7 @@ int main(){
 
     infoWin=newwin(MAXY, MAXX, 0, 0);                               //CREA FINESTRA UTILIZZATA PER VISUALIZZARE INFORMAZIONI DI GIOCO*/
     gameBox=subwin(infoWin, MAXY-4, MAXX, 4, 0);                    //CREA FINESTRA UTILIZZATA PER VISUALIZZARE L'AREA DI GIOCO
-    tastiera=newpad(1, 1);                                          //CREA IL PAD DA CUI LA RANA LEGGE I TASTI
-    if (infoWin == NULL || gameBox == NULL || tastiera == NULL) {   //SENZA FINESTRE IL GIOCO NON SI VEDE
+    if (infoWin == NULL || gameBox == NULL) {                       //SENZA FINESTRE IL GIOCO NON SI VEDE
         endwin();
         perror("ERRORE CREAZIONE FINESTRE");
         exit(1);

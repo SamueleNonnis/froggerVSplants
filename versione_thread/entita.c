@@ -65,6 +65,26 @@ void* coccodrillo(void* arg) {
 
 
 /**
+ * @brief LEGGE UN TASTO DAL TERMINALE: UN BYTE, COME wgetch SENZA keypad
+ *
+ * @return IL BYTE LETTO, ERR SE NON SI PUO' LEGGERE
+ */
+static int leggiTasto(void) {
+
+    unsigned char tasto;
+    ssize_t letti;
+
+    /* A signal arriving during the read is not an error: read again. */
+    do {
+        letti = read(STDIN_FILENO, &tasto, 1);
+    } while (letti < 0 && errno == EINTR);
+
+    return letti == 1 ? tasto : ERR;
+}
+
+
+
+/**
  * @brief THREAD RANA
  * 
  * @param arg PRESENTE PER DEFAULT MA NON VIENE PASSATO NESSUN PARAMETRO
@@ -84,8 +104,8 @@ void* rana(void* arg) {
 
     while(1) {   
         
-        /* wgetch never refreshes a pad, so reading keys draws nothing on the screen. */
-        tastoPremuto = wgetch(tastiera);                                    //UTENTE PREME UN TASTO
+        /* The frog reads the terminal itself: only mancheControl draws with ncurses. */
+        tastoPremuto = leggiTasto();                                        //UTENTE PREME UN TASTO
 
         if (tastoPremuto == PAUSA)                                          //PONE IN PAUSA LA MANCHE
             pausaManche();
@@ -283,6 +303,9 @@ void* timerManche(void* arg) {
 void* mancheControl(void* arg) {
 
     struct posizione posizioni_entita[NUMERO_ENTITA];                       //STRUTTURA DATI PER MEMORIZZARE LE POSIZIONI DELLE ENTITA
+
+    /* The thread that draws with ncurses is the only one that takes SIGWINCH. */
+    mascheraSigwinch(SIG_UNBLOCK);
 
     initPosizioniEntita(posizioni_entita);                                  //INIZIALIZZA LA STRUTTURA DATI PER LE POSIZIONI DELLE ENTITA
 

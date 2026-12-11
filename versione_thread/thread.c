@@ -64,6 +64,23 @@ void installaGestoreSegnali() {
 
 
 /**
+ * @brief BLOCCA O SBLOCCA SIGWINCH NEL THREAD CHIAMANTE
+ *
+ * @param come  SIG_BLOCK O SIG_UNBLOCK
+ */
+void mascheraSigwinch(int come) {
+
+  sigset_t insieme;
+
+  /* Valid set and how: these calls cannot fail. */
+  (void)sigemptyset(&insieme);
+  (void)sigaddset(&insieme, SIGWINCH);
+  (void)pthread_sigmask(come, &insieme, NULL);
+}
+
+
+
+/**
  * @brief STAMPA L'ERRORE RESO DA UNA FUNZIONE pthread, SE C'E'
  *
  * @param esito      VALORE RESO DALLA FUNZIONE: 0 SE NON CI SONO ERRORI
@@ -126,6 +143,9 @@ void gestoreThread() {
   pthread_t threads[NUMERO_THREADS];                      //ARRAY DI PUNTATORI PER I THREAD DA CREARE
   int idPianta[3], idFlusso[8];                           //ARRAY CHE CONTENGONO ID DELLE PIANTE E DEI FLUSSI PER IDENTIFICARE I COCCODRILLI
   
+  /* SIGWINCH only for mancheControl, the thread inside ncurses: the threads below inherit it blocked. */
+  mascheraSigwinch(SIG_BLOCK);
+
   initDatiThread();                                       //INIZIALIZZA I DATI PER LA COMUNICAZIONE FRA THREAD E SETTA DIREZIONE FLUSSI PARI THREAD COCCODRILLO
 
   while (1) {
@@ -192,6 +212,9 @@ void gestoreThread() {
         proiettileCreato[i]=false;
       }
     }
+
+    /* No thread of the manche is left: SIGWINCH comes back to this thread. */
+    mascheraSigwinch(SIG_UNBLOCK);
 
     //DISTRUGGE SEMAFORI
     segnalaErrorePthread(pthread_mutex_destroy(&mutex), "ERRORE pthread_mutex_destroy");
